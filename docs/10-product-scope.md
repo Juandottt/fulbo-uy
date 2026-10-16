@@ -45,7 +45,7 @@ Third-party context: the App Store listing for [Quierojugar - Quieroentrenar](ht
 - **Goal (decision D1):** a product that people actually use. This replaces the earlier framing as a portfolio-only piece.
 - **Validation (decision D2):** build the MVP first, then run a beta. The author chose not to run a pre-build test with the group.
 - **Risk:** weeks of work happen before any outside signal. Mitigation: keep the MVP small and define beta success criteria before building.
-- **Adoption cost (Verified in code):** a player must register and create a profile with four skill ratings before joining a match. A messaging-group list asks nothing of players. Reducing this gap is the main product risk.
+- **Adoption cost (Verified in code):** a player must register and create a profile with four skill ratings before joining a match. A messaging-group list asks nothing of players. Reducing this gap is the main product risk; decision D6 (guest sign-up) targets it.
 
 Candidate beta signals (thresholds are open decision O5):
 
@@ -57,9 +57,9 @@ Candidate beta signals (thresholds are open decision O5):
 
 | Step | What happens | State today |
 | --- | --- | --- |
-| 1 | The organizer creates a match (date, place, 14 spots, court cost). | Exists. **Admin only**, and the `Match` entity has no organizer field (Verified in code). New users are always `Player`; becoming Admin needs a manual database change (Docs say). |
+| 1 | The organizer creates a match (date, place, 14 spots, court cost). | Exists. **Admin only**, and the `Match` entity has no organizer field (Verified in code). New users are always `Player`; becoming Admin needs a manual database change (Docs say). **Decided (D5):** any registered user organizes; this needs an organizer field on `Match`, ownership checks instead of the global Admin check, and updated tests. |
 | 2 | The organizer shares one link in the group. | **Missing.** `InviteLink` has an entity, repository and migration, but no service or controller (Verified in code). Its `IsUsed` flag implies single use, which does not fit one link shared with 14 people. |
-| 3 | Players join. | API exists: requires login, an open match, a player profile and no earlier sign-up (Verified in code). The frontend has no join-by-link page (routes: login, register, matches, new match, match detail, profile). |
+| 3 | Players join. | API exists: requires login, an open match, a player profile and no earlier sign-up (Verified in code). The frontend has no join-by-link page (routes: login, register, matches, new match, match detail, profile). **Decided (D6):** guests join with a name only; this needs a schema change (a participant without a user account), an endpoint that does not require login, and a multi-use link. |
 | 4 | The app proposes balanced teams. | Exists, Admin only, only when the match is full (Verified in code). See the observation below. |
 | 5 | The app shows the cost per player and tracks who paid. | Exists: court cost divided by players, rounded to 2 decimals; confirming a payment is Admin only (Verified in code). The app does not move money. |
 
@@ -83,15 +83,24 @@ Candidate beta signals (thresholds are open decision O5):
 | D2 | 2026-10-15 | MVP first, then beta. No pre-build test with the group. |
 | D3 | 2026-10-15 | Statistics and MVP voting stay out until the beta shows interest. |
 | D4 | 2026-10-15 | The initial audience is weekly amateur players in Uruguay, with the organizer as primary user (Assumption). |
+| D5 | 2026-10-15 | Any registered user can organize a match and becomes its organizer. The Admin role is kept and can intervene in every match. Resolves O1. |
+| D6 | 2026-10-15 | Players join from the link as guests with only a name, without an account. Resolves O2. |
+
+### Consequences of D5 and D6
+
+- Both need a schema change and an EF migration. No implementation has started.
+- Guests have no history. This fits D3 (no statistics) but rules out player history for now.
+- A public link that many people can use needs abuse limits (see O4).
+- The organizer becomes the default source of player level (see O3).
 
 ## 8. Open decisions
 
 | ID | Question |
 | --- | --- |
-| O1 | Who can organize a match: any user, or only an Admin? |
-| O2 | Can a player join from the link without an account or a full profile? |
-| O3 | How is player level captured for strangers, including physical condition? Self-rating or organizer rating? What about privacy? |
-| O4 | Link policy: expiry, and single or multiple use. |
+| O1 | Resolved by D5. |
+| O2 | Resolved by D6. |
+| O3 | How is player level captured for strangers, including physical condition? Self-rating or organizer rating? What about privacy? With guest sign-ups (D6) the organizer is the default source. |
+| O4 | Link policy: expiry and abuse limits. Multiple use is now required by D6, because one link serves the whole group; the single-use `IsUsed` flag no longer fits. |
 | O5 | Beta success thresholds. TODO(Juan). |
 | O6 | Does the link solve filling the list, or only the tedium of sending it? Availability may be the real cause. |
 | O7 | Where to host, and at what cost (the backend uses SQL Server). Needs research with sources. |
