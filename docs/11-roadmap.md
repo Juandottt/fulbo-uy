@@ -11,7 +11,7 @@ One branch and one PR per feature, branch named `feat/<name>` (or `fix/`, `chore
 
 | ID | Milestone | Branch | Depends on | Done when |
 | --- | --- | --- | --- | --- |
-| M0 | Run it for real and fix the provisional base | `chore/local-run-check` | none | The API starts, the client starts, the client talks to the API, a real database is reachable and all migrations apply. Each of these is checked by running it and the results are written down. A green `dotnet build` and green unit tests do not count as M0 |
+| M0 | Run it for real and fix the provisional base | `chore/local-run-check` | none | The API starts, the client starts, the client talks to the API, a real database is reachable and all migrations apply. Each of these is checked by running it and the results are written down. A green `dotnet build` and green unit tests do not count as M0. M0 is the next work: it also settles how the dedicated SQL Server test database for the API tests will be provisioned |
 | M1 | Organizer per match and visibility rules (D5) | `feat/match-organizer` | M0 | See "First feature plan" |
 | M2 | Join by link as a guest (D6, D7, D8) | `feat/invite-link-guest-join` | M1 | A guest joins with only a name through a multi-use link on a dedicated route that requires a valid token; the link closes when the match is full or past its date; the organizer can deactivate it and sets each player's level. The general endpoints stay non-public |
 | M3 | Fair team balancing (D11) | `fix/team-balancing-fairness` | contracts reviewed first (see below) | Meets the balancing criterion and example in "Balancing criterion" |
@@ -105,21 +105,25 @@ Invitation access is defined in M2 on a specific route with a valid token. It do
 ### Tests (planned)
 
 - **Application unit tests** for the permission class and the changed services: organizer manages; Admin manages; participant views but cannot manage; another user cannot view or modify; match without organizer is Admin-only; `CreateAsync` stores the caller as organizer.
-- **Bounded API tests** in a new test project (for example `FulboUY.API.Tests`, using the ASP.NET Core test host). They check the boundaries over HTTP, not the whole app. Cases: for each of organizer, Admin, participant, other user and anonymous, the status of list, detail, balance-teams and pay (200, 403, 404 or 401 as in the table); and a create request that includes an `organizerId` in the body still stores the authenticated user as organizer. TODO(Juan): choose the database provider for these tests (the app uses SQL Server).
+- **Bounded API tests** in a new test project (for example `FulboUY.API.Tests`, using the ASP.NET Core test host). They check the boundaries over HTTP, not the whole app. Cases: for each of organizer, Admin, participant, other user and anonymous, the status of list, detail, balance-teams and pay (200, 403, 404 or 401 as in the table); and a create request that includes an `organizerId` in the body still stores the authenticated user as organizer. Decided by Juan on 2026-10-16: these tests use SQL Server with a dedicated, disposable test database, separate from any real-use database. They must not delete or modify existing data. How to provision that database stays pending until M0 is verified; no tools or dependencies are installed yet.
 - A manual check with two users does not replace either of these.
 
 ### Done criteria
 
 - M0 is complete (real start of API, client and database; migrations verified).
 - `dotnet build FulboUY.sln` finishes with 0 errors and 0 warnings.
-- `dotnet test` passes, including the new Application and API tests.
+- `dotnet test` passes, including the new Application and API tests. The API tests run against the dedicated test database, never a real-use one.
 - The status-code table above holds for every listed role and endpoint.
 - The migration `AddMatchOrganizer` applies on a real database.
 - Existing matches without `OrganizerId` are reachable only by Admin.
 
-### Open point: joining before M2 (TODO(Juan))
+### Decision: M1 is an intermediate stage; joining waits for M2
 
-With "cannot view means 404", a registered user who is not the organizer cannot see a match, so `POST /api/matches/{id}/join` would return 404 for them. Until M2 delivers the token route, the only people who can join are those who can already view the match (Admin and the organizer). This means M1 alone is not usable end to end for a group of players. Confirm that this is acceptable as an intermediate state, or define a temporary rule.
+Decided by Juan on 2026-10-16. With "cannot view means 404", a registered user who is not the organizer cannot see a match, so `POST /api/matches/{id}/join` returns 404 for them. Until M2 delivers the token route, the only people who can join are those who can already view the match (Admin and the organizer). M1 alone therefore does not let a group complete the journey, and that is accepted.
+
+- No temporary rule for joining is added, and visibility is not weakened.
+- Joining by invitation arrives in M2, on its own route with a valid token.
+- Participant permissions in M1 are checked with test data prepared in an isolated environment.
 
 ### Risks
 
