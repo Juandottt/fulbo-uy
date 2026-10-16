@@ -30,6 +30,27 @@ M3 is a candidate for parallel work, not an independent task. Before opening a s
 
 Open a parallel task only after this review shows no conflict, or after the shared pieces are agreed.
 
+## M0 result (2026-10-16)
+
+Accepted by Juan for the verified journey only. Everything below was executed on one Windows machine on 2026-10-16, not inferred from code.
+
+**Verified (executed):**
+
+- SQL Server (local instance) reachable; the four system databases online.
+- A new, isolated database (`FulboUY_M0_Verify_20261016_134741_47cc48a0`) was created and the two existing migrations (`InitialCreate`, `AddProducts`) applied to it with `dotnet-ef` 8.0.32. No new migration was created.
+- API and client started with process-only configuration (a temporary connection string and a freshly generated JWT secret; neither was printed or stored).
+- From the client UI: registration, login and player profile creation, with fictional data. Row counts in the database confirmed the writes.
+
+**Not verified (still pending):**
+
+- The full match journey: create a match, join, balance teams, cost split and payments. Creating a match is Admin-only today.
+- The journey from a phone.
+- Docker (blocked on this machine; not touched).
+
+**Observation, not fixed:** after a full page reload the client returned to the login page although the user had just signed in. The cause was not investigated. TODO(Juan): decide when to fix it.
+
+**Local state kept on purpose:** the verification database stays until Juan agrees on its cleanup.
+
 ## Base branch
 
 Decision (provisional, local): the next branches are created from `docs/product-scope-roadmap`, after the roadmap commit. This does not authorize merging or integrating any branch, opening a PR, or publishing anything.
