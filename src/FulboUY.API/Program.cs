@@ -1,4 +1,5 @@
 using System.Text;
+using FulboUY.API.Configuration;
 using FulboUY.Application.Interfaces;
 using FulboUY.Application.Services;
 using FulboUY.Application.Settings;
@@ -9,6 +10,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Fail fast if required private configuration is missing (see docs/13-local-configuration.md).
+StartupConfigurationValidator.Validate(builder.Configuration);
 
 // Configuración JWT
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));

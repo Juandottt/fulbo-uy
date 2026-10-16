@@ -61,6 +61,8 @@ npm run dev
 
 Requisitos: .NET 8 SDK, una versión de Node compatible con `package-lock.json`, y SQL Server. El SDK está fijado en `global.json`.
 
+Before `dotnet run`, configure the connection string and the JWT secret outside the repository (user-secrets): see [docs/13-local-configuration.md](docs/13-local-configuration.md). Without them the API does not start.
+
 La configuración Docker/Compose tiene bloqueos conocidos y todavía no constituye un quickstart verificado.
 
 ---
