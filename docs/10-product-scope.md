@@ -85,6 +85,12 @@ Candidate beta signals (thresholds are open decision O5):
 | D4 | 2026-10-15 | The initial audience is weekly amateur players in Uruguay, with the organizer as primary user (Assumption). |
 | D5 | 2026-10-15 | Any registered user can organize a match and becomes its organizer. The Admin role is kept and can intervene in every match. Resolves O1. |
 | D6 | 2026-10-15 | Players join from the link as guests with only a name, without an account. Resolves O2. |
+| D7 | 2026-10-16 | Only the organizer sets a player's level, including physical condition. Guests do not rate themselves. Weight and height are not collected (D3). Resolves O3. |
+| D8 | 2026-10-16 | The link is multi-use. It stops working when the match is full or its date has passed, and the organizer can deactivate it. No per-IP rate limit at first; add one if the beta shows abuse. Resolves O4. |
+| D9 | 2026-10-16 | The link only removes the work of sending the list. It does not promise to fill the match. Reminders and waiting lists are out of the MVP. Resolves O6. |
+| D10 | 2026-10-16 | Keep SQL Server. Azure SQL free offer plus App Service is the candidate for the beta; prices, region and limits are re-checked just before the first deploy. Resolves O7. |
+| D11 | 2026-10-16 | "Fair" means an even sum of player levels between teams (snake draft or difference minimization), and the difference is shown to players. Resolves O8. |
+| D12 | 2026-10-16 | Beta success thresholds, provisional, to be revisited before the beta starts: (1) 3 distinct organizers, other than the author, each create at least 2 matches in 4 weeks; (2) at least half of the joined players come through the link; (3) the organizer keeps the proposed teams in at least half of the matches. Resolves O5. |
 
 ### Consequences of D5 and D6
 
@@ -99,12 +105,12 @@ Candidate beta signals (thresholds are open decision O5):
 | --- | --- |
 | O1 | Resolved by D5. |
 | O2 | Resolved by D6. |
-| O3 | How is player level captured for strangers, including physical condition? Self-rating or organizer rating? What about privacy? With guest sign-ups (D6) the organizer is the default source. |
-| O4 | Link policy: expiry and abuse limits. Multiple use is now required by D6, because one link serves the whole group; the single-use `IsUsed` flag no longer fits. |
-| O5 | Beta success thresholds. TODO(Juan). |
-| O6 | Does the link solve filling the list, or only the tedium of sending it? Availability may be the real cause. |
-| O7 | Where to host, and at what cost (the backend uses SQL Server). Needs research with sources. |
-| O8 | What "fair" means for team balancing, and how the result is explained to players. |
+| O3 | Resolved by D7. |
+| O4 | Resolved by D8. |
+| O5 | Resolved by D12 (provisional thresholds). |
+| O6 | Resolved by D9. |
+| O7 | Resolved by D10. |
+| O8 | Resolved by D11. |
 
 ## 9. Not verified (TODO(Juan))
 
