@@ -1,47 +1,62 @@
-# Project Context
+# FulboUY — Project Instructions
 
-Stack:
-- .NET 8
-- ASP.NET Core Web API
-- Entity Framework Core (Code First)
-- SQL Server
-- React 18 (frontend)
+## Collaboration and boundaries
 
-Architecture:
-- Clean Architecture with 4 layers:
-  - WebApi
-  - BusinessLogic
-  - DataAccess
-  - Domain
+- Write code, documentation, branch names, and commit messages in English.
+- User validation runs in parallel and does not block development of the agreed MVP. Existing code and backlog items do not establish user demand or expand the approved scope.
+- Inspect relevant code before proposing changes. Prefer minimal changes and existing patterns; do not perform broad refactors without an explicit request.
+- Do not delete existing files. Before an approved replacement, preserve a dated archive and verify that it matches the original. Never overwrite an existing archive.
+- Never print or commit secrets, real tokens, environment files, or connection strings. Use placeholders in `.env.example`.
 
-Rules:
-- Controllers must be thin (no business logic)
-- Business rules go in BusinessLogic
-- DataAccess only handles persistence
-- Domain must not depend on infrastructure
-- Use DTOs for API input/output
+## Architecture — actual project names
 
-Coding Guidelines:
-- Follow SOLID principles
-- Prefer clean, readable code over clever code
-- Avoid duplication
-- Use meaningful naming
+The backend targets .NET 8. `global.json` selects SDK 8.0.422 with latest-patch roll-forward.
 
-Testing:
-- Use MSTest + Moq
-- Focus tests on business logic
-- Use TDD for complex features
+| Location | Responsibility |
+| --- | --- |
+| `src/FulboUY.API/` | HTTP controllers, request/response DTOs, middleware, authentication/authorization setup, and dependency wiring in `Program.cs` |
+| `src/FulboUY.Application/` | Use-case services, business rules, service/repository interfaces, application DTOs, and JWT settings |
+| `src/FulboUY.Domain/` | Entities and enums; no infrastructure dependencies |
+| `src/FulboUY.Infrastructure/` | EF Core SQL Server persistence, `Data/AppDbContext.cs`, repositories, and migrations |
+| `client/src/` | React 19 JavaScript UI; pages, components, auth context, and HTTP calls in `api/` |
+| `tests/FulboUY.Application.Tests/` | Application service tests using MSTest, Moq, and FluentAssertions |
 
-Git Workflow:
-- Use feature branches
-- Do not commit directly to main/develop
-- Use Conventional Commits:
-  - test: (failing test first)
-  - feat: (implementation)
-  - refactor: (improvement without behavior change)
-  - fix: (bug fixes)
+Project references: API references Application and Infrastructure; Application references Domain; Infrastructure references Application and Domain; Domain has no project references. Do not rename projects to WebApi, BusinessLogic, or DataAccess.
 
-Important:
-- Do NOT refactor large parts unless explicitly requested
-- Prefer minimal, safe changes
-- Always explain decisions
+- Keep controllers thin: HTTP concerns and delegation belong there; business decisions belong in Application services.
+- Keep persistence in Infrastructure behind the repository interfaces in Application. Do not add EF Core or SQL dependencies to Domain.
+- Use DTOs at API boundaries rather than returning persistence entities directly. A DTO is the explicit data shape accepted or returned by a boundary.
+- Existing authentication uses JWT and BCrypt. `AuthService` currently creates tokens in Application. Do not move it or redesign authentication without an approved task.
+- Frontend tooling: React 19, Vite, Tailwind CSS, React Router, and Axios. The existing client uses `/api`; inspect its configuration before changing API URLs.
+- Docker files exist; their presence does not establish a working deployment.
+
+## Verification
+
+From the repository root:
+
+```powershell
+dotnet build FulboUY.sln
+dotnet test FulboUY.sln
+```
+
+From `client/`:
+
+```powershell
+npm ci
+npm run build
+```
+
+- These commands generate or replace dependencies/build outputs. Preserve existing outputs or use a separate verification copy when required by the file-preservation rule.
+- Use TDD for complex features: first demonstrate a failing behavior test, implement the smallest change, then improve structure while tests pass. Focus tests on business behavior.
+- Report the commands actually run, their results, warnings, and limitations. Distinguish documentation claims, code inspection, compilation, unit tests, and a working user journey.
+- Never invent passing tests, deployed environments, or completed features. Mark unresolved verification and decisions as TODOs in the relevant handoff or task document.
+- Read `docs/09_TEST_STRATEGY.md` and `.claude/GUIA_PRUEBAS.md` when relevant. Verify examples against the code before using them; historical guides may be outdated.
+
+## Git and document ownership
+
+- Follow the approved task and branch plan; never work directly on main/develop. Use Conventional Commits such as `test:`, `feat:`, `fix:`, `refactor:`, `docs:`, and `chore:`.
+- Local commits require an approved plan. Pushes, force pushes, pull requests, branch deletions, visibility changes, and GitHub settings changes each require explicit authorization.
+- Never use destructive cleanup or history rewriting to discard work. Inspect the diff and stage only files belonging to the approved task; never stage all untracked files blindly.
+- Keep local tool settings and temporary verification files out of commits. Changes to shared agent configuration must be explicitly scoped and reviewed.
+- Consult `HANDOFF.md`, `docs/00_PROJECT_OVERVIEW.md`, `docs/05_USER_STORIES.md`, and `docs/06_ROADMAP.md` for context. Their historical next steps do not override the current approved scope. Do not replace `HANDOFF.md` or `docs/06_ROADMAP.md` without explicit approval.
+- Verify claims about coding tools against official documentation and cite sources. Keep tool research, verification results, and the changing backlog outside this instruction file.
