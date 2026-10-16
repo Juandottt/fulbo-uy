@@ -1,0 +1,142 @@
+# FulboUY - Roadmap and First Feature Plan
+
+Status: reviewed draft. Date: 2026-10-16. Nothing here is implemented.
+Scope comes from `docs/10-product-scope.md` (decisions D1-D12). Tooling comes from `docs/12-claude-code-tooling.md`.
+
+Labels: **Verified in code** = read in the source on 2026-10-16, not run. **Proposal** = suggested, not decided. **TODO(Juan)** = needs a decision or a check.
+
+## Milestones
+
+One branch and one PR per feature, branch named `feat/<name>` (or `fix/`, `chore/`), Conventional Commits in English.
+
+| ID | Milestone | Branch | Depends on | Done when |
+| --- | --- | --- | --- | --- |
+| M0 | Run it for real and fix the provisional base | `chore/local-run-check` | none | The API starts, the client starts, the client talks to the API, a real database is reachable and all migrations apply. Each of these is checked by running it and the results are written down. A green `dotnet build` and green unit tests do not count as M0 |
+| M1 | Organizer per match and visibility rules (D5) | `feat/match-organizer` | M0 | See "First feature plan" |
+| M2 | Join by link as a guest (D6, D7, D8) | `feat/invite-link-guest-join` | M1 | A guest joins with only a name through a multi-use link on a dedicated route that requires a valid token; the link closes when the match is full or past its date; the organizer can deactivate it and sets each player's level. The general endpoints stay non-public |
+| M3 | Fair team balancing (D11) | `fix/team-balancing-fairness` | contracts reviewed first (see below) | Meets the balancing criterion and example in "Balancing criterion" |
+| M4 | Payment tracking for the organizer | `feat/organizer-payment-tracking` | M1 | The organizer sees cost per player and marks who paid, from the UI |
+| M5 | CI and first deploy (D10) | `chore/ci-and-deploy` | M1 at least | `dotnet build` and `dotnet test` run on every PR; deploy target chosen after re-checking prices, region and limits |
+| M6 | Beta (D12) | none | M2, M3, M4, M5 | The D12 thresholds are measured; they are provisional and must be confirmed before the beta starts |
+
+### M3 as a parallel candidate (not guaranteed independent)
+
+M3 is a candidate for parallel work, not an independent task. Before opening a second worktree, review:
+
+- **Same file:** `MatchController.cs` is changed by M1 (authorization) and holds the balance-teams mapping (`MapToTeamsResponse`) that M3 may change.
+- **Contract:** `TeamsResultDto` / `TeamsResultResponse` expose `SkillDifference` today; M3 may change what is shown, and the client reads it.
+- **Level source:** D7 makes the organizer the source of level for guests (M2); M3 must work with the level data that exists at the time it lands.
+- **Tests:** `TeamBalancingServiceTests` and `MatchServiceTests` share test data (`TestData.cs`).
+
+Open a parallel task only after this review shows no conflict, or after the shared pieces are agreed.
+
+## Base branch
+
+Decision (provisional, local): the next branches are created from `docs/product-scope-roadmap`, after the roadmap commit. This does not authorize merging or integrating any branch, opening a PR, or publishing anything.
+
+Facts from Git on 2026-10-16:
+
+- `main` is at `6034f24`; `origin/develop` is at `68a90bc` and has 2 merges that the working branches lack.
+- The commits for US15 (Product CRUD) are already in the history of `docs/product-scope-roadmap`. US15 stays in that history but is outside the functional scope of the MVP.
+- `origin/feature/us15-product-crud` (`bf3d0e8`) has divergent history that was not compared.
+- The local commits made after the last push of `docs/product-scope-roadmap` are not published.
+
+## First feature plan: organizer per match (D5)
+
+Goal: any registered user can create a match and becomes its organizer; the organizer and Admin can manage that match; who can see a match is enforced by the server.
+
+### What the code does today (Verified in code)
+
+- `MatchController` creates a match with `[Authorize(Roles = "Admin")]`; `balance-teams` and `pay` are Admin-only the same way. Joining only needs login.
+- `Match` has no organizer field. `MatchService.CreateAsync`, `TeamBalancingService.BalanceTeamsAsync` and `CostSplitService.ConfirmPaymentAsync` do not receive the caller, so they cannot decide who is allowed.
+- The role comes from the JWT claim `ClaimTypes.Role` set in `AuthService`. Everyone registers as `Player`.
+- `GET /api/matches` and the detail, participants, teams, cost-split and payment-status endpoints return data to any logged-in user.
+- The client gates on `isAdmin` in `MatchesPage`, `MatchDetailPage` and `Navbar`.
+- The latest migration is `20260717074704_AddProducts`. The only test project is `FulboUY.Application.Tests`; there are no API-level tests.
+
+### Why it is more than adding a field
+
+"Organizer" is not a role, it is a relationship between a user and one match, so the decision needs the match loaded and the caller's id. That touches the entity, a migration, service signatures, the controller, the client and the tests.
+
+### Rules
+
+**Who can see a match** (`CanView`): Admin; the match's organizer; a user who participates in it. Filtering in the frontend is not authorization: the server enforces it on every endpoint below.
+
+**Who can manage a match** (`CanManage`): Admin or the match's organizer. A participant who is not the organizer can view but not manage.
+
+**Existing matches without `OrganizerId`:** view and manage are Admin-only. No owner is assigned automatically. Consequence to accept: users who already joined such a match lose access to it.
+
+**Ownership:** `OrganizerId` is taken from the authenticated user when the match is created. It is never read from the request body; `CreateMatchRequest` has no owner field.
+
+**Responses:**
+
+| Situation | Status |
+| --- | --- |
+| Not authenticated | 401 |
+| Authenticated, cannot view the match | 404 |
+| Can view, cannot manage, tries to manage | 403 |
+| Can manage | 200/201 as today |
+
+| Endpoint | Rule |
+| --- | --- |
+| `POST /api/matches` | any authenticated user; caller becomes the organizer |
+| `GET /api/matches` | returns only matches the caller can view (all for Admin) |
+| `GET /api/matches/{id}`, `/participants`, `/teams`, `/cost-split`, `/payment-status` | `CanView`, else 404 |
+| `POST /api/matches/{id}/balance-teams`, `/participants/{participantId}/pay` | `CanView` (else 404), then `CanManage` (else 403) |
+| `POST /api/matches/{id}/join` | see the open point below |
+
+Invitation access is defined in M2 on a specific route with a valid token. It does not make the general endpoints public.
+
+### Layers
+
+- **API:** reads the authenticated identity (user id and role from the token) and passes it to Application. Controllers stay thin: no permission logic.
+- **Application:** applies `CanView` / `CanManage` before reading restricted data or modifying anything. The rule lives in one small, unit-testable class.
+- **Domain / Infrastructure:** `OrganizerId` (nullable) on `Match`, the foreign key to `User` in `AppDbContext`, and a migration.
+
+### Steps (Proposal)
+
+1. Domain: add `OrganizerId` (nullable) and `Organizer` to `Match`.
+2. Infrastructure: configure the foreign key; add migration `AddMatchOrganizer`.
+3. Application: add the permission class; change `CreateAsync`, `GetAllAsync`, `GetByIdAsync`, `GetParticipantsAsync`, `BalanceTeamsAsync`, `GetTeamsAsync`, `GetCostSplitAsync`, `ConfirmPaymentAsync`, `GetPaymentStatusAsync` to receive the caller and apply the rule.
+4. API: pass the identity from the token; map "not visible" to 404 and "not manageable" to 403; add `organizerId` to `MatchDto` and `MatchResponse`.
+5. Client: show "create match" to every logged-in user; manage controls depend on `isAdmin || match.organizerId === user.userId`. This is only presentation; the server decides.
+6. Docs: update the permissions in `docs/08_API_SPEC.md`.
+
+### Tests (planned)
+
+- **Application unit tests** for the permission class and the changed services: organizer manages; Admin manages; participant views but cannot manage; another user cannot view or modify; match without organizer is Admin-only; `CreateAsync` stores the caller as organizer.
+- **Bounded API tests** in a new test project (for example `FulboUY.API.Tests`, using the ASP.NET Core test host). They check the boundaries over HTTP, not the whole app. Cases: for each of organizer, Admin, participant, other user and anonymous, the status of list, detail, balance-teams and pay (200, 403, 404 or 401 as in the table); and a create request that includes an `organizerId` in the body still stores the authenticated user as organizer. TODO(Juan): choose the database provider for these tests (the app uses SQL Server).
+- A manual check with two users does not replace either of these.
+
+### Done criteria
+
+- M0 is complete (real start of API, client and database; migrations verified).
+- `dotnet build FulboUY.sln` finishes with 0 errors and 0 warnings.
+- `dotnet test` passes, including the new Application and API tests.
+- The status-code table above holds for every listed role and endpoint.
+- The migration `AddMatchOrganizer` applies on a real database.
+- Existing matches without `OrganizerId` are reachable only by Admin.
+
+### Open point: joining before M2 (TODO(Juan))
+
+With "cannot view means 404", a registered user who is not the organizer cannot see a match, so `POST /api/matches/{id}/join` would return 404 for them. Until M2 delivers the token route, the only people who can join are those who can already view the match (Admin and the organizer). This means M1 alone is not usable end to end for a group of players. Confirm that this is acceptable as an intermediate state, or define a temporary rule.
+
+### Risks
+
+- The JWT carries the role fixed at login, but organizer and participant checks read the database, so they do not go stale.
+- Every service that returns match data changes its signature, so the existing tests need updating.
+
+## Balancing criterion (for M3)
+
+Verified in code: `TeamBalancingService` sorts participants by the average of the four ratings, descending, and assigns them alternately to team 1 and team 2.
+
+"Balanced" does not require equal sums. Equality is often impossible: with levels that add up to an odd total, the smallest possible difference is 1. Proposal for the criterion: the difference between team sums must be no larger than the difference a snake draft (1-2-2-1-1-2-2-1...) produces on the same input, and the result shows the difference to the players.
+
+Worked example (arithmetic only, not run against the code). 14 players, level = average of the four ratings, sorted: 9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2. Total 77, so the best possible difference is 1.
+
+| Method | Team 1 levels | Team 2 levels | Sums | Sum difference |
+| --- | --- | --- | --- | --- |
+| Current (alternating) | 9, 8, 7, 6, 5, 4, 3 | 8, 7, 6, 5, 4, 3, 2 | 42 vs 35 | 7 (team averages 6.00 vs 5.00) |
+| Snake draft | 9, 7, 7, 5, 5, 3, 3 | 8, 8, 6, 6, 4, 4, 2 | 39 vs 38 | 1 (team averages 5.57 vs 5.43) |
+
+Expected result for M3 on this input: sum difference of 1 or less and no player left unassigned. Ties and odd player counts need their own cases, to be defined when M3 is planned (TODO(Juan)).
