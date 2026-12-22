@@ -57,11 +57,11 @@ Candidate beta signals (thresholds are open decision O5):
 
 | Step | What happens | State today |
 | --- | --- | --- |
-| 1 | The organizer creates a match (date, place, 14 spots, court cost). | Exists. **Admin only**, and the `Match` entity has no organizer field (Verified in code). New users are always `Player`; becoming Admin needs a manual database change (Docs say). **Decided (D5):** any registered user organizes; this needs an organizer field on `Match`, ownership checks instead of the global Admin check, and updated tests. |
+| 1 | The organizer creates a match (date, place, 14 spots, court cost). | Done on 2026-12-22 (D5): any registered user creates a match and becomes its organizer. Becoming Admin still needs a manual database change. |
 | 2 | The organizer shares one link in the group. | **Missing.** `InviteLink` has an entity, repository and migration, but no service or controller (Verified in code). Its `IsUsed` flag implies single use, which does not fit one link shared with 14 people. |
 | 3 | Players join. | API exists: requires login, an open match, a player profile and no earlier sign-up (Verified in code). The frontend has no join-by-link page (routes: login, register, matches, new match, match detail, profile). **Decided (D6):** guests join with a name only; this needs a schema change (a participant without a user account), an endpoint that does not require login, and a multi-use link. |
-| 4 | The app proposes balanced teams. | Exists, Admin only, only when the match is full (Verified in code). See the observation below. |
-| 5 | The app shows the cost per player and tracks who paid. | Exists: court cost divided by players, rounded to 2 decimals; confirming a payment is Admin only (Verified in code). The app does not move money. |
+| 4 | The app proposes balanced teams. | Exists, for the organizer and Admin, only when the match is full (Verified in code). See the observation below. |
+| 5 | The app shows the cost per player and tracks who paid. | Exists: court cost divided by players, rounded to 2 decimals; the organizer and Admin confirm payments (Verified in code). The app does not move money. |
 
 **Observation (from reading the code, not run):** players are sorted by average of four ratings (speed, defense, passing, shooting) and assigned alternately to team 1 and team 2. With 14 players team 1 holds ranks 1, 3, ..., 13, which likely favors team 1 every time. The ratings also do not capture stamina or physical condition. TODO(Juan): confirm with a numeric example before treating it as a defect.
 
@@ -94,7 +94,7 @@ Candidate beta signals (thresholds are open decision O5):
 
 ### Consequences of D5 and D6
 
-- Both need a schema change and an EF migration. No implementation has started.
+- Both need a schema change and an EF migration. D5 is implemented (migration `AddMatchOrganizer`); D6 has not started.
 - Guests have no history. This fits D3 (no statistics) but rules out player history for now.
 - A public link that many people can use needs abuse limits (see O4).
 - The organizer becomes the default source of player level (see O3).

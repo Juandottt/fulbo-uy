@@ -1,6 +1,6 @@
 # FulboUY - Roadmap and First Feature Plan
 
-Status: reviewed draft. Date: 2026-10-16. Nothing here is implemented.
+Status: reviewed draft. Date: 2026-10-16. M0 and M1 are done (see their results); the rest is not implemented, except the CI part of M5.
 Scope comes from `docs/10-product-scope.md` (decisions D1-D12). Tooling comes from `docs/12-claude-code-tooling.md`.
 
 Labels: **Verified in code** = read in the source on 2026-10-16, not run. **Proposal** = suggested, not decided. **TODO(Juan)** = needs a decision or a check.
@@ -56,6 +56,17 @@ Accepted by Juan for the verified journey only. Everything below was executed on
 - A rejected token left the user on a page that could not load data.
 
 **Local state kept on purpose:** the verification database stays until Juan agrees on its cleanup.
+
+## M1 result (2026-12-22)
+
+Implemented on `feat/match-organizer`. Executed on one Windows machine with a local SQL Server:
+
+- `dotnet build` with 0 warnings and `dotnet test` with 100 passed, 0 skipped. The API tests check the status table below for organizer, Admin, participant, another user and anonymous.
+- The end-to-end journey passes with a normal user as organizer.
+- The migration `AddMatchOrganizer` applies on an empty database and on one that already had a match. That match kept its data and has no organizer.
+- The API and end-to-end tests now create and drop their own databases.
+
+Known limit, accepted below: until M2 only the organizer and an Admin can join a match.
 
 ## Base branch
 

@@ -35,7 +35,7 @@ The backend targets .NET 8. `global.json` selects SDK 8.0.422 with latest-patch 
 | `src/FulboUY.Infrastructure/` | EF Core SQL Server persistence, `Data/AppDbContext.cs`, repositories, and migrations |
 | `client/src/` | React 19 JavaScript UI; pages, components, auth context, and HTTP calls in `api/` |
 | `tests/FulboUY.Application.Tests/` | Application service tests using MSTest, Moq, and FluentAssertions |
-| `tests/FulboUY.API.Tests/` | API startup configuration tests using MSTest and FluentAssertions |
+| `tests/FulboUY.API.Tests/` | API startup configuration tests, and HTTP permission tests on a disposable SQL Server database, using MSTest and FluentAssertions |
 
 Project references: API references Application and Infrastructure; Application references Domain; Infrastructure references Application and Domain; Domain has no project references. Do not rename projects to WebApi, BusinessLogic, or DataAccess.
 

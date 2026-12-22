@@ -1,6 +1,6 @@
 # API Specification
 
-All protected endpoints require a Bearer JWT. Admin endpoints require the `Admin` role.
+All protected endpoints require a Bearer JWT. Admin endpoints require the `Admin` role. Match endpoints also depend on the caller's relationship with the match (see below).
 
 ## Authentication
 
@@ -22,16 +22,24 @@ All protected endpoints require a Bearer JWT. Admin endpoints require the `Admin
 
 | Method | Route | Authorization | Purpose |
 |---|---|---|---|
-| POST | `/api/matches` | Admin | Create match |
-| GET | `/api/matches` | Authenticated | List matches |
-| GET | `/api/matches/{id}` | Authenticated | Get match |
-| POST | `/api/matches/{id}/join` | Authenticated | Join match |
-| GET | `/api/matches/{id}/participants` | Authenticated | List participants |
-| POST | `/api/matches/{id}/balance-teams` | Admin | Assign balanced teams |
-| GET | `/api/matches/{id}/teams` | Authenticated | Get assigned teams |
-| GET | `/api/matches/{id}/cost-split` | Authenticated | Calculate cost split |
-| GET | `/api/matches/{id}/payment-status` | Authenticated | Get payment status |
-| POST | `/api/matches/{id}/participants/{participantId}/pay` | Admin | Confirm payment |
+| POST | `/api/matches` | Authenticated | Create match; the caller becomes its organizer |
+| GET | `/api/matches` | Authenticated | List the matches the caller can view |
+| GET | `/api/matches/{id}` | Can view | Get match |
+| POST | `/api/matches/{id}/join` | Can view | Join match |
+| GET | `/api/matches/{id}/participants` | Can view | List participants |
+| POST | `/api/matches/{id}/balance-teams` | Can manage | Assign balanced teams |
+| GET | `/api/matches/{id}/teams` | Can view | Get assigned teams |
+| GET | `/api/matches/{id}/cost-split` | Can view | Calculate cost split |
+| GET | `/api/matches/{id}/payment-status` | Can view | Get payment status |
+| POST | `/api/matches/{id}/participants/{participantId}/pay` | Can manage | Confirm payment |
+
+- **Can view:** Admin, the match's organizer, or a participant.
+- **Can manage:** Admin or the match's organizer.
+- A match without an organizer (created before organizers existed) is visible to Admin only.
+
+Without a token the answer is `401`. A caller who cannot view the match gets `404`, the same as for a match that does not exist. A caller who can view but not manage gets `403` from the two management endpoints.
+
+`organizerId` appears in match responses and is always the user who created the match; a value sent in the request body is ignored. Until invite links exist, only the organizer and an Admin can join, because nobody else can view the match first.
 
 ## Products / US15
 

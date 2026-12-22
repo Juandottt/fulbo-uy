@@ -13,6 +13,7 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 |---------|--------|
 | Autenticación JWT (registro/login) | ✅ Implementado |
 | Partidos (crear, listar, ver, unirse) | ✅ Implementado |
+| Organizador por partido (cualquier usuario registrado) | ✅ Implementado |
 | Perfiles de jugador (velocidad, técnica, pase, defensa) | ✅ Implementado |
 | Balanceo de equipos | ✅ Implementado |
 | División de costos de cancha | ✅ Implementado |
@@ -23,9 +24,9 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Frontend React (páginas principales) | 🚧 En progreso |
 | Admin Management | ❌ No iniciado |
 | Deploy en producción | ❌ Pendiente |
-| Tests unitarios backend | ✅ 43 tests pasando |
-| Tests end-to-end (Playwright) | ✅ 5 tests pasando en local |
-| Tests de integración de la API | ❌ Pendiente |
+| Tests unitarios backend | ✅ 49 tests pasando |
+| Tests end-to-end (Playwright) | ✅ 5 tests pasando |
+| Tests de la API (permisos de partidos y arranque) | ✅ 51 tests pasando |
 
 ---
 
@@ -80,7 +81,7 @@ fulbouy/
 │   ├── FulboUY.Domain/          # Entidades del dominio (sin dependencias externas)
 │   │   └── Entities/            # User, Match, PlayerProfile, InviteLink, Product, etc.
 │   └── FulboUY.Infrastructure/  # Repositorios, DbContext, migraciones EF Core
-├── tests/                       # Tests unitarios de Application y de la configuración de la API
+├── tests/                       # Tests unitarios de Application y tests HTTP de la API
 ├── client/                      # Frontend React + Vite
 │   └── src/
 │       ├── api/                 # Llamadas HTTP (axios) al backend
@@ -104,10 +105,10 @@ fulbouy/
 |--------|----------|-------------|------|
 | POST | `/api/auth/register` | Registrar usuario | No |
 | POST | `/api/auth/login` | Login → JWT | No |
-| GET | `/api/matches` | Listar partidos | Sí |
-| POST | `/api/matches` | Crear partido | Admin |
-| POST | `/api/matches/{id}/join` | Unirse a partido | Sí |
-| POST | `/api/matches/{id}/balance-teams` | Generar equipos | Admin |
+| GET | `/api/matches` | Listar los partidos que podés ver | Sí |
+| POST | `/api/matches` | Crear partido (quedás como organizador) | Sí |
+| POST | `/api/matches/{id}/join` | Unirse a partido | Organizador o Admin (hasta tener link de invitación) |
+| POST | `/api/matches/{id}/balance-teams` | Generar equipos | Organizador o Admin |
 | GET | `/api/players/me` | Mi perfil | Sí |
 | PUT | `/api/players/{id}` | Actualizar perfil propio | Sí |
 | POST | `/api/products` | Crear producto | Admin |
@@ -130,10 +131,9 @@ fulbouy/
 ## Problemas Conocidos / Pendiente
 
 - [ ] Definir si un producto inactivo debe devolver `404` por ID para usuarios no Admin
-- [ ] Agregar tests API/integración para Product, autorización y EF
+- [ ] Agregar tests de API para Product y perfiles
 - [ ] Implementar Admin Management
 - [ ] Completar Invite Links y su expiración
-- [ ] Confirmar la primera ejecución del workflow de CI en GitHub
 - [ ] Reparar y verificar Docker/Compose y deployment
 
 ## Documentación
