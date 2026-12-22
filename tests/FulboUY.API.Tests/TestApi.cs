@@ -21,9 +21,11 @@ namespace FulboUY.API.Tests;
 public static class TestApi
 {
     internal const string ConnectionStringVariable = "API_TEST_CONNECTION_STRING";
+    internal const string ClientPage = "<!doctype html><title>FulboUY test client</title>";
     private const string Password = "api-tests-only-password";
 
     private static WebApplicationFactory<Program>? _factory;
+    private static DirectoryInfo? _webRoot;
 
     [AssemblyInitialize]
     public static async Task StartAsync(TestContext _)
@@ -43,10 +45,15 @@ public static class TestApi
             InitialCatalog = $"FulboUY_ApiTests_{Guid.NewGuid():N}"
         }.ConnectionString;
 
+        // Stands in for the built client.
+        _webRoot = Directory.CreateTempSubdirectory("fulbouy-client-");
+        await File.WriteAllTextAsync(Path.Combine(_webRoot.FullName, "index.html"), ClientPage);
+
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             // Not Development: user-secrets are not loaded.
             builder.UseEnvironment("ApiTests");
+            builder.UseWebRoot(_webRoot.FullName);
             builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
             builder.UseSetting("Jwt:Secret", Convert.ToBase64String(RandomNumberGenerator.GetBytes(48)));
         });
@@ -60,6 +67,7 @@ public static class TestApi
         if (_factory == null) return;
         await WithDatabaseAsync(database => database.Database.EnsureDeletedAsync());
         await _factory.DisposeAsync();
+        _webRoot!.Delete(recursive: true);
     }
 
     internal static void SkipWithoutDatabase()
@@ -94,10 +102,13 @@ public static class TestApi
         return new TestUser(registered.UserId, profile.Id, client);
     }
 
-    internal static async Task WithDatabaseAsync(Func<AppDbContext, Task> action)
+    internal static Task WithDatabaseAsync(Func<AppDbContext, Task> action) =>
+        WithServicesAsync(services => action(services.GetRequiredService<AppDbContext>()));
+
+    internal static async Task WithServicesAsync(Func<IServiceProvider, Task> action)
     {
         await using var scope = _factory!.Services.CreateAsyncScope();
-        await action(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+        await action(scope.ServiceProvider);
     }
 
     internal static async Task<T> ReadAsync<T>(HttpResponseMessage response)
