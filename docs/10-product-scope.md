@@ -58,8 +58,8 @@ Candidate beta signals (thresholds are open decision O5):
 | Step | What happens | State today |
 | --- | --- | --- |
 | 1 | The organizer creates a match (date, place, 14 spots, court cost). | Done on 2026-12-22 (D5): any registered user creates a match and becomes its organizer. Becoming Admin still needs a manual database change. |
-| 2 | The organizer shares one link in the group. | **Missing.** `InviteLink` has an entity, repository and migration, but no service or controller (Verified in code). Its `IsUsed` flag implies single use, which does not fit one link shared with 14 people. |
-| 3 | Players join. | API exists: requires login, an open match, a player profile and no earlier sign-up (Verified in code). The frontend has no join-by-link page (routes: login, register, matches, new match, match detail, profile). **Decided (D6):** guests join with a name only; this needs a schema change (a participant without a user account), an endpoint that does not require login, and a multi-use link. |
+| 2 | The organizer shares one link in the group. | Done on 2026-12-22 (D8): one link for everyone, which the organizer can deactivate. |
+| 3 | Players join. | Done on 2026-12-22 (D6, D7): guests join from the link with only a name; players with an account can join as themselves. The organizer sets each level. |
 | 4 | The app proposes balanced teams. | Exists, for the organizer and Admin, only when the match is full (Verified in code). See the observation below. |
 | 5 | The app shows the cost per player and tracks who paid. | Exists: court cost divided by players, rounded to 2 decimals; the organizer and Admin confirm payments (Verified in code). The app does not move money. |
 

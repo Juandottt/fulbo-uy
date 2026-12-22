@@ -19,14 +19,15 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | División de costos de cancha | ✅ Implementado |
 | Confirmación de pagos | ✅ Backend y UI implementados |
 | Product CRUD / US15 | ✅ Backend implementado |
-| Links de invitación a partidos | 🚧 Domain/Infrastructure solamente |
+| Links de invitación (invitados sin cuenta, solo con su nombre) | ✅ Implementado |
+| Nivel de cada jugador, puesto por el organizador | ✅ Implementado |
 | Roles Admin/Jugador | ✅ Implementado |
 | Frontend React (páginas principales) | 🚧 En progreso |
 | Admin Management | ❌ No iniciado |
 | Deploy en producción | ❌ Pendiente |
-| Tests unitarios backend | ✅ 49 tests pasando |
-| Tests end-to-end (Playwright) | ✅ 5 tests pasando |
-| Tests de la API (permisos de partidos y arranque) | ✅ 51 tests pasando |
+| Tests unitarios backend | ✅ 75 tests pasando |
+| Tests end-to-end (Playwright) | ✅ 7 tests pasando |
+| Tests de la API (permisos, invitaciones y arranque) | ✅ 62 tests pasando |
 
 ---
 
@@ -75,7 +76,7 @@ La configuración Docker/Compose tiene bloqueos conocidos y todavía no constitu
 fulbouy/
 ├── src/                         # Backend .NET 8
 │   ├── FulboUY.API/             # Controllers, DTOs, configuración HTTP
-│   │   └── Controllers/         # Auth, Match, PlayerProfile y Product
+│   │   └── Controllers/         # Auth, Match, Invitation, PlayerProfile y Product
 │   ├── FulboUY.Application/     # Servicios (lógica de negocio), interfaces
 │   │   └── Services/            # Casos de uso y reglas de negocio
 │   ├── FulboUY.Domain/          # Entidades del dominio (sin dependencias externas)
@@ -107,7 +108,11 @@ fulbouy/
 | POST | `/api/auth/login` | Login → JWT | No |
 | GET | `/api/matches` | Listar los partidos que podés ver | Sí |
 | POST | `/api/matches` | Crear partido (quedás como organizador) | Sí |
-| POST | `/api/matches/{id}/join` | Unirse a partido | Organizador o Admin (hasta tener link de invitación) |
+| POST | `/api/matches/{id}/join` | Unirse a partido | Quien ya puede ver el partido |
+| POST | `/api/matches/{id}/invite-link` | Crear o recuperar el link de invitación | Organizador o Admin |
+| GET | `/api/invitations/{token}` | Ver el partido de una invitación | No (token del link) |
+| POST | `/api/invitations/{token}/guests` | Anotarse como invitado | No (token del link) |
+| PUT | `/api/matches/{id}/participants/{participantId}/level` | Poner el nivel de un jugador | Organizador o Admin |
 | POST | `/api/matches/{id}/balance-teams` | Generar equipos | Organizador o Admin |
 | GET | `/api/players/me` | Mi perfil | Sí |
 | PUT | `/api/players/{id}` | Actualizar perfil propio | Sí |
@@ -133,7 +138,6 @@ fulbouy/
 - [ ] Definir si un producto inactivo debe devolver `404` por ID para usuarios no Admin
 - [ ] Agregar tests de API para Product y perfiles
 - [ ] Implementar Admin Management
-- [ ] Completar Invite Links y su expiración
 - [ ] Reparar y verificar Docker/Compose y deployment
 
 ## Documentación

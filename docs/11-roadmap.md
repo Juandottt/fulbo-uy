@@ -1,6 +1,6 @@
 # FulboUY - Roadmap and First Feature Plan
 
-Status: reviewed draft. Date: 2026-10-16. M0 and M1 are done (see their results); the rest is not implemented, except the CI part of M5.
+Status: reviewed draft. Date: 2026-10-16. M0, M1 and M2 are done (see their results); the rest is not implemented, except the CI part of M5.
 Scope comes from `docs/10-product-scope.md` (decisions D1-D12). Tooling comes from `docs/12-claude-code-tooling.md`.
 
 Labels: **Verified in code** = read in the source on 2026-10-16, not run. **Proposal** = suggested, not decided. **TODO(Juan)** = needs a decision or a check.
@@ -67,6 +67,24 @@ Implemented on `feat/match-organizer`. Executed on one Windows machine with a lo
 - The API and end-to-end tests now create and drop their own databases.
 
 Known limit, accepted below: until M2 only the organizer and an Admin can join a match.
+
+## M2 result (2026-12-22)
+
+Implemented on `feat/invite-link-guest-join`. Executed on one Windows machine with a local SQL Server:
+
+- `dotnet build` with 0 warnings, `dotnet test` with 137 passed and 0 skipped, and 7 end-to-end tests passed.
+- Guests join with a name and no account. 20 guests arriving at once in a match with 10 spots leave exactly 10 participants; the same test failed before the match row was locked during sign-up.
+- The migration `AddGuestParticipants` keeps the participants and links of a populated database. Undoing it works without guests; with guests it fails and changes nothing, because the old schema cannot store them.
+
+Choices made during implementation:
+
+- The level is one number from 1 to 10, visible only to the organizer and Admin.
+- A guest name cannot repeat inside a match, because it is all that tells two guests apart.
+- A match without a level for some guest cannot be balanced.
+
+For M3: players with a profile still fall back to their self-rated average when the organizer sets no level. Check that against D7.
+
+Not verified: the link opened from a real phone (only a phone-sized browser window).
 
 ## Base branch
 

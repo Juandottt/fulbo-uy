@@ -32,14 +32,34 @@ All protected endpoints require a Bearer JWT. Admin endpoints require the `Admin
 | GET | `/api/matches/{id}/cost-split` | Can view | Calculate cost split |
 | GET | `/api/matches/{id}/payment-status` | Can view | Get payment status |
 | POST | `/api/matches/{id}/participants/{participantId}/pay` | Can manage | Confirm payment |
+| PUT | `/api/matches/{id}/participants/{participantId}/level` | Can manage | Set a participant's level: `{ "level": 1-10 }` |
+| POST | `/api/matches/{id}/invite-link` | Can manage | Create the invite link, or return the active one |
+| GET | `/api/matches/{id}/invite-link` | Can manage | Get the active link; `204` when there is none |
+| DELETE | `/api/matches/{id}/invite-link` | Can manage | Deactivate the link; `204` |
 
 - **Can view:** Admin, the match's organizer, or a participant.
 - **Can manage:** Admin or the match's organizer.
 - A match without an organizer (created before organizers existed) is visible to Admin only.
 
-Without a token the answer is `401`. A caller who cannot view the match gets `404`, the same as for a match that does not exist. A caller who can view but not manage gets `403` from the two management endpoints.
+Without a token the answer is `401`. A caller who cannot view the match gets `404`, the same as for a match that does not exist. A caller who can view but not manage gets `403` from the management endpoints.
 
-`organizerId` appears in match responses and is always the user who created the match; a value sent in the request body is ignored. Until invite links exist, only the organizer and an Admin can join, because nobody else can view the match first.
+`organizerId` appears in match responses and is always the user who created the match; a value sent in the request body is ignored. Everyone who is neither the organizer nor an Admin joins through an invitation.
+
+A participant is either a player with a profile or a guest. For a guest, `userId` and `playerProfileId` are `null` and `playerName` is the name they typed. `level` is only filled in for callers who can manage the match; it is `null` for everyone else. Balancing uses that level and falls back to the average of the profile ratings; it answers `400` while a guest has no level.
+
+## Invitations
+
+| Method | Route | Authorization | Purpose |
+|---|---|---|---|
+| GET | `/api/invitations/{token}` | Valid token | Place, date and number of players of the match |
+| POST | `/api/invitations/{token}/guests` | Valid token | Join as a guest: `{ "name": "..." }` |
+| POST | `/api/invitations/{token}/players` | Valid token and Authenticated | Join with the caller's own profile |
+
+- One link serves the whole group. It stops working when the match is full or its date arrives, or when the organizer deactivates it.
+- `404`: the token does not exist, was deactivated or expired (the same answer for all three).
+- `409`: the match is full, the caller already joined, the caller has no player profile, or someone in the match already uses that guest name (upper and lower case count as the same).
+- `400`: the guest name is blank or longer than 100 characters.
+- There is no rate limit per IP address (decision D8).
 
 ## Products / US15
 
@@ -58,4 +78,4 @@ Current caveat: direct ID lookup does not filter inactive products. There are no
 ## Not Available
 
 - No Admin user-management endpoints exist.
-- No Invite Link endpoints exist.
+- A player cannot leave a match or be removed from it.

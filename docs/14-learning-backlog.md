@@ -21,3 +21,11 @@ Interview questions about code in this repository, for Juan to answer. They neve
 - [ ] The client hides the manage buttons and the API checks again. Why are both needed, and which one is security?
 - [ ] Why is `OrganizerId` never read from the request body? What is that kind of attack called?
 - [ ] Why do the permission tests use a real SQL Server and not mocks?
+
+## Join by link (M2)
+
+- [ ] Two guests take the last spot at the same moment. What went wrong before the lock, and why must the match be loaded inside it? (`MatchRepository.ExecuteLockedAsync`)
+- [ ] Why do an unknown, a deactivated and an expired link all give the same 404?
+- [ ] The invitation endpoints need no login. What protects them, and what does a leaked link allow?
+- [ ] Why is a guest a `MatchParticipant` with a name and not a `User` without a password? What does the check constraint prevent?
+- [ ] Why does the unique index on match and profile need a filter now that the profile is optional?
