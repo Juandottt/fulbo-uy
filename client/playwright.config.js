@@ -5,14 +5,18 @@ import { apiEnvironment, chooseRunDatabase } from './e2e/environment.js'
 const API_URL = 'http://localhost:5189'
 // Set it to a folder made as docs/15-deployment.md says to test the build that is deployed.
 const PUBLISHED_DIR = process.env.E2E_PUBLISHED_DIR
-const CLIENT_URL = PUBLISHED_DIR ? API_URL : 'http://localhost:5273'
+// Set it to the address of a deployed copy to test that one. The tests leave their users and matches there.
+const DEPLOYED_URL = process.env.E2E_BASE_URL
+const CLIENT_URL = DEPLOYED_URL || (PUBLISHED_DIR ? API_URL : 'http://localhost:5273')
 
-chooseRunDatabase()
+if (!DEPLOYED_URL) chooseRunDatabase()
 
 export default defineConfig({
   testDir: './e2e',
-  globalSetup: './e2e/global-setup.js',
-  globalTeardown: './e2e/global-teardown.js',
+  // A deployed copy already has its database, and the tests that write directly to it are left out.
+  globalSetup: DEPLOYED_URL ? undefined : './e2e/global-setup.js',
+  globalTeardown: DEPLOYED_URL ? undefined : './e2e/global-teardown.js',
+  grepInvert: DEPLOYED_URL ? /@database/ : undefined,
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
@@ -24,7 +28,7 @@ export default defineConfig({
     timezoneId: 'America/Montevideo',
     trace: 'retain-on-failure',
   },
-  webServer: [
+  webServer: DEPLOYED_URL ? undefined : [
     {
       command: PUBLISHED_DIR ? 'dotnet FulboUY.API.dll' : 'dotnet run --project ../src/FulboUY.API --no-launch-profile',
       cwd: PUBLISHED_DIR,

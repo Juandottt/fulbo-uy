@@ -17,9 +17,9 @@ Why: it keeps SQL Server (D10), needs no container registry, no second host and 
 
 | Decision | Recommendation |
 | --- | --- |
-| Azure account | Juan creates it. A full-time university student can get Azure for Students: 100 USD for 12 months, no credit card. It must not be "Students Starter", which has no free SQL database |
+| Azure account | Juan checks the four conditions under "Azure for Students" and creates it. If one fails: a pay-as-you-go account with the same free plans |
 | F1 or B1 for the beta | B1 for the weeks of the beta, if the cost is accepted. Microsoft does not support F1 for production |
-| Region | Brazil South is nearest to Uruguay. The region of the first free database cannot be changed later |
+| Region | Brazil South is nearest to Uruguay, but a student subscription may not allow it. Take the nearest region that the subscription allows and that accepts both App Service and the free database. The region of the first free database cannot be changed later |
 | Free limit of the database reached | Pause until the next month, so it can never produce a charge |
 
 ## Runtime: .NET 10
@@ -30,11 +30,28 @@ Support for .NET 8 ended on 2026-11-10, so the backend moved to .NET 10, the cur
 
 `Microsoft.Bcl.Cryptography` is referenced directly only because the version that arrives as an indirect dependency has a high severity advisory (GHSA-jhxf-6qff-p2jg).
 
+## Azure for Students
+
+**Docs say** ([overview](https://learn.microsoft.com/en-us/azure/education-hub/about-azure-for-students), [offer](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p/)), read on 2026-12-22. All of these are needed, and only Juan can confirm them:
+
+- [ ] 18 or older.
+- [ ] Full-time student at an accredited, degree-granting institution.
+- [ ] Academic status verified with an email address of the institution. The personal address is not enough.
+- [ ] No earlier Azure for Students subscription: it is one per person.
+
+What it gives: 100 USD for 12 months without a credit card, renewable each year as a student. When the credit runs out the subscription is disabled, so it cannot produce a bill. The B1 plan would use 12 to 15 USD of it per month, so the credit covers the beta (**Estimate**).
+
+Risks:
+
+- **Regions.** Student subscriptions have a policy, "Allowed resource deployment regions", usually with about five regions that change from person to person. This comes from answers in Microsoft's forum, not from its documentation ([example](https://learn.microsoft.com/en-us/answers/questions/5789117/error-code-requestdisallowedbyazuremessage-resourc)). See the list in the portal under Policy, Assignments, before creating anything.
+- Compute can be removed after 90 days without charges or activity, with notice.
+- The offer is for learning and for developing and demonstrating software. The parts read do not forbid a small free beta, but they were not read as legal advice. If the app ever charges money, move it to a normal subscription.
+
 ## Options compared
 
 | Option | Cost | What matters here |
 | --- | --- | --- |
-| **App Service F1** | 0 | 60 CPU minutes per day and 3 per 5 minutes, 1 GB of memory, 165 MB of traffic (the page does not say per which period), no custom domain, no Always On, no SLA. "Use of free plan for production workloads is not supported" ([pricing](https://azure.microsoft.com/en-us/pricing/details/app-service/linux/), [limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits)) |
+| **App Service F1** | 0 | 60 CPU minutes per day and 3 per 5 minutes, 1 GB of memory, 165 MB of traffic (the pages do not say per which period), no custom domain, no Always On, no SLA. "Use of free plan for production workloads is not supported" ([pricing](https://azure.microsoft.com/en-us/pricing/details/app-service/linux/), [limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits)) |
 | **App Service B1, Linux** | 0.020 USD/hour in Brazil South, 0.017 in East US 2: 14.60 or 12.41 per month of 730 hours | 1 core, 1.75 GB, Always On. The plan is what is charged, not the visits |
 | Container Apps | Free up to 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per month; no usage charge at zero instances ([pricing](https://azure.microsoft.com/en-us/pricing/details/container-apps/)) | Needs a registry: Azure's Basic one is 0.1666 USD per day, about 5 per month. More to set up |
 | Static Web Apps plus an API | Not confirmed in an official price page | Two hosts instead of one; linking your own API needs the Standard plan ([docs](https://learn.microsoft.com/en-us/azure/static-web-apps/apis-overview)) |
@@ -61,7 +78,27 @@ App Service and registry prices come from the [Azure Retail Prices API](https://
 
 - The API serves the client from `wwwroot`, including direct links such as `/join/<token>`. Unknown `/api/` paths and missing files still answer 404.
 - Connections are retried, because a paused Azure SQL database rejects the first ones. A test makes the first connection fail and checks that joining a match still works. It was not tried against a real paused database.
-- The published folder below, run as in production with one process, passes the 8 end-to-end tests.
+- The published folder below, run as in production with one process, passes the end-to-end tests.
+- The page of the client is sent with `no-cache`, so a phone does not keep an old page after a new deploy.
+
+## Rehearsal on Linux containers
+
+**Executed** on 2026-12-22 on Juan's machine, not on Azure: the zip that would be uploaded, in the official .NET 10 image limited to 1 CPU and 1 GB, read-only, with SQL Server in another container.
+
+| Check | Result |
+| --- | --- |
+| Migrations with the administrator, app with a user that only reads and writes data | Works |
+| End-to-end tests against the running copy | 8 of 8 passed (the ninth writes directly to the database and is left out) |
+| Start until the first answer | 1.4 seconds |
+| Processor time for those 8 tests, several full matches included | About 8 seconds |
+| Highest memory | 111 MB |
+| Login while SQL Server restarts | Correct answer after 3.8 seconds |
+| `/swagger` and unknown API paths | 404 |
+| First visit download | About 340 KB, not compressed |
+
+**Estimate:** F1 allows 3,600 seconds of processor time per day. Its processor is shared and slower, but the margin is several hundred times. Its 165 MB of traffic is the tighter limit: about 480 first visits. F1 is enough for the rehearsal and probably for the first real match; the reason to pay for B1 is Always On and support, not capacity.
+
+This does not test HTTPS, the App Service proxy, the network, a paused Azure SQL database or a real phone.
 
 ## Build and test what will be deployed
 
@@ -99,10 +136,16 @@ Release:
 - [ ] Apply the migrations from Juan's machine with `dotnet ef database update`, with a firewall rule for that address only; remove the rule afterwards.
 - [ ] Upload the tested folder as a zip.
 - [ ] Set the author's account as Admin directly in the database.
+- [ ] Run the tests against the address before inviting anyone. They leave their users and matches there, so do it before there is real data:
+
+```powershell
+$env:E2E_BASE_URL = "https://<app address>"
+npm --prefix client run test:e2e
+```
 
 Check on the real address:
 
-- [ ] Register, create a match, open the link on a real phone without a session, join, set levels, balance, confirm and undo a payment.
+- [ ] Register, create a match, open the link on a real phone without a session, join, set levels, balance, remove a player, confirm and undo a payment.
 - [ ] `http://` goes to `https://`, and "copy link" works.
 - [ ] Wait more than 15 minutes, open the link again and note how long it takes.
 - [ ] `/swagger` is not available.

@@ -20,7 +20,7 @@ test('a player creates a profile and updates it', async ({ page, request }) => {
   await expect(page.getByLabel('Velocidad')).toHaveValue('9')
 })
 
-test('a user organizes a match, balances the teams and confirms a payment', async ({ page, request }) => {
+test('a user organizes a match, balances the teams and confirms a payment', { tag: '@database' }, async ({ page, request }) => {
   const location = `Cancha E2E ${Date.now()}`
   const card = page.getByRole('link').filter({ hasText: location })
   const manageButtons = page.getByRole('button', { name: /Balancear equipos|Confirmar pago|Deshacer/ })

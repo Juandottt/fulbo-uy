@@ -58,7 +58,7 @@ $env:E2E_CONNECTION_STRING = "<connection string of a SQL Server where you can c
 npm run test:e2e
 ```
 
-Set `E2E_PUBLISHED_DIR` to run the same tests against the build that would be deployed (see `docs/15-deployment.md`). Set `SHOTS` to a folder to save screenshots of the phone journey.
+Set `E2E_PUBLISHED_DIR` to run the same tests against the build that would be deployed (see `docs/15-deployment.md`). Set `E2E_BASE_URL` to test a copy that is already running; the test tagged `@database` is left out and the data stays there. Set `SHOTS` to a folder to save screenshots of the phone journey.
 
 Each run creates its own `FulboUY_E2E_<id>` database and drops it at the end. A database named in the variable is ignored. If a run is interrupted, its database stays and has to be dropped by hand. The API has no way to create an Admin, so `client/e2e/promote-admin.ps1` changes the role directly in that database.
 

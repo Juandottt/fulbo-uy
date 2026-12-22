@@ -26,6 +26,8 @@ public class HostingTests
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         (await response.Content.ReadAsStringAsync()).Should().Be(TestApi.ClientPage);
+        // An old page would ask for scripts that a new deploy no longer has.
+        (response.Headers.CacheControl?.NoCache).Should().BeTrue();
     }
 
     [TestMethod]
