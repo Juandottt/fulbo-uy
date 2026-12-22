@@ -1,5 +1,4 @@
-# Adds players to a match of the E2E database. Until the invite link exists, the API only lets
-# the organizer and an Admin join.
+# Fills a match of the E2E database quickly. Joining through the app is covered by invitation.spec.js.
 param([Parameter(Mandatory)][guid]$MatchId, [Parameter(Mandatory)][string]$Emails)
 $ErrorActionPreference = 'Stop'
 

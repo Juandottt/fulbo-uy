@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { login as apiLogin } from '../api/auth'
 import { useAuth } from '../context/useAuth'
 
@@ -10,6 +10,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -18,7 +19,7 @@ export default function LoginPage() {
     try {
       const data = await apiLogin(email, password)
       login({ userId: data.userId, email: data.email, role: data.role }, data.token)
-      navigate('/matches')
+      navigate(location.state?.from ?? '/matches')
     } catch (err) {
       setError(err.message)
     } finally {

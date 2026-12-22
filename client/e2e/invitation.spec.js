@@ -1,0 +1,76 @@
+import { test, expect } from '@playwright/test'
+import { PASSWORD, createMatchByApi, login, registerByApi, registerPlayerByApi } from './helpers.js'
+
+const linkField = (page) => page.getByLabel('Link de invitación')
+
+async function openMatchAndCreateLink(page, organizer, match) {
+  await login(page, organizer.email)
+  await expect(page.getByRole('heading', { name: 'Partidos', exact: true })).toBeVisible()
+  await page.goto(`/matches/${match.id}`)
+  await page.getByRole('button', { name: 'Crear link de invitación' }).click()
+  await expect(linkField(page)).toHaveValue(/\/join\/[0-9a-f-]{36}$/)
+  return linkField(page).inputValue()
+}
+
+test('guests join by link with only a name, and the organizer sets their level', async ({ page, browser, request }) => {
+  const organizer = await registerPlayerByApi(request, 'Organizador')
+  const match = await createMatchByApi(request, organizer, 'Cancha con invitados')
+  const link = await openMatchAndCreateLink(page, organizer, match)
+
+  // A separate context is another phone: no account and no session.
+  const guestContext = await browser.newContext()
+  const guest = await guestContext.newPage()
+  await guest.goto(link)
+  await expect(guest.getByRole('heading', { name: 'Cancha con invitados' })).toBeVisible()
+  await expect(guest.getByText('0 / 10 jugadores')).toBeVisible()
+  await guest.getByLabel('Tu nombre').fill('Nacho')
+  await guest.getByRole('button', { name: 'Anotarme' }).click()
+  await expect(guest.getByText('¡Listo, Nacho! Ya estás en el partido.')).toBeVisible()
+
+  // The same link works again, but not for a repeated name.
+  await guest.goto(link)
+  await expect(guest.getByText('1 / 10 jugadores')).toBeVisible()
+  await guest.getByLabel('Tu nombre').fill('nacho')
+  await guest.getByRole('button', { name: 'Anotarme' }).click()
+  await expect(guest.getByRole('alert')).toContainText('Ya hay alguien anotado con ese nombre')
+
+  await page.reload()
+  const level = page.getByLabel('Nivel de Nacho')
+  await expect(level).toHaveValue('')
+  await level.selectOption('8')
+  await expect(page.getByText('Nivel guardado.')).toBeVisible()
+  await page.reload()
+  await expect(level).toHaveValue('8')
+
+  await page.getByRole('button', { name: 'Desactivar link' }).click()
+  await expect(page.getByRole('button', { name: 'Crear link de invitación' })).toBeVisible()
+  await guest.goto(link)
+  await expect(guest.getByRole('alert')).toContainText('El link no es válido o ya no está activo.')
+  await expect(guest.getByLabel('Tu nombre')).toHaveCount(0)
+  await guestContext.close()
+})
+
+test('a player with an account logs in from the link and joins as themselves', async ({ page, browser, request }) => {
+  const organizer = await registerByApi(request, 'organizer')
+  const match = await createMatchByApi(request, organizer, 'Cancha con cuentas')
+  const link = await openMatchAndCreateLink(page, organizer, match)
+  const player = await registerPlayerByApi(request, 'Lucía')
+
+  const playerContext = await browser.newContext()
+  const playerPage = await playerContext.newPage()
+  await playerPage.goto(link)
+  await playerPage.getByRole('link', { name: 'Iniciá sesión' }).click()
+  await playerPage.getByLabel('Email').fill(player.email)
+  await playerPage.getByLabel('Contraseña').fill(PASSWORD)
+  await playerPage.getByRole('button', { name: 'Ingresar' }).click()
+
+  await expect(playerPage).toHaveURL(link)
+  await playerPage.getByRole('button', { name: 'Unirme con mi cuenta' }).click()
+  await expect(playerPage).toHaveURL(`/matches/${match.id}`)
+  await expect(playerPage.getByText('Ya estás inscripto')).toBeVisible()
+
+  // Participants see neither the link nor the levels.
+  await expect(playerPage.getByText('Link de invitación')).toHaveCount(0)
+  await expect(playerPage.getByLabel('Nivel de Lucía')).toHaveCount(0)
+  await playerContext.close()
+})

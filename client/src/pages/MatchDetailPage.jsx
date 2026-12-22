@@ -3,10 +3,12 @@ import { useParams, useNavigate } from 'react-router-dom'
 import {
   getMatch, getParticipants, joinMatch, getTeams,
   balanceTeams, getCostSplit, getPaymentStatus, confirmPayment,
+  setParticipantLevel,
 } from '../api/matches'
 import { useAuth } from '../context/useAuth'
 import { useToast } from '../components/useToast'
 import { PageSpinner } from '../components/Spinner'
+import InviteLinkPanel from '../components/InviteLinkPanel'
 
 const statusLabel = { Open: 'Abierto', Full: 'Completo', Played: 'Jugado' }
 const statusBadge = {
@@ -19,6 +21,8 @@ function initials(name) {
   if (!name) return '?'
   return name.split(' ').slice(0, 2).map((w) => w[0].toUpperCase()).join('')
 }
+
+const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 const AVATAR_COLORS = [
   'bg-blue-700', 'bg-purple-700', 'bg-pink-700', 'bg-teal-700',
@@ -110,6 +114,16 @@ export default function MatchDetailPage() {
     }
   }
 
+  const handleLevel = async (participantId, level) => {
+    try {
+      const updated = await setParticipantLevel(id, participantId, level)
+      setParticipants((current) => current.map((p) => (p.id === participantId ? updated : p)))
+      toast.success('Nivel guardado.')
+    } catch (e) {
+      toast.error(e.message)
+    }
+  }
+
   if (loading) return <PageSpinner />
   if (!match) return <p className="text-red-400 text-center py-12">Partido no encontrado.</p>
 
@@ -194,11 +208,18 @@ export default function MatchDetailPage() {
         )}
       </div>
 
+      {canManage && match.status === 'Open' && <InviteLinkPanel matchId={id} />}
+
       {/* Participants */}
       <div className="bg-gray-900 rounded-xl p-5 border border-gray-800">
         <h2 className="text-white font-semibold mb-4">
           Jugadores inscriptos <span className="text-gray-500 font-normal">({participants.length})</span>
         </h2>
+        {canManage && participants.length > 0 && (
+          <p className="text-gray-400 text-sm mb-4">
+            Poné el nivel de cada uno del 1 al 10, contando su estado físico. Los jugadores no lo ven.
+          </p>
+        )}
         {participants.length === 0 ? (
           <p className="text-gray-500 text-sm">Todavía no hay jugadores inscriptos.</p>
         ) : (
@@ -210,6 +231,17 @@ export default function MatchDetailPage() {
                 </div>
                 <span className="text-gray-200 text-sm flex-1">{p.playerName}</span>
                 <div className="flex items-center gap-2">
+                  {canManage && match.status !== 'Played' && (
+                    <select
+                      aria-label={`Nivel de ${p.playerName}`}
+                      value={p.level ?? ''}
+                      onChange={(e) => handleLevel(p.id, Number(e.target.value))}
+                      className="bg-gray-900 text-white text-sm rounded-lg px-2 py-1 border border-gray-700 focus:border-green-500 focus:outline-none"
+                    >
+                      <option value="" disabled>Nivel</option>
+                      {LEVELS.map((level) => <option key={level} value={level}>{level}</option>)}
+                    </select>
+                  )}
                   {p.teamNumber > 0 && (
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
                       p.teamNumber === 1
