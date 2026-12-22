@@ -60,7 +60,7 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - name: Start a disposable SQL Server
         run: bash .github/scripts/start-sql-server.sh E2E_CONNECTION_STRING
-      - run: dotnet tool install --global dotnet-ef --version 8.0.32
+      - run: dotnet tool restore
       - run: npm ci
         working-directory: client
       - run: npm run test:e2e

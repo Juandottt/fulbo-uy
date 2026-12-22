@@ -127,7 +127,7 @@ Not verified: a real phone, and Docker Compose after these changes.
 
 ## M5 status (2026-12-22)
 
-CI runs on every PR. Hosting was researched and the code prepared: see `docs/15-deployment.md`. Waiting for Juan: the move to .NET 10 (support for .NET 8 ended on 2026-11-10), the Azure account, the region, and whether to pay for the B1 plan.
+CI runs on every PR. Hosting was researched and the code prepared: see `docs/15-deployment.md`. The backend moved to .NET 10 the same day, because support for .NET 8 ended on 2026-11-10. Waiting for Juan: the Azure account, the region, and whether to pay for the B1 plan.
 
 ## M6 status (2026-12-22)
 

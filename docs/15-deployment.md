@@ -8,9 +8,8 @@ Labels: **Docs say** = read in the linked official page. **Executed** = run on o
 
 One Azure App Service (Linux) that serves the API and the built client from the same address, with one Azure SQL database on the free offer.
 
-1. Move to .NET 10 first (see "Blocker: .NET 8").
-2. Rehearse on the free F1 plan. Cost: 0.
-3. For the beta with real groups, choose between staying on F1 and paying for B1, about 12 to 15 USD per month (**Estimate**).
+1. Rehearse on the free F1 plan. Cost: 0.
+2. For the beta with real groups, choose between staying on F1 and paying for B1, about 12 to 15 USD per month (**Estimate**).
 
 Why: it keeps SQL Server (D10), needs no container registry, no second host and no CORS, and the first step costs nothing.
 
@@ -18,19 +17,18 @@ Why: it keeps SQL Server (D10), needs no container registry, no second host and 
 
 | Decision | Recommendation |
 | --- | --- |
-| Upgrade to .NET 10 | Yes, before anything is public |
 | Azure account | Juan creates it. A full-time university student can get Azure for Students: 100 USD for 12 months, no credit card. It must not be "Students Starter", which has no free SQL database |
 | F1 or B1 for the beta | B1 for the weeks of the beta, if the cost is accepted. Microsoft does not support F1 for production |
 | Region | Brazil South is nearest to Uruguay. The region of the first free database cannot be changed later |
 | Free limit of the database reached | Pause until the next month, so it can never produce a charge |
 
-## Blocker: .NET 8 is out of support
+## Runtime: .NET 10
 
-Support ended on 2026-11-10, so there are no more security fixes. .NET 10 is the current long-term version, supported until 2028-11-14 ([release index](https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json)). App Service keeps running apps on an old runtime, without security patches or support ([policy](https://learn.microsoft.com/en-us/azure/app-service/language-support-policy)).
+Support for .NET 8 ended on 2026-11-10, so the backend moved to .NET 10, the current long-term version, supported until 2028-11-14 ([release index](https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json)).
 
-**Executed** on 2026-12-22 in a throwaway copy, not in this repository: with the target framework and the Microsoft packages changed to 10.0, and no change to the source code, 155 .NET tests and 8 end-to-end tests passed. `Microsoft.Bcl.Cryptography` 10.0.2 arrives as an indirect dependency with a high severity advisory (GHSA-jhxf-6qff-p2jg); referencing 10.0.16 directly removes it.
+**Executed** on 2026-12-22: 155 .NET tests, 8 end-to-end tests on the published build, no pending model changes, no known vulnerable packages, and the Docker Compose setup from an empty volume. No source code or migration changed.
 
-The real change also touches `global.json`, both Dockerfile stages, the `dotnet-ef` version in CI and `src/Dockerfile`, and the version stated in `AGENTS.md` and `README.md`. The Docker images were not tried on .NET 10.
+`Microsoft.Bcl.Cryptography` is referenced directly only because the version that arrives as an indirect dependency has a high severity advisory (GHSA-jhxf-6qff-p2jg).
 
 ## Options compared
 
@@ -86,7 +84,7 @@ npm --prefix client run test:e2e
 Before:
 
 - [ ] The decisions above are taken, and prices and limits checked again.
-- [ ] .NET 10 is on `main` and CI is green.
+- [ ] CI is green on `main`.
 - [ ] A budget alert exists on the subscription.
 
 Resources:
