@@ -29,3 +29,11 @@ Interview questions about code in this repository, for Juan to answer. They neve
 - [ ] The invitation endpoints need no login. What protects them, and what does a leaked link allow?
 - [ ] Why is a guest a `MatchParticipant` with a name and not a `User` without a password? What does the check constraint prevent?
 - [ ] Why does the unique index on match and profile need a filter now that the profile is optional?
+
+## Fair balancing (M3)
+
+- [ ] Why does assigning sorted players alternately always favor team 1? Show it with 9, 8, 8, 7. (`TeamBalancingService`)
+- [ ] The swaps stop when no single swap helps. Why can that still miss the best split, and why was it accepted?
+- [ ] Why does the loop always end?
+- [ ] Why is the id used to break ties, and what would users notice without it?
+- [ ] Why is "never worse than a snake draft" a better test than checking the exact teams?

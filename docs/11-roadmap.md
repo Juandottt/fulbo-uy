@@ -82,9 +82,26 @@ Choices made during implementation:
 - A guest name cannot repeat inside a match, because it is all that tells two guests apart.
 - A match without a level for some guest cannot be balanced.
 
-For M3: players with a profile still fall back to their self-rated average when the organizer sets no level. Check that against D7.
+For M3: players with a profile still fall back to their self-rated average when the organizer sets no level. Check that against D7. Resolved in M3.
 
 Not verified: the link opened from a real phone (only a phone-sized browser window).
+
+## M3 result (2026-12-22)
+
+Implemented on `fix/team-balancing-fairness`. Executed on one Windows machine with a local SQL Server:
+
+- `dotnet build` with 0 warnings, `dotnet test` with 142 passed and 0 skipped, and 7 end-to-end tests passed.
+- On the example in "Balancing criterion" the difference between sums is 1 (it was 7) and nobody is left without a team.
+- On 500 generated matches of 2 to 22 players the result is never worse than a snake draft.
+
+Choices made during implementation:
+
+- A snake draft, followed by swaps between teams while one reduces the difference. A simulation with random levels from 1 to 10 and 10 players gave an average difference of 1.79 for the draft alone, 0.55 with swaps and 0.51 for the best possible split, so an exhaustive search was not worth its complexity.
+- Only the organizer's level counts (D7). The self-rated average of the profile is no longer used, so every player needs a level, also those with an account.
+- Ties: the same players and levels always give the same teams. Balancing again does not shuffle them.
+- Odd counts: one team has one more player, and the sums are still evened out.
+
+TODO(Juan): confirm the choices for ties and odd counts.
 
 ## Base branch
 
@@ -199,4 +216,4 @@ Worked example (arithmetic only, not run against the code). 14 players, level = 
 | Current (alternating) | 9, 8, 7, 6, 5, 4, 3 | 8, 7, 6, 5, 4, 3, 2 | 42 vs 35 | 7 (team averages 6.00 vs 5.00) |
 | Snake draft | 9, 7, 7, 5, 5, 3, 3 | 8, 8, 6, 6, 4, 4, 2 | 39 vs 38 | 1 (team averages 5.57 vs 5.43) |
 
-Expected result for M3 on this input: sum difference of 1 or less and no player left unassigned. Ties and odd player counts need their own cases, to be defined when M3 is planned (TODO(Juan)).
+Expected result for M3 on this input: sum difference of 1 or less and no player left unassigned. Ties and odd player counts need their own cases, decided in "M3 result" and pending confirmation (TODO(Juan)).

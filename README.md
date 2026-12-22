@@ -15,7 +15,7 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Partidos (crear, listar, ver, unirse) | ✅ Implementado |
 | Organizador por partido (cualquier usuario registrado) | ✅ Implementado |
 | Perfiles de jugador (velocidad, técnica, pase, defensa) | ✅ Implementado |
-| Balanceo de equipos | ✅ Implementado |
+| Balanceo de equipos por suma de niveles, con la diferencia a la vista | ✅ Implementado |
 | División de costos de cancha | ✅ Implementado |
 | Confirmación de pagos | ✅ Backend y UI implementados |
 | Product CRUD / US15 | ✅ Backend implementado |
@@ -25,7 +25,7 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Frontend React (páginas principales) | 🚧 En progreso |
 | Admin Management | ❌ No iniciado |
 | Deploy en producción | ❌ Pendiente |
-| Tests unitarios backend | ✅ 75 tests pasando |
+| Tests unitarios backend | ✅ 80 tests pasando |
 | Tests end-to-end (Playwright) | ✅ 7 tests pasando |
 | Tests de la API (permisos, invitaciones y arranque) | ✅ 62 tests pasando |
 
