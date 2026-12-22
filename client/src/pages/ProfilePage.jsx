@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getMyProfile, createProfile, updateProfile } from '../api/players'
-import { useToast } from '../components/Toast'
+import { useToast } from '../components/useToast'
 import { PageSpinner } from '../components/Spinner'
 
 const ATTRS = [

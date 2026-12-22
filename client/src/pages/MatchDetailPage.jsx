@@ -4,8 +4,8 @@ import {
   getMatch, getParticipants, joinMatch, getTeams,
   balanceTeams, getCostSplit, getPaymentStatus, confirmPayment,
 } from '../api/matches'
-import { useAuth } from '../context/AuthContext'
-import { useToast } from '../components/Toast'
+import { useAuth } from '../context/useAuth'
+import { useToast } from '../components/useToast'
 import { PageSpinner } from '../components/Spinner'
 
 const statusLabel = { Open: 'Abierto', Full: 'Completo', Played: 'Jugado' }
@@ -52,18 +52,19 @@ export default function MatchDetailPage() {
       const [m, p] = await Promise.all([getMatch(id), getParticipants(id)])
       setMatch(m)
       setParticipants(p)
+      setTeams(await getTeams(id))
+      // The API answers 400 to the cost split of a match without participants.
+      if (p.length > 0) {
+        const [cs, ps] = await Promise.all([getCostSplit(id), getPaymentStatus(id)])
+        setCostSplit(cs)
+        setPaymentStatus(ps)
+      }
     } catch (e) {
       toast.error(e.message)
     } finally {
       setLoading(false)
     }
-    try { setTeams(await getTeams(id)) } catch {}
-    try {
-      const [cs, ps] = await Promise.all([getCostSplit(id), getPaymentStatus(id)])
-      setCostSplit(cs)
-      setPaymentStatus(ps)
-    } catch {}
-  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, toast])
 
   useEffect(() => { load() }, [load])
 

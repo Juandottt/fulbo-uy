@@ -1,18 +1,17 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { useState } from 'react'
+import { AuthContext } from './useAuth'
 
-const AuthContext = createContext(null)
+// Read while creating the state, so PrivateRoute already sees the saved session on the first render.
+function readStoredUser() {
+  try {
+    return localStorage.getItem('token') ? JSON.parse(localStorage.getItem('user')) : null
+  } catch {
+    return null
+  }
+}
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
-
-  useEffect(() => {
-    // Restaurar sesión al recargar
-    const token = localStorage.getItem('token')
-    const savedUser = localStorage.getItem('user')
-    if (token && savedUser) {
-      setUser(JSON.parse(savedUser))
-    }
-  }, [])
+  const [user, setUser] = useState(readStoredUser)
 
   const login = (userData, token) => {
     localStorage.setItem('token', token)
@@ -34,5 +33,3 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   )
 }
-
-export const useAuth = () => useContext(AuthContext)

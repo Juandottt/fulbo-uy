@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createMatch } from '../api/matches'
-import { useToast } from '../components/Toast'
+import { useToast } from '../components/useToast'
 
 export default function CreateMatchPage() {
   const navigate = useNavigate()
