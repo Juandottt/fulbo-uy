@@ -3,6 +3,9 @@ import { ToastContext } from './useToast'
 
 let _id = 0
 
+// More than this would cover the page on a phone
+const MAX_VISIBLE = 2
+
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
 
@@ -12,7 +15,7 @@ export function ToastProvider({ children }) {
 
   const show = useCallback((message, type = 'info') => {
     const id = ++_id
-    setToasts((prev) => [...prev, { id, message, type }])
+    setToasts((prev) => [...prev, { id, message, type }].slice(-MAX_VISIBLE))
     setTimeout(() => dismiss(id), 3500)
   }, [dismiss])
 

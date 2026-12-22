@@ -69,6 +69,8 @@ test('the whole match journey works on a phone', async ({ page, browser, request
     await page.getByLabel(`Nivel de ${name}`, { exact: true }).selectOption(String(i + 1))
     await saved
   }
+  // Saving ten levels in a row must not cover the screen with notices.
+  expect(await page.getByRole('button', { name: 'Cerrar aviso' }).count()).toBeLessThanOrEqual(2)
   await page.getByRole('button', { name: 'Balancear equipos' }).tap()
   await expect(page.getByText('Diferencia de nivel entre los equipos: 1')).toBeVisible()
   await page.getByRole('button', { name: 'Confirmar pago' }).first().tap()
