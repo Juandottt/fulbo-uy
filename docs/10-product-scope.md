@@ -1,7 +1,7 @@
 # FulboUY - Product Scope (draft)
 
 Status: draft for review. Date: 2026-10-15. Branch: `docs/product-scope-roadmap`.
-Decisions are the author's. The text was drafted with AI assistance from the author's answers and from reading the repository.
+Decisions are the author's.
 
 ## How to read this document
 
