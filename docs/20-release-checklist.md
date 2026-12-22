@@ -1,0 +1,100 @@
+# FulboUY - Release checklist, pilot version
+
+Status: prepared on 2026-12-22. **Nothing is deployed.** The scope is frozen (D17): until the pilot ends, only fixes for something that stops or misleads a user go in.
+
+## 1. The code
+
+Checked on 2026-12-22 on the code of PR #11:
+
+- [x] 177 .NET tests, lint, no known vulnerable packages, no pending model changes.
+- [x] 12 end-to-end tests in Chrome and the same 12 in WebKit, the engine of Safari. WebKit ran on Windows: it is close to an iPhone, not the same.
+- [x] The zip that would be uploaded, in the Linux .NET 10 image with 1 CPU and 1 GB, with a database user that only reads and writes data: 11 of 11 tests, first answer in 1.4 seconds. The twelfth writes directly to the database and is left out.
+- [x] Rollback to the previous version on the same database: see section 5.
+- [ ] CI is green on the commit of `main` that is deployed. Write it here: `________`
+
+## 2. Real phones: can be done today, without Azure
+
+One Android and one iPhone. Run the published folder of `docs/15-deployment.md` on Juan's machine, with its own database:
+
+```powershell
+$env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=FulboUY_Phone;Trusted_Connection=True;TrustServerCertificate=True"
+$env:Jwt__Secret = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+$env:ASPNETCORE_ENVIRONMENT = "PhoneTest"
+$env:ASPNETCORE_URLS = "http://localhost:5189"
+dotnet ef database update --project src/FulboUY.Infrastructure --startup-project src/FulboUY.API
+Set-Location $out        # the published folder
+dotnet FulboUY.API.dll
+```
+
+These commands were run on 2026-12-22; the two ways to reach them from a phone were not. Copying the link and sharing the picture only work on HTTPS or `localhost`, so opening the machine's Wi-Fi address is not enough:
+
+- **Android and iPhone:** with Tailscale on the machine and on the phone, run `tailscale serve 5189` and open the address it shows. Only devices of the same Tailscale network can enter. It asks to enable HTTPS certificates, which makes the name of the machine public ([docs](https://tailscale.com/kb/1312/serve)).
+- **Android only:** USB cable, `chrome://inspect/#devices`, port forwarding from 5189 to `localhost:5189`, and open `http://localhost:5189` on the phone ([docs](https://developer.chrome.com/docs/devtools/remote-debugging/local-server)).
+
+On each phone:
+
+| Check | Android | iPhone |
+| --- | --- | --- |
+| Register, and create a match with the phone's date picker | | |
+| "Copiar link" copies, and it can be pasted in the group chat | | |
+| Join from the link without an account | | |
+| Set ten levels, balance, and swap two players | | |
+| "Compartir equipos" opens the share menu, and the picture arrives in the chat | | |
+| Confirm and undo a payment | | |
+| Remove a player | | |
+| The keyboard does not cover the field, and nothing zooms by itself | | |
+| It can be read outdoors, in the sun | | |
+
+Opening the link inside the messaging app needs the deployed address: repeat the table there.
+
+## 3. Deploy: blocked until Juan confirms the subscription
+
+- [ ] Juan confirms the subscription, its allowed regions, and that the cost is 0.
+- [ ] Follow `docs/18-azure-procedure.md` in order. Its commands were never run.
+- [ ] Keep the zip, named with its commit, outside the repository.
+- [ ] Follow "Check on the real address" in `docs/15-deployment.md`.
+- [ ] Remove the data of the tests, before there is real data.
+
+## 4. Go or no-go for the pilot
+
+Go only if everything is true:
+
+- [ ] Sections 1 to 3 are complete.
+- [ ] No open problem loses data, shows levels to a player, or shows a wrong amount.
+- [ ] The rehearsal and one real match of the author's group went well (`docs/16-beta-plan.md`).
+- [ ] The checklist of `docs/19-beta-onboarding.md` is complete.
+- [ ] The author can be reached on the day of each match.
+
+## 5. Rollback
+
+**When:** the app does not start, people cannot join, amounts or teams are wrong, or private data is visible.
+
+1. Tell the organizers to use their usual list. It costs nothing and gives time.
+2. If private data is visible, stop the app first: `az webapp stop --resource-group $group --name $app`.
+3. Upload the previous zip: `az webapp deploy --resource-group $group --name $app --src-path <previous zip> --type zip`.
+4. Run the "Check on the real address" steps by hand. Do not run the automatic tests: they leave data.
+
+The **first** deploy has no earlier zip that was ever online. Build one from `57b7dc1`, the version before the redesign: it uses the same database.
+
+Rehearsed on 2026-12-22 in Linux containers, not on Azure: with the database already used by the new version, the files of `57b7dc1` answered in 1.6 seconds and passed 9 of 9 of their own tests.
+
+**Database:** do not undo migrations. The two versions above share the same one, and undoing the migrations deletes what they added. If data was damaged, restore to a moment before the damage, within the last 7 days, **into a new database**, check it, and then change the connection string. What was written after that moment is lost, so Juan decides. This was not rehearsed.
+
+## 6. Known limitations
+
+For the organizers, before they start:
+
+- The first visit after a while can take about a minute.
+- A forgotten password cannot be recovered, and the session ends after 24 hours.
+- A match cannot be edited or deleted after it is created.
+- A player who paid cannot be removed until the payment is undone.
+- Teams can only be balanced when the match is full and everyone has a level.
+- The app does not move money and sends no notices.
+
+For the author:
+
+- There is no limit on login or join attempts, and no alert when the app fails.
+- The free plan has no support or guaranteed availability, and stops at its daily or monthly limits.
+- The firewall of the database lets in any Azure service; the password protects it.
+- No one has used the app with a screen reader.
+- With 10 players, two with very long names, the match screen is about 1,900 pixels tall.

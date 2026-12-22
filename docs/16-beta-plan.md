@@ -27,6 +27,8 @@ Move to the next stage only when the current one meets its criteria.
 
 ## Rehearsal checklist
 
+The table for real phones in `docs/20-release-checklist.md` can be done before the deploy.
+
 Use at least one Android phone, one iPhone, and the browser that opens inside the messaging app.
 
 Organizer:

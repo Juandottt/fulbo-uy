@@ -98,6 +98,8 @@ App Service and registry prices come from the [Azure Retail Prices API](https://
 
 **Estimate:** F1 allows 3,600 seconds of processor time per day. Its processor is shared and slower, but the margin is several hundred times. Its 165 MB of traffic is the tighter limit: about 480 first visits. F1 is enough for the rehearsal and probably for the first real match; the reason to pay for B1 is Always On and support, not capacity.
 
+Repeated on 2026-12-22 with the redesign, plus a rollback: see `docs/20-release-checklist.md`. 11 of 11 tests, about 10 seconds of processor time, highest memory 242 MB.
+
 This does not test HTTPS, the App Service proxy, the network, a paused Azure SQL database or a real phone.
 
 ## Build and test what will be deployed
@@ -118,7 +120,7 @@ npm --prefix client run test:e2e
 
 ## First deploy: checklist (not executed)
 
-The commands for each step are in `docs/18-azure-procedure.md`.
+The commands for each step are in `docs/18-azure-procedure.md`, and the order of the whole release, with the rollback, in `docs/20-release-checklist.md`.
 
 Before:
 
