@@ -81,7 +81,7 @@ public class TeamBalancingServiceTests
         // Arrange
         var match = CreateFullMatchWithFourParticipants(Guid.NewGuid());
         _matchRepository.Setup(repository => repository.GetByIdWithParticipantsAsync(match.Id)).ReturnsAsync(match);
-        var participant = TestData.Player(match.Participants.First().PlayerProfile.UserId);
+        var participant = TestData.Player(match.Participants.First().PlayerProfile!.UserId);
 
         // Act
         var act = () => CreateService().BalanceTeamsAsync(match.Id, participant);
@@ -103,6 +103,32 @@ public class TeamBalancingServiceTests
 
         // Assert
         await act.Should().ThrowAsync<KeyNotFoundException>();
+    }
+
+    [TestMethod]
+    public async Task BalanceTeams_ShouldFail_WhenAGuestHasNoLevel()
+    {
+        var match = TestData.CreateMatch(status: MatchStatus.Full, participants:
+            [TestData.CreateGuest("Ana", 5), TestData.CreateGuest("Beto"), TestData.CreateParticipant()]);
+        _matchRepository.Setup(repository => repository.GetByIdWithParticipantsAsync(match.Id)).ReturnsAsync(match);
+
+        var act = () => CreateService().BalanceTeamsAsync(match.Id, TestData.Admin);
+
+        (await act.Should().ThrowAsync<InvalidOperationException>()).WithMessage("*Beto*");
+        _participantRepository.Verify(repository => repository.UpdateAsync(It.IsAny<MatchParticipant>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task BalanceTeams_ShouldPreferTheOrganizersLevelOverTheProfile()
+    {
+        var rated = TestData.CreateParticipant(profile: TestData.CreateProfile(speed: 10, defense: 10, passing: 10, shooting: 10));
+        rated.Level = 2;
+        var match = TestData.CreateMatch(status: MatchStatus.Full, participants: [rated, TestData.CreateGuest("Ana", 6)]);
+        _matchRepository.Setup(repository => repository.GetByIdWithParticipantsAsync(match.Id)).ReturnsAsync(match);
+
+        var result = await CreateService().BalanceTeamsAsync(match.Id, TestData.Admin);
+
+        new[] { result.Team1.AverageSkill, result.Team2.AverageSkill }.Should().BeEquivalentTo([2.0, 6.0]);
     }
 
     private TeamBalancingService CreateService()

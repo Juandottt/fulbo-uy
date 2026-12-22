@@ -89,7 +89,7 @@ public class CostSplitServiceTests
 
         // Act
         var act = () => CreateService().ConfirmPaymentAsync(
-            matchId, participant.Id, TestData.Player(participant.PlayerProfile.UserId));
+            matchId, participant.Id, TestData.Player(participant.PlayerProfile!.UserId));
 
         // Assert
         await act.Should().ThrowAsync<UnauthorizedAccessException>();

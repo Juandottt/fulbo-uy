@@ -31,16 +31,14 @@ public class TeamBalancingService : ITeamBalancingService
         if (!match.Participants.Any())
             throw new InvalidOperationException("El partido no tiene participantes.");
 
-        // Algoritmo greedy: ordenar por promedio de habilidades (desc), asignar alternando
+        var withoutLevel = match.Participants.Where(p => SkillOf(p) == null).Select(p => p.DisplayName).ToList();
+        if (withoutLevel.Count > 0)
+            throw new InvalidOperationException($"Falta el nivel de: {string.Join(", ", withoutLevel)}.");
+
+        // Algoritmo greedy: ordenar por nivel (desc), asignar alternando
         var participantsWithSkill = match.Participants
-            .Where(p => p.PlayerProfile != null)
-            .Select(p => new
-            {
-                Participant = p,
-                AverageSkill = (p.PlayerProfile.Speed + p.PlayerProfile.Defense +
-                                p.PlayerProfile.Passing + p.PlayerProfile.Shooting) / 4.0
-            })
-            .OrderByDescending(x => x.AverageSkill)
+            .Select(p => new { Participant = p, Skill = SkillOf(p) })
+            .OrderByDescending(x => x.Skill)
             .ToList();
 
         // Asignar alternando: jugador 1 → equipo 1, jugador 2 → equipo 2, jugador 3 → equipo 1, etc.
@@ -68,42 +66,31 @@ public class TeamBalancingService : ITeamBalancingService
         var team1 = participants.Where(p => p.TeamNumber == 1).ToList();
         var team2 = participants.Where(p => p.TeamNumber == 2).ToList();
 
-        double avgTeam1 = team1.Any() && team1.All(p => p.PlayerProfile != null)
-            ? team1.Average(p => (p.PlayerProfile.Speed + p.PlayerProfile.Defense +
-                                   p.PlayerProfile.Passing + p.PlayerProfile.Shooting) / 4.0)
-            : 0;
-
-        double avgTeam2 = team2.Any() && team2.All(p => p.PlayerProfile != null)
-            ? team2.Average(p => (p.PlayerProfile.Speed + p.PlayerProfile.Defense +
-                                   p.PlayerProfile.Passing + p.PlayerProfile.Shooting) / 4.0)
-            : 0;
+        var avgTeam1 = team1.Average(SkillOf) ?? 0;
+        var avgTeam2 = team2.Average(SkillOf) ?? 0;
 
         return new TeamsResultDto
         {
             Team1 = new TeamDto
             {
                 TeamNumber = 1,
-                Players = team1.Select(MapToParticipantDto),
+                Players = team1.Select(p => ParticipantMapper.ToDto(p)),
                 AverageSkill = Math.Round(avgTeam1, 2)
             },
             Team2 = new TeamDto
             {
                 TeamNumber = 2,
-                Players = team2.Select(MapToParticipantDto),
+                Players = team2.Select(p => ParticipantMapper.ToDto(p)),
                 AverageSkill = Math.Round(avgTeam2, 2)
             },
             SkillDifference = Math.Round(Math.Abs(avgTeam1 - avgTeam2), 2)
         };
     }
 
-    private static MatchParticipantDto MapToParticipantDto(Domain.Entities.MatchParticipant p) => new()
-    {
-        Id = p.Id,
-        MatchId = p.MatchId,
-        PlayerProfileId = p.PlayerProfileId,
-        PlayerName = p.PlayerProfile?.Name ?? "Desconocido",
-        TeamNumber = p.TeamNumber,
-        HasPaid = p.HasPaid,
-        JoinedAt = p.JoinedAt
-    };
+    /// <summary>The level set by the organizer or, without one, the average of the player's profile.</summary>
+    private static double? SkillOf(Domain.Entities.MatchParticipant participant) =>
+        (double?)participant.Level ??
+        (participant.PlayerProfile is { } profile
+            ? (profile.Speed + profile.Defense + profile.Passing + profile.Shooting) / 4.0
+            : null);
 }

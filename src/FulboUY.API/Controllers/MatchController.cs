@@ -15,15 +15,18 @@ public class MatchController : ControllerBase
     private readonly IMatchService _matchService;
     private readonly ITeamBalancingService _teamBalancingService;
     private readonly ICostSplitService _costSplitService;
+    private readonly IInvitationService _invitationService;
 
     public MatchController(
         IMatchService matchService,
         ITeamBalancingService teamBalancingService,
-        ICostSplitService costSplitService)
+        ICostSplitService costSplitService,
+        IInvitationService invitationService)
     {
         _matchService = matchService;
         _teamBalancingService = teamBalancingService;
         _costSplitService = costSplitService;
+        _invitationService = invitationService;
     }
 
     /// <summary>Crear un partido; quien lo crea queda como organizador</summary>
@@ -106,6 +109,63 @@ public class MatchController : ControllerBase
             return NotFound();
         }
     }
+
+    /// <summary>Poner el nivel (1-10) de un participante, incluye su estado físico (organizador o Admin)</summary>
+    [HttpPut("{id:guid}/participants/{participantId:guid}/level")]
+    [ProducesResponseType(typeof(MatchParticipantResponse), 200)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
+    public async Task<IActionResult> SetLevel(Guid id, Guid participantId, [FromBody] SetLevelRequest request)
+    {
+        try
+        {
+            var result = await _matchService.SetParticipantLevelAsync(id, participantId, request.Level, GetCaller());
+            return Ok(MapToParticipantResponse(result));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>Crear el link de invitación, o devolver el que está activo (organizador o Admin)</summary>
+    [HttpPost("{id:guid}/invite-link")]
+    [ProducesResponseType(typeof(InviteLinkResponse), 200)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(409)]
+    public Task<IActionResult> CreateInviteLink(Guid id) =>
+        ManageInviteLinkAsync(() => _invitationService.GetOrCreateLinkAsync(id, GetCaller())!);
+
+    /// <summary>Ver el link de invitación activo; 204 si no hay (organizador o Admin)</summary>
+    [HttpGet("{id:guid}/invite-link")]
+    [ProducesResponseType(typeof(InviteLinkResponse), 200)]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
+    public Task<IActionResult> GetInviteLink(Guid id) =>
+        ManageInviteLinkAsync(() => _invitationService.GetActiveLinkAsync(id, GetCaller()));
+
+    /// <summary>Desactivar el link de invitación (organizador o Admin)</summary>
+    [HttpDelete("{id:guid}/invite-link")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
+    public Task<IActionResult> DeactivateInviteLink(Guid id) =>
+        ManageInviteLinkAsync(async () =>
+        {
+            await _invitationService.DeactivateLinkAsync(id, GetCaller());
+            return null;
+        });
 
     /// <summary>Balancear equipos (organizador o Admin, partido completo)</summary>
     [HttpPost("{id:guid}/balance-teams")]
@@ -235,6 +295,29 @@ public class MatchController : ControllerBase
         }
     }
 
+    private async Task<IActionResult> ManageInviteLinkAsync(Func<Task<Application.DTOs.Match.InviteLinkDto?>> action)
+    {
+        try
+        {
+            var link = await action();
+            return link == null
+                ? NoContent()
+                : Ok(new InviteLinkResponse { Token = link.Token, ExpiresAt = link.ExpiresAt });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
+
     private MatchCaller GetCaller() => new(GetUserId(), User.IsInRole(nameof(UserRole.Admin)));
 
     private Guid GetUserId()
@@ -245,13 +328,15 @@ public class MatchController : ControllerBase
         return Guid.Parse(claim.Value);
     }
 
-    private static MatchParticipantResponse MapToParticipantResponse(Application.DTOs.Match.MatchParticipantDto dto) => new()
+    internal static MatchParticipantResponse MapToParticipantResponse(Application.DTOs.Match.MatchParticipantDto dto) => new()
     {
         Id = dto.Id,
+        MatchId = dto.MatchId,
         UserId = dto.UserId,
         PlayerProfileId = dto.PlayerProfileId,
         PlayerName = dto.PlayerName,
         TeamNumber = dto.TeamNumber,
+        Level = dto.Level,
         HasPaid = dto.HasPaid,
         JoinedAt = dto.JoinedAt
     };

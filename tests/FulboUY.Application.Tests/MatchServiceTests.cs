@@ -14,6 +14,8 @@ public class MatchServiceTests
     private readonly Mock<IMatchParticipantRepository> _participantRepository = new();
     private readonly Mock<IPlayerProfileRepository> _profileRepository = new();
 
+    public MatchServiceTests() => _matchRepository.RunLockedActions();
+
     [TestMethod]
     public async Task CreateMatch_ShouldFail_WhenInvalidData()
     {
@@ -215,6 +217,84 @@ public class MatchServiceTests
         // Assert
         await act.Should().ThrowAsync<KeyNotFoundException>();
         _participantRepository.Verify(repository => repository.CreateAsync(It.IsAny<MatchParticipant>()), Times.Never);
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(11)]
+    public async Task SetParticipantLevel_ShouldFail_WhenOutOfRange(int level)
+    {
+        var (match, guest) = PrepareMatchWithGuest();
+
+        var act = () => CreateService().SetParticipantLevelAsync(match.Id, guest.Id, level, TestData.Admin);
+
+        await act.Should().ThrowAsync<ArgumentException>();
+        guest.Level.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task SetParticipantLevel_ShouldStoreTheLevel_WhenCallerOrganizes()
+    {
+        var (match, guest) = PrepareMatchWithGuest();
+
+        var result = await CreateService().SetParticipantLevelAsync(
+            match.Id, guest.Id, 8, TestData.Player(match.OrganizerId));
+
+        result.Level.Should().Be(8);
+        result.PlayerName.Should().Be("Ana");
+        _participantRepository.Verify(repository => repository.UpdateAsync(guest), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task SetParticipantLevel_ShouldBeForbidden_WhenCallerOnlyParticipates()
+    {
+        var userId = Guid.NewGuid();
+        var (match, guest) = PrepareMatchWithGuest(userId);
+
+        var act = () => CreateService().SetParticipantLevelAsync(match.Id, guest.Id, 8, TestData.Player(userId));
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+        guest.Level.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task SetParticipantLevel_ShouldFailAsNotFound_WhenParticipantIsNotInTheMatch()
+    {
+        var (match, _) = PrepareMatchWithGuest();
+
+        var act = () => CreateService().SetParticipantLevelAsync(match.Id, Guid.NewGuid(), 8, TestData.Admin);
+
+        await act.Should().ThrowAsync<KeyNotFoundException>();
+    }
+
+    [TestMethod]
+    public async Task GetParticipants_ShouldShowLevelsOnlyToThoseWhoManage()
+    {
+        var userId = Guid.NewGuid();
+        var (match, guest) = PrepareMatchWithGuest(userId);
+        guest.Level = 3;
+        _participantRepository.Setup(repository => repository.GetByMatchIdAsync(match.Id)).ReturnsAsync(match.Participants);
+
+        var forOrganizer = await CreateService().GetParticipantsAsync(match.Id, TestData.Player(match.OrganizerId));
+        var forParticipant = await CreateService().GetParticipantsAsync(match.Id, TestData.Player(userId));
+
+        forOrganizer.Single(participant => participant.Id == guest.Id).Level.Should().Be(3);
+        var guestForParticipant = forParticipant.Single(participant => participant.Id == guest.Id);
+        guestForParticipant.Level.Should().BeNull();
+        guestForParticipant.PlayerName.Should().Be("Ana");
+        guestForParticipant.UserId.Should().BeNull();
+    }
+
+    private (FulboUY.Domain.Entities.Match Match, MatchParticipant Guest) PrepareMatchWithGuest(Guid? participantUserId = null)
+    {
+        var guest = TestData.CreateGuest("Ana");
+        var player = TestData.CreateParticipant(profile: TestData.CreateProfile(userId: participantUserId));
+        var match = TestData.CreateMatch(organizerId: Guid.NewGuid(), participants: [guest, player]);
+        _matchRepository.Setup(repository => repository.GetByIdWithParticipantsAsync(match.Id)).ReturnsAsync(match);
+        _participantRepository
+            .Setup(repository => repository.UpdateAsync(It.IsAny<MatchParticipant>()))
+            .ReturnsAsync((MatchParticipant participant) => participant);
+        return (match, guest);
     }
 
     private MatchService CreateService()

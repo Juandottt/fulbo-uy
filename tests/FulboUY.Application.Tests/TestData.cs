@@ -1,6 +1,9 @@
+using FulboUY.Application.Interfaces;
 using FulboUY.Application.Permissions;
 using FulboUY.Domain.Entities;
 using FulboUY.Domain.Enums;
+using Moq;
+using Match = FulboUY.Domain.Entities.Match;
 
 namespace FulboUY.Application.Tests;
 
@@ -95,4 +98,17 @@ internal static class TestData
             JoinedAt = DateTime.UtcNow
         };
     }
+
+    public static MatchParticipant CreateGuest(string name, int? level = null, Guid? matchId = null) => new()
+    {
+        MatchId = matchId ?? Guid.NewGuid(),
+        GuestName = name,
+        Level = level
+    };
+
+    /// <summary>The lock itself is checked against SQL Server in the API tests; here it only runs the action.</summary>
+    public static void RunLockedActions(this Mock<IMatchRepository> repository) =>
+        repository
+            .Setup(matches => matches.ExecuteLockedAsync(It.IsAny<Guid>(), It.IsAny<Func<Task<MatchParticipant>>>()))
+            .Returns((Guid _, Func<Task<MatchParticipant>> action) => action());
 }

@@ -10,4 +10,5 @@ public interface IMatchService
     Task<IEnumerable<MatchDto>> GetAllAsync(MatchCaller caller);
     Task<MatchParticipantDto> JoinMatchAsync(Guid matchId, MatchCaller caller);
     Task<IEnumerable<MatchParticipantDto>> GetParticipantsAsync(Guid matchId, MatchCaller caller);
+    Task<MatchParticipantDto> SetParticipantLevelAsync(Guid matchId, Guid participantId, int level, MatchCaller caller);
 }

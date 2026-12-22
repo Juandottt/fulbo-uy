@@ -58,16 +58,7 @@ public class CostSplitService : ICostSplitService
         participant.HasPaid = true;
         var updated = await _participantRepository.UpdateAsync(participant);
 
-        return new MatchParticipantDto
-        {
-            Id = updated.Id,
-            MatchId = updated.MatchId,
-            PlayerProfileId = updated.PlayerProfileId,
-            PlayerName = updated.PlayerProfile?.Name ?? "Desconocido",
-            TeamNumber = updated.TeamNumber,
-            HasPaid = updated.HasPaid,
-            JoinedAt = updated.JoinedAt
-        };
+        return ParticipantMapper.ToDto(updated);
     }
 
     public async Task<IEnumerable<PaymentStatusDto>> GetPaymentStatusAsync(Guid matchId, MatchCaller caller)
@@ -80,7 +71,7 @@ public class CostSplitService : ICostSplitService
         {
             ParticipantId = p.Id,
             PlayerProfileId = p.PlayerProfileId,
-            PlayerName = p.PlayerProfile?.Name ?? "Desconocido",
+            PlayerName = p.DisplayName,
             HasPaid = p.HasPaid
         });
     }

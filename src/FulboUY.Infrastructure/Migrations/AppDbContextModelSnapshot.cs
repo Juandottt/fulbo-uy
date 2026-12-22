@@ -34,7 +34,7 @@ namespace FulboUY.Infrastructure.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("IsUsed")
+                    b.Property<bool>("IsRevoked")
                         .HasColumnType("bit");
 
                     b.Property<Guid>("MatchId")
@@ -95,16 +95,23 @@ namespace FulboUY.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("GuestName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<bool>("HasPaid")
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("JoinedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("Level")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("MatchId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("PlayerProfileId")
+                    b.Property<Guid?>("PlayerProfileId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("TeamNumber")
@@ -115,9 +122,13 @@ namespace FulboUY.Infrastructure.Migrations
                     b.HasIndex("PlayerProfileId");
 
                     b.HasIndex("MatchId", "PlayerProfileId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[PlayerProfileId] IS NOT NULL");
 
-                    b.ToTable("MatchParticipants");
+                    b.ToTable("MatchParticipants", t =>
+                        {
+                            t.HasCheckConstraint("CK_MatchParticipants_ProfileOrGuest", "([PlayerProfileId] IS NULL AND [GuestName] IS NOT NULL) OR ([PlayerProfileId] IS NOT NULL AND [GuestName] IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("FulboUY.Domain.Entities.PlayerProfile", b =>
@@ -243,8 +254,7 @@ namespace FulboUY.Infrastructure.Migrations
                     b.HasOne("FulboUY.Domain.Entities.PlayerProfile", "PlayerProfile")
                         .WithMany("Participations")
                         .HasForeignKey("PlayerProfileId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Match");
 
