@@ -16,6 +16,7 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Organizador por partido (cualquier usuario registrado) | ✅ Implementado |
 | Perfiles de jugador (velocidad, técnica, pase, defensa) | ✅ Implementado |
 | Balanceo de equipos por suma de niveles, con la diferencia a la vista | ✅ Implementado |
+| Cambios manuales entre equipos, con la diferencia recalculada | ✅ Implementado |
 | División de costos de cancha | ✅ Implementado |
 | Confirmación de pagos (el organizador puede deshacer un error) | ✅ Backend y UI implementados |
 | Product CRUD / US15 | ✅ Backend implementado |
@@ -26,9 +27,9 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Frontend React (páginas principales) | 🚧 En progreso |
 | Admin Management | ❌ No iniciado |
 | Deploy en producción | ❌ Pendiente (ver [docs/15-deployment.md](docs/15-deployment.md)) |
-| Tests unitarios backend | ✅ 82 tests pasando |
-| Tests end-to-end (Playwright) | ✅ 9 tests pasando, uno en tamaño de celular |
-| Tests de la API (permisos, invitaciones, pagos y arranque) | ✅ 85 tests pasando |
+| Tests unitarios backend | ✅ 83 tests pasando |
+| Tests end-to-end (Playwright) | ✅ 10 tests pasando, uno en tamaño de celular |
+| Tests de la API (permisos, invitaciones, pagos y arranque) | ✅ 94 tests pasando |
 
 ---
 
@@ -125,6 +126,7 @@ fulbouy/
 | PUT | `/api/matches/{id}/participants/{participantId}/level` | Poner el nivel de un jugador | Organizador o Admin |
 | DELETE | `/api/matches/{id}/participants/{participantId}` | Quitar a un jugador antes del partido | Organizador o Admin |
 | POST | `/api/matches/{id}/balance-teams` | Generar equipos | Organizador o Admin |
+| POST | `/api/matches/{id}/teams/swap` | Intercambiar dos jugadores entre equipos | Organizador o Admin |
 | POST | `/api/matches/{id}/participants/{participantId}/pay` | Confirmar un pago | Organizador o Admin |
 | DELETE | `/api/matches/{id}/participants/{participantId}/pay` | Deshacer un pago confirmado por error | Organizador o Admin |
 | GET | `/api/players/me` | Mi perfil | Sí |
@@ -163,6 +165,8 @@ fulbouy/
 - [Deployment](docs/15-deployment.md)
 - [Beta plan](docs/16-beta-plan.md)
 - [Frontend redesign](docs/17-frontend-redesign.md)
+- [Azure procedure](docs/18-azure-procedure.md)
+- [Beta onboarding](docs/19-beta-onboarding.md)
 - [Current handoff](HANDOFF.md)
 
 ---

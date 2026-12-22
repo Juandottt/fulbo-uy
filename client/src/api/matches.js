@@ -24,6 +24,9 @@ export const removeParticipant = (matchId, participantId) =>
 export const balanceTeams = (id) =>
   apiClient.post(`/matches/${id}/balance-teams`).then((r) => r.data)
 
+export const swapPlayers = (matchId, firstParticipantId, secondParticipantId) =>
+  apiClient.post(`/matches/${matchId}/teams/swap`, { firstParticipantId, secondParticipantId }).then((r) => r.data)
+
 export const getTeams = (id) =>
   apiClient.get(`/matches/${id}/teams`).then((r) => r.data)
 

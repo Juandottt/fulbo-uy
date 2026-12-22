@@ -17,7 +17,7 @@ namespace FulboUY.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.32")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -113,6 +113,9 @@ namespace FulboUY.Infrastructure.Migrations
 
                     b.Property<Guid?>("PlayerProfileId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ProposedTeamNumber")
+                        .HasColumnType("int");
 
                     b.Property<int>("TeamNumber")
                         .HasColumnType("int");

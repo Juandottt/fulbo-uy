@@ -28,6 +28,7 @@ All protected endpoints require a Bearer JWT. Admin endpoints require the `Admin
 | POST | `/api/matches/{id}/join` | Can view | Join match |
 | GET | `/api/matches/{id}/participants` | Can view | List participants |
 | POST | `/api/matches/{id}/balance-teams` | Can manage | Assign balanced teams |
+| POST | `/api/matches/{id}/teams/swap` | Can manage | Exchange two players of different teams: `{ "firstParticipantId", "secondParticipantId" }`. Returns the teams; `400` without teams, for two players of the same team, or once played |
 | GET | `/api/matches/{id}/teams` | Can view | Get assigned teams |
 | GET | `/api/matches/{id}/cost-split` | Can view | Calculate cost split |
 | GET | `/api/matches/{id}/payment-status` | Can view | Get payment status |
@@ -47,7 +48,7 @@ Without a token the answer is `401`. A caller who cannot view the match gets `40
 
 `organizerId` appears in match responses and is always the user who created the match; a value sent in the request body is ignored. Everyone who is neither the organizer nor an Admin joins through an invitation.
 
-A participant is either a player with a profile or a guest. For a guest, `userId` and `playerProfileId` are `null` and `playerName` is the name they typed. `level` is only filled in for callers who can manage the match; it is `null` for everyone else. Balancing uses only that level, never the ratings in a player's profile; it answers `400` with the missing names while any participant has no level.
+A participant is either a player with a profile or a guest. For a guest, `userId` and `playerProfileId` are `null` and `playerName` is the name they typed. `level` is only filled in for callers who can manage the match; it is `null` for everyone else. The teams include `totalSkill` for each one, `skillDifference`, and `modifiedByOrganizer`, which is true while they differ from the ones the app proposed. Balancing uses only that level, never the ratings in a player's profile; it answers `400` with the missing names while any participant has no level.
 
 Teams come with `averageSkill` per team and `skillDifference`, the difference between the sums of levels of both teams. Both are visible to everyone who can view the match.
 

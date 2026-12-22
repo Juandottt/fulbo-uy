@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FulboUY proposal D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap">
+<style>
+:root{--ink:#14211b;--soft:#52605a;--grass:#175f42;--grass2:#14553b;--line:#ffffffb0;--sun:#ffd23f;--ok:#0b7a3b;--owe:#b3261e;--rule:#cfd6d2;--ground:#eef1ef}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{font:17px/1.4 "IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;background:var(--ground);color:var(--ink)}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;cursor:pointer}
+button{background:#fff;border:2px solid var(--ink);padding:0 14px;font-weight:600}
+:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+ul{list-style:none;padding:0}
+.demo{padding:14px 16px;max-width:560px;margin:auto;font-size:16px;display:grid;gap:10px}
+.demo div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo button{border-width:1px;font-weight:400}.demo [aria-pressed=true]{background:var(--ink);color:#fff}
+main{max-width:560px;margin:auto;background:#fff}
+.pad{padding:18px 16px}
+h1{font-size:28px;line-height:1.1}h2{font-size:22px;line-height:1.15}
+.soft{color:var(--soft)}
+.each{font-size:60px;line-height:1;font-weight:700;margin:2px 0}
+.bar{height:14px;background:#f3d6d3;border-radius:7px;overflow:hidden;margin:14px 0 8px}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.two{display:flex;justify-content:space-between;gap:12px}
+.two b{font-size:21px;display:block}
+.ok{color:var(--ok)}.owe{color:var(--owe)}
+.pitch{position:relative;background:repeating-linear-gradient(var(--grass) 0 56px,var(--grass2) 56px 112px);color:#fff;border:solid #fff;border-width:0;padding:10px}
+.field{border:3px solid var(--line);border-radius:4px;position:relative}
+.half{padding:16px 6px 40px}.half.t2{border-top:3px solid var(--line);padding:40px 6px 16px}
+.half header{display:flex;justify-content:space-between;align-items:baseline;padding:0 8px 10px;font-size:19px;font-weight:600}
+.half header b{font-size:26px}
+.half ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;background:#fff;color:var(--ink);border:0;border-radius:22px;padding:0 14px 0 5px;max-width:100%;text-align:left;line-height:1.1}
+.chip:disabled{cursor:default;opacity:1}
+.t2 .chip{background:var(--sun)}
+.chip em{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:700}
+.chip.plain{padding:0 14px}
+.chip[aria-pressed=true]{box-shadow:0 0 0 4px #ff7a59}
+.diff{position:absolute;left:50%;transform:translate(-50%,-50%);z-index:1;background:var(--grass2);border:3px solid var(--line);border-radius:34px;padding:6px 18px;text-align:center;font-weight:600;white-space:nowrap}
+.diff b{font-size:22px}
+.hint{padding:12px 6px 4px;min-height:3.6em}
+.pitch .actions{padding:0 6px 6px;display:flex;flex-wrap:wrap;gap:8px}
+.pitch .actions button{border:0;color:var(--ink)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.group{padding:8px 16px;background:var(--ground);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:7px 16px;border-bottom:1px solid var(--rule)}
+.row .name{flex:1;font-size:18px;overflow-wrap:anywhere;line-height:1.15}
+.row select{border:1px solid var(--soft);background:#fff;padding:0 4px;width:62px}
+.row .pay{width:124px;flex:none;padding:0 6px}
+.row .pay.done{border-color:var(--ok);background:var(--ok);color:#fff}
+.row .out{border-color:var(--owe);color:var(--owe)}
+.state{font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo">
+<p><b>Propuesta D.</b> Muestra interactiva con datos inventados; nada se guarda. <a href="visual-directions.html">Ver A, B y C</a></p>
+<div id="view"><span>Ver como</span><button data-view="1">Organizador</button><button data-view="0">Jugador</button></div>
+<div id="size"><span>Jugadores</span><button data-size="10">10</button><button data-size="11">11</button><button data-size="14">14</button><button data-size="22">22</button></div>
+</div>
+<main id="app"></main>
+<script>
+{
+const NAMES=['Nacho','Fede','Ine','Beto','Vale','Hugo','Gabi','Dani','Caro','Eli','Maximiliano Etcheverrygaray','Santi','Lu','Mati','Pancho','Rodri','Sofi','Tincho','Agus','Seba','Meli','Joaco']
+const LEVELS=[10,7,6,3,2,9,8,5,4,1,6,7,5,8,4,6,7,3,5,9,6,4]
+const COST=3500, money=n=>'$'+n.toLocaleString('es-UY',{maximumFractionDigits:2})
+let P=[],organizer=true,picked=null,editing=false,changed=false,note=''
+const team=t=>P.filter(p=>p.team===t).sort((a,b)=>a.name.localeCompare(b.name))
+const sum=t=>team(t).reduce((s,p)=>s+p.level,0), diff=()=>Math.abs(sum(1)-sum(2))
+// The same method as the API: snake draft, then the swaps that reduce the difference.
+function balance(){
+  const o=[...P].sort((a,b)=>b.level-a.level||a.id-b.id);o.forEach((p,i)=>p.team=[1,2,2,1][i%4])
+  for(;;){let best=null,d=sum(1)-sum(2)
+    for(const a of team(1))for(const b of team(2)){const n=Math.abs(d-2*(a.level-b.level));if(!best||n<best.n)best={a,b,n}}
+    if(!best||best.n>=Math.abs(d))break;best.a.team=2;best.b.team=1}
+  P.forEach(p=>p.proposed=p.team);picked=null
+}
+function start(n){P=NAMES.slice(0,n).map((name,id)=>({id,name,level:LEVELS[id],paid:id%3===0}));editing=false;note='';balance();draw()}
+const chip=p=>organizer?`<button class="chip" data-id="${p.id}" data-key="chip${p.id}" aria-pressed="${picked===p.id}" aria-label="${p.name}, nivel ${p.level}. Cambiar de equipo"><em>${p.level}</em>${p.name}</button>`:`<span class="chip plain" style="min-height:40px">${p.name}</span>`
+const row=(p,each)=>`<li class="row"><span class="name">${p.name}</span>${organizer?(editing?`<button class="out" data-out="${p.id}" data-key="out${p.id}" ${p.paid?'disabled title="Primero deshacé el pago"':''}>${p.paid?'Ya pagó':'Quitar'}</button>`:`<select data-level="${p.id}" data-key="level${p.id}" aria-label="Nivel de ${p.name}">${Array.from({length:10},(_,i)=>`<option ${i+1===p.level?'selected':''}>${i+1}</option>`).join('')}</select><button class="pay ${p.paid?'done':''}" data-pay="${p.id}" data-key="pay${p.id}" aria-label="${p.paid?'Deshacer':'Marcar'} el pago de ${p.name}">${p.paid?'Pagó ✓':'Marcar pago'}</button>`):`<span class="state ${p.paid?'ok':'owe'}">${p.paid?'Pagó':'Debe '+money(each)}</span>`}</li>`
+function draw(){
+  const key=document.activeElement?.dataset?.key, each=Math.round(COST/P.length*100)/100
+  const paid=P.filter(p=>p.paid),owe=P.filter(p=>!p.paid),got=Math.min(COST,paid.length*each)
+  changed=P.some(p=>p.team!==p.proposed)
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.view==='1')===organizer))
+  document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===P.length))
+  const hint=!organizer?'Los equipos están armados para que el nivel quede parejo.':note||(picked!==null?`Elegí con quién del otro equipo cambia ${P.find(p=>p.id===picked).name}.`:'Para hacer un cambio, tocá un jugador de cada equipo.')
+  const half=t=>`<div class="half t${t}"><header><span>Equipo ${t}</span><span>Nivel total <b>${sum(t)}</b></span></header><ul>${team(t).map(p=>`<li>${chip(p)}</li>`).join('')}</ul></div>`
+  document.getElementById('app').innerHTML=`
+<section class="pad"><h1>Parque Batlle, cancha 3</h1><p class="soft">Martes 15 de junio, 20:00</p>
+<p style="margin-top:16px;font-weight:600">Cada jugador transfiere</p><p class="each">${money(each)}</p><p>Total de la cancha: <b>${money(COST)}</b></p>
+<div class="bar"><i style="width:${paid.length/P.length*100}%"></i></div>
+<div class="two"><p class="ok"><b>${money(got)}</b>${paid.length} pagaron</p><p class="owe" style="text-align:right"><b>${money(COST-got)}</b>${owe.length===1?'falta 1':'faltan '+owe.length}</p></div></section>
+<section class="pitch"><div class="field">${half(1)}<div class="diff" style="top:0">Diferencia <b>${diff()}</b></div>${half(2)}</div>
+<p class="hint" aria-live="polite">${hint}</p>
+${organizer&&changed?'<div class="actions"><button data-reset data-key="reset">Volver a los equipos propuestos</button></div>':''}</section>
+<section><div class="pad head"><h2>Jugadores y pagos</h2>${organizer?`<button data-edit data-key="edit" aria-pressed="${editing}">${editing?'Listo':'Quitar a alguien'}</button>`:''}</div>
+${owe.length?`<p class="group owe">Faltan pagar (${owe.length})</p><ul>${owe.map(p=>row(p,each)).join('')}</ul>`:''}
+${paid.length?`<p class="group ok">Ya pagaron (${paid.length})</p><ul>${paid.map(p=>row(p,each)).join('')}</ul>`:''}</section>`
+  const f=document.querySelector('.field'),d=f.querySelector('.diff');d.style.top=f.children[0].offsetHeight+'px'
+  if(key)document.querySelector(`[data-key="${key}"]`)?.focus({preventScroll:true})
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,by=id=>P.find(p=>p.id===+id)
+  if(d.view){organizer=d.view==='1';picked=null;editing=false}
+  else if(d.size)return start(+d.size)
+  else if(d.pay)by(d.pay).paid=!by(d.pay).paid
+  else if('edit'in d)editing=!editing
+  else if('reset'in d){P.forEach(p=>p.team=p.proposed);note='Volvieron los equipos propuestos.'}
+  else if(d.out){if(!confirm(`¿Quitar a ${by(d.out).name}? Su lugar queda libre y hay que armar los equipos de nuevo.`))return;P=P.filter(p=>p.id!==+d.out);balance();note='En la app, los equipos se arman de nuevo cuando entra el reemplazo.'}
+  else if(d.id){const p=by(d.id),q=picked===null?null:by(picked);note=''
+    if(!q||q.team===p.team)picked=picked===p.id?null:p.id
+    else{[p.team,q.team]=[q.team,p.team];picked=null;note=`${q.name} y ${p.name} cambiaron de equipo.`}}
+  else return
+  draw()
+})
+document.addEventListener('change',e=>{const id=e.target.dataset.level;if(id){P.find(p=>p.id===+id).level=+e.target.value;draw()}})
+start(10)
+}
+</script>
+</body>
+</html>

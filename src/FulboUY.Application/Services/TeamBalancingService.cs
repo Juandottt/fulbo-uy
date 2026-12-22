@@ -41,7 +41,10 @@ public class TeamBalancingService : ITeamBalancingService
 
         AssignTeams(match.Participants);
         foreach (var participant in match.Participants)
+        {
+            participant.ProposedTeamNumber = participant.TeamNumber;
             await _participantRepository.UpdateAsync(participant);
+        }
 
         return BuildTeamsResult(match.Participants.ToList());
     }
@@ -78,6 +81,35 @@ public class TeamBalancingService : ITeamBalancingService
         }
     }
 
+    public Task<TeamsResultDto> SwapPlayersAsync(
+        Guid matchId, Guid firstParticipantId, Guid secondParticipantId, MatchCaller caller) =>
+        _matchRepository.ExecuteLockedAsync(matchId, async () =>
+        {
+            var match = MatchPermissions.EnsureCanManage(
+                await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
+
+            if (match.Status == MatchStatus.Played)
+                throw new InvalidOperationException("El partido ya fue jugado.");
+
+            var first = FindParticipant(match, firstParticipantId);
+            var second = FindParticipant(match, secondParticipantId);
+
+            if (first.TeamNumber == 0 || second.TeamNumber == 0)
+                throw new InvalidOperationException("Primero hay que balancear los equipos.");
+            if (first.TeamNumber == second.TeamNumber)
+                throw new InvalidOperationException("Elegí un jugador de cada equipo.");
+
+            (first.TeamNumber, second.TeamNumber) = (second.TeamNumber, first.TeamNumber);
+            await _participantRepository.UpdateAsync(first);
+            await _participantRepository.UpdateAsync(second);
+
+            return BuildTeamsResult(match.Participants.ToList());
+        });
+
+    private static Domain.Entities.MatchParticipant FindParticipant(Domain.Entities.Match match, Guid participantId) =>
+        match.Participants.FirstOrDefault(p => p.Id == participantId)
+            ?? throw new KeyNotFoundException("Participante no encontrado.");
+
     public async Task<TeamsResultDto> GetTeamsAsync(Guid matchId, MatchCaller caller)
     {
         var match = MatchPermissions.EnsureCanView(
@@ -100,15 +132,18 @@ public class TeamBalancingService : ITeamBalancingService
             {
                 TeamNumber = 1,
                 Players = team1.Select(p => ParticipantMapper.ToDto(p)),
-                AverageSkill = Math.Round(avgTeam1, 2)
+                AverageSkill = Math.Round(avgTeam1, 2),
+                TotalSkill = team1.Sum(p => p.Level) ?? 0
             },
             Team2 = new TeamDto
             {
                 TeamNumber = 2,
                 Players = team2.Select(p => ParticipantMapper.ToDto(p)),
-                AverageSkill = Math.Round(avgTeam2, 2)
+                AverageSkill = Math.Round(avgTeam2, 2),
+                TotalSkill = team2.Sum(p => p.Level) ?? 0
             },
-            SkillDifference = Math.Abs(team1.Sum(p => p.Level) - team2.Sum(p => p.Level) ?? 0)
+            SkillDifference = Math.Abs(team1.Sum(p => p.Level) - team2.Sum(p => p.Level) ?? 0),
+            ModifiedByOrganizer = participants.Any(p => p.TeamNumber != p.ProposedTeamNumber)
         };
     }
 }

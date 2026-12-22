@@ -118,6 +118,8 @@ npm --prefix client run test:e2e
 
 ## First deploy: checklist (not executed)
 
+The commands for each step are in `docs/18-azure-procedure.md`.
+
 Before:
 
 - [ ] The decisions above are taken, and prices and limits checked again.

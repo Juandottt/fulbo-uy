@@ -135,6 +135,16 @@ Choices made during implementation:
 - Balancing now takes the same lock as joining and removing. Without it, a test that removed a player while the teams were being balanced failed.
 - The invite link is not touched: if it is active, it takes the replacement, and the removed person could join again. The organizer can deactivate it.
 
+## Manual team changes (2026-12-22)
+
+Approved by Juan (D15). The organizer or an Admin exchanges two players of different teams, and the totals and the difference are recalculated.
+
+Choices made during implementation:
+
+- Only swaps, never moving one player alone, so the size of each team cannot change.
+- Each participant keeps the team the app proposed. The teams count as modified while any player is in another one, so undoing a swap makes them unmodified again. Balancing again makes a new proposal.
+- The migration `AddProposedTeams` takes the teams that already existed as proposed ones, because they could not be changed before.
+
 ## M5 status (2026-12-22)
 
 CI runs on every PR. Hosting was researched and the code prepared: see `docs/15-deployment.md`. The backend moved to .NET 10 the same day, because support for .NET 8 ended on 2026-11-10. Waiting for Juan: the Azure account, the region, and whether to pay for the B1 plan.

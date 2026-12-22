@@ -13,6 +13,10 @@ public class MatchParticipant
     public int? Level { get; set; }
 
     public int TeamNumber { get; set; } = 0; // 0 = sin asignar, 1 o 2 = equipo
+
+    // Equipo que propuso la app; si difiere de TeamNumber, el organizador lo cambió
+    public int ProposedTeamNumber { get; set; } = 0;
+
     public bool HasPaid { get; set; } = false;
     public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
 
