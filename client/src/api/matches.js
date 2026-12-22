@@ -30,5 +30,8 @@ export const getCostSplit = (id) =>
 export const confirmPayment = (matchId, participantId) =>
   apiClient.post(`/matches/${matchId}/participants/${participantId}/pay`).then((r) => r.data)
 
+export const undoPayment = (matchId, participantId) =>
+  apiClient.delete(`/matches/${matchId}/participants/${participantId}/pay`).then((r) => r.data)
+
 export const getPaymentStatus = (id) =>
   apiClient.get(`/matches/${id}/payment-status`).then((r) => r.data)

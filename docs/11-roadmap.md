@@ -1,6 +1,6 @@
 # FulboUY - Roadmap and First Feature Plan
 
-Status: reviewed draft. Date: 2026-10-16. M0, M1 and M2 are done (see their results); the rest is not implemented, except the CI part of M5.
+Status: reviewed draft. Date: 2026-10-16. M0 to M4 are done (see their results). M5 is prepared but nothing is deployed; M6 is prepared but has not started.
 Scope comes from `docs/10-product-scope.md` (decisions D1-D12). Tooling comes from `docs/12-claude-code-tooling.md`.
 
 Labels: **Verified in code** = read in the source on 2026-10-16, not run. **Proposal** = suggested, not decided. **TODO(Juan)** = needs a decision or a check.
@@ -101,7 +101,7 @@ Choices made during implementation:
 - Ties: the same players and levels always give the same teams. Balancing again does not shuffle them.
 - Odd counts: one team has one more player, and the sums are still evened out.
 
-TODO(Juan): confirm the choices for ties and odd counts.
+Juan confirmed the choices for ties and odd counts on 2026-12-22.
 
 ## M4 result (2026-12-22)
 
@@ -113,8 +113,25 @@ Implemented on `feat/organizer-payment-tracking`. M1 had already let the organiz
 
 Known limits:
 
-- A confirmed payment cannot be undone. TODO(Juan): decide whether the organizer needs to correct a mistake before the beta.
+- A confirmed payment could not be undone. Juan approved it on 2026-12-22 and it is done: see "MVP verification".
 - Until the match is full, the cost per player is the cost divided by the players who already joined, so it goes down as more people join.
+
+## MVP verification (2026-12-22)
+
+On `feat/undo-payment`, on one Windows machine with a local SQL Server: `dotnet test` with 155 passed and 0 skipped, 8 end-to-end tests passed, lint clean, no known vulnerable packages.
+
+- The organizer and Admin can undo a payment marked by mistake. A participant gets 403 and another user 404.
+- The whole journey was tested on a phone-sized screen for the first time. It found and fixed: a long name pushed the controls off the screen, the menu did not fit, some buttons were too small to touch, and the notices covered the page after setting ten levels in a row.
+
+Not verified: a real phone, and Docker Compose after these changes.
+
+## M5 status (2026-12-22)
+
+CI runs on every PR. Hosting was researched and the code prepared: see `docs/15-deployment.md`. Waiting for Juan: the move to .NET 10 (support for .NET 8 ended on 2026-11-10), the Azure account, the region, and whether to pay for the B1 plan.
+
+## M6 status (2026-12-22)
+
+Plan, checklists and feedback questions: see `docs/16-beta-plan.md`. Waiting for the deploy, and for Juan to confirm the thresholds. The second one in D12 cannot fail as written, and the third one is not stored by the app.
 
 ## Base branch
 
@@ -229,4 +246,4 @@ Worked example (arithmetic only, not run against the code). 14 players, level = 
 | Current (alternating) | 9, 8, 7, 6, 5, 4, 3 | 8, 7, 6, 5, 4, 3, 2 | 42 vs 35 | 7 (team averages 6.00 vs 5.00) |
 | Snake draft | 9, 7, 7, 5, 5, 3, 3 | 8, 8, 6, 6, 4, 4, 2 | 39 vs 38 | 1 (team averages 5.57 vs 5.43) |
 
-Expected result for M3 on this input: sum difference of 1 or less and no player left unassigned. Ties and odd player counts need their own cases, decided in "M3 result" and pending confirmation (TODO(Juan)).
+Expected result for M3 on this input: sum difference of 1 or less and no player left unassigned. Ties and odd player counts need their own cases, decided in "M3 result" and confirmed by Juan.

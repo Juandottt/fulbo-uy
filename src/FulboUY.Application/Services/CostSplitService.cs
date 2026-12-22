@@ -40,7 +40,14 @@ public class CostSplitService : ICostSplitService
         };
     }
 
-    public async Task<MatchParticipantDto> ConfirmPaymentAsync(Guid matchId, Guid participantId, MatchCaller caller)
+    public Task<MatchParticipantDto> ConfirmPaymentAsync(Guid matchId, Guid participantId, MatchCaller caller) =>
+        SetPaymentAsync(matchId, participantId, caller, hasPaid: true);
+
+    public Task<MatchParticipantDto> UndoPaymentAsync(Guid matchId, Guid participantId, MatchCaller caller) =>
+        SetPaymentAsync(matchId, participantId, caller, hasPaid: false);
+
+    private async Task<MatchParticipantDto> SetPaymentAsync(
+        Guid matchId, Guid participantId, MatchCaller caller, bool hasPaid)
     {
         // Verificar que el partido existe y que el usuario puede administrarlo
         MatchPermissions.EnsureCanManage(await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
@@ -52,10 +59,11 @@ public class CostSplitService : ICostSplitService
         if (participant.MatchId != matchId)
             throw new ArgumentException("El participante no pertenece a este partido.");
 
-        if (participant.HasPaid)
-            throw new InvalidOperationException("El jugador ya confirmó su pago.");
+        if (participant.HasPaid == hasPaid)
+            throw new InvalidOperationException(
+                hasPaid ? "El jugador ya confirmó su pago." : "El jugador todavía no tiene un pago confirmado.");
 
-        participant.HasPaid = true;
+        participant.HasPaid = hasPaid;
         var updated = await _participantRepository.UpdateAsync(participant);
 
         return ParticipantMapper.ToDto(updated);

@@ -43,3 +43,11 @@ Interview questions about code in this repository, for Juan to answer. They neve
 - [ ] Why did the header and the cost card show different amounts, and why should only one place calculate it? (`MatchDetailPage.jsx`)
 - [ ] Why did the list still show "Pendiente" after a payment, if the API had saved it?
 - [ ] Why is money a `decimal` and not a `double`? Who pays the difference when 1000 is split by 3?
+
+## Undo, phone and hosting
+
+- [ ] Why is undoing a payment a `DELETE` on the same path and not a `POST` with `paid: false`? Why does undoing twice answer 409? (`MatchController`)
+- [ ] Why did a long name break the layout in a flex row, and what does `min-w-0` change? (`MatchDetailPage.jsx`)
+- [ ] With retries on, why must the whole transaction be retried and not only the query that failed? Why is the change tracker cleared first? (`MatchRepository.ExecuteLockedAsync`)
+- [ ] A retry can run after a commit whose answer was lost. What would happen when a guest joins, and what stops a duplicate?
+- [ ] Why does `/join/<token>` need a fallback to `index.html`, and why must `/api/unknown` not use it? (`Program.cs`)

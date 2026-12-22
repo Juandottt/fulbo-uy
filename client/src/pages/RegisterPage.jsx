@@ -65,7 +65,7 @@ export default function RegisterPage() {
           </button>
           <p className="text-gray-500 text-sm text-center">
             ¿Ya tenés cuenta?{' '}
-            <Link to="/login" className="text-green-400 hover:underline">Iniciá sesión</Link>
+            <Link to="/login" className="inline-block py-1 text-green-400 hover:underline">Iniciá sesión</Link>
           </p>
         </form>
       </div>

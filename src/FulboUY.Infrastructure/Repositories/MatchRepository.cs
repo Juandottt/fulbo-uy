@@ -46,8 +46,15 @@ public class MatchRepository : IMatchRepository
         return match;
     }
 
-    public async Task<T> ExecuteLockedAsync<T>(Guid matchId, Func<Task<T>> action)
+    // With retries enabled, EF Core requires the whole transaction to be the unit that is retried
+    public Task<T> ExecuteLockedAsync<T>(Guid matchId, Func<Task<T>> action) =>
+        _context.Database.CreateExecutionStrategy().ExecuteAsync(() => RunLockedAsync(matchId, action));
+
+    private async Task<T> RunLockedAsync<T>(Guid matchId, Func<Task<T>> action)
     {
+        // A failed attempt must not leave its changes behind for the next one
+        _context.ChangeTracker.Clear();
+
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
         // UPDLOCK keeps the match row until the transaction ends: other sign-ups wait here, reads do not

@@ -65,7 +65,10 @@ builder.Services.AddSwaggerGen(c =>
 
 // Base de datos
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        // A paused Azure SQL database rejects connections until it wakes up
+        sqlServer => sqlServer.EnableRetryOnFailure()));
 
 // Repositorios
 builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -94,8 +97,15 @@ if (app.Environment.IsDevelopment())
 
 app.UseMiddleware<FulboUY.API.Middleware.GlobalExceptionMiddleware>();
 app.UseHttpsRedirection();
+
+// The built client, when it is published in wwwroot
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+// React Router handles the paths, such as /join/<token>; unknown API paths stay 404
+app.MapFallbackToFile("{*path:regex(^(?!api/).*$):nonfile}", "index.html");
 
 app.Run();

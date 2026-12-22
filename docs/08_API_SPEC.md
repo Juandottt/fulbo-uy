@@ -32,6 +32,7 @@ All protected endpoints require a Bearer JWT. Admin endpoints require the `Admin
 | GET | `/api/matches/{id}/cost-split` | Can view | Calculate cost split |
 | GET | `/api/matches/{id}/payment-status` | Can view | Get payment status |
 | POST | `/api/matches/{id}/participants/{participantId}/pay` | Can manage | Confirm payment |
+| DELETE | `/api/matches/{id}/participants/{participantId}/pay` | Can manage | Undo a payment confirmed by mistake; `409` when there is none |
 | PUT | `/api/matches/{id}/participants/{participantId}/level` | Can manage | Set a participant's level: `{ "level": 1-10 }` |
 | POST | `/api/matches/{id}/invite-link` | Can manage | Create the invite link, or return the active one |
 | GET | `/api/matches/{id}/invite-link` | Can manage | Get the active link; `204` when there is none |

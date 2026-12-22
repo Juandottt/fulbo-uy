@@ -3,6 +3,9 @@ import { ToastContext } from './useToast'
 
 let _id = 0
 
+// More than this would cover the page on a phone
+const MAX_VISIBLE = 2
+
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
 
@@ -12,7 +15,7 @@ export function ToastProvider({ children }) {
 
   const show = useCallback((message, type = 'info') => {
     const id = ++_id
-    setToasts((prev) => [...prev, { id, message, type }])
+    setToasts((prev) => [...prev, { id, message, type }].slice(-MAX_VISIBLE))
     setTimeout(() => dismiss(id), 3500)
   }, [dismiss])
 
@@ -58,7 +61,8 @@ function ToastItem({ toast, onDismiss }) {
       <span className="text-sm flex-1 leading-snug">{toast.message}</span>
       <button
         onClick={() => onDismiss(toast.id)}
-        className="text-xs opacity-60 hover:opacity-100 transition-opacity ml-1 mt-0.5"
+        aria-label="Cerrar aviso"
+        className="text-xs opacity-60 hover:opacity-100 transition-opacity h-6 w-6 -mr-1"
       >
         ✕
       </button>
