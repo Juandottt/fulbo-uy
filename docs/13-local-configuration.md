@@ -13,7 +13,7 @@ Status: written on 2026-10-16 on branch `chore/remove-private-settings`. Labels:
 | Key | Meaning | Rule checked at startup |
 | --- | --- | --- |
 | `ConnectionStrings:DefaultConnection` | SQL Server connection string | Not empty |
-| `Jwt:Secret` | HMAC key used to sign and validate tokens | At least 32 bytes in UTF-8 |
+| `Jwt:Secret` | HMAC key used to sign and validate tokens | At least 32 bytes in UTF-8, and not a revoked secret |
 
 Why 32 bytes (Verified in code): `AuthService` signs tokens with `SecurityAlgorithms.HmacSha256` and uses the UTF-8 bytes of the secret as the key. RFC 7518 section 3.2 requires an HS256 key of at least 256 bits. The check counts bytes, not characters. If the signing algorithm changes, review the minimum in `Configuration/StartupConfigurationValidator.cs`.
 
@@ -62,7 +62,8 @@ Environment variables override file configuration. Use the double-underscore for
 ## The published secret: retiring is not revoking
 
 - **Retired from the current file.** The old `appsettings.json` contained a connection string and a JWT secret. They are removed from the working tree in this change.
-- **Not revoked.** The values are still in the Git history (introduced by commit `75c6b4f`, 2026-04-17) of a public repository. History is not rewritten, and a rewrite would not remove copies already fetched elsewhere. Treat the old secret as exposed.
+- **Still in the history.** The values are still in the Git history (introduced by commit `75c6b4f`, 2026-04-17) of a public repository. History is not rewritten, and a rewrite would not remove copies already fetched elsewhere. Treat the old secret as exposed.
 - **Never reuse it.** Every local setup must generate a new secret. The verification runs for this change used newly generated secrets and compared them to the published one (booleans only).
+- **Rejected at startup.** The API refuses to start with the published secret. `StartupConfigurationValidator` stores only its SHA-256 hash. Executed on 2026-12-22 with a missing secret, the published one and a new one: only the new one started.
 - **Revocation is per environment.** Revoking means replacing the secret in every environment that ever used it. Replacing it invalidates tokens already issued, so users must sign in again.
-- **Where it was used: Unknown.** The repository shows the old value only as the default configuration of a local `dotnet run` before this change; whether it was actually used anywhere is not known. No hosting, other machine or CI that used it has been identified. TODO(Juan): list the environments that ever ran with it, then replace the secret in each one.
+- **Where it was used.** Only on Juan's development machine (stated by Juan on 2026-12-22). A new secret was generated in the user-secrets store of that machine on the same day.

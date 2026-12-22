@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Configuration;
 
@@ -17,9 +18,16 @@ internal static class StartupConfigurationValidator
     // 256 bits (32 bytes). If the signing algorithm changes, review this minimum.
     internal const int MinJwtSecretBytes = 32;
 
+    // SHA-256 (hex) of the UTF-8 bytes of secrets that must never be used again. Store hashes only.
+    private static readonly string[] RevokedJwtSecretHashes =
+    [
+        // Published in this repository's Git history by commit 75c6b4f.
+        "0274FBAA88CD91AD1780F595105D5AAF7901778ECB2920F0F2712087D3F91B92"
+    ];
+
     public static void Validate(IConfiguration configuration)
     {
-        var problems = GetProblems(configuration);
+        var problems = GetProblems(configuration, RevokedJwtSecretHashes);
         if (problems.Count == 0)
         {
             return;
@@ -30,7 +38,9 @@ internal static class StartupConfigurationValidator
             ". See docs/13-local-configuration.md.");
     }
 
-    internal static IReadOnlyList<string> GetProblems(IConfiguration configuration)
+    internal static IReadOnlyList<string> GetProblems(
+        IConfiguration configuration,
+        IReadOnlyCollection<string> revokedSecretHashes)
     {
         var problems = new List<string>();
 
@@ -48,7 +58,14 @@ internal static class StartupConfigurationValidator
         {
             problems.Add($"'{JwtSecretKey}' is shorter than the {MinJwtSecretBytes} bytes required for HS256");
         }
+        else if (revokedSecretHashes.Contains(HashSecret(secret)))
+        {
+            problems.Add($"'{JwtSecretKey}' is a revoked secret; generate a new one");
+        }
 
         return problems;
     }
+
+    private static string HashSecret(string secret) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(secret)));
 }
