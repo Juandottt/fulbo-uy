@@ -37,3 +37,9 @@ Interview questions about code in this repository, for Juan to answer. They neve
 - [ ] Why does the loop always end?
 - [ ] Why is the id used to break ties, and what would users notice without it?
 - [ ] Why is "never worse than a snake draft" a better test than checking the exact teams?
+
+## Payment tracking (M4)
+
+- [ ] Why did the header and the cost card show different amounts, and why should only one place calculate it? (`MatchDetailPage.jsx`)
+- [ ] Why did the list still show "Pendiente" after a payment, if the API had saved it?
+- [ ] Why is money a `decimal` and not a `double`? Who pays the difference when 1000 is split by 3?

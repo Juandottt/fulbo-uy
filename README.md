@@ -27,7 +27,7 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Deploy en producción | ❌ Pendiente |
 | Tests unitarios backend | ✅ 80 tests pasando |
 | Tests end-to-end (Playwright) | ✅ 7 tests pasando |
-| Tests de la API (permisos, invitaciones y arranque) | ✅ 62 tests pasando |
+| Tests de la API (permisos, invitaciones y arranque) | ✅ 63 tests pasando |
 
 ---
 

@@ -61,7 +61,7 @@ Candidate beta signals (thresholds are open decision O5):
 | 2 | The organizer shares one link in the group. | Done on 2026-12-22 (D8): one link for everyone, which the organizer can deactivate. |
 | 3 | Players join. | Done on 2026-12-22 (D6, D7): guests join from the link with only a name; players with an account can join as themselves. The organizer sets each level. |
 | 4 | The app proposes balanced teams. | Done on 2026-12-22 (D7, D11): teams with an even sum of the levels set by the organizer, and the difference shown to the players. Only when the match is full. |
-| 5 | The app shows the cost per player and tracks who paid. | Exists: court cost divided by players, rounded to 2 decimals; the organizer and Admin confirm payments (Verified in code). The app does not move money. |
+| 5 | The app shows the cost per player and tracks who paid. | Done on 2026-12-22: court cost divided by players, rounded to 2 decimals; the organizer and Admin mark who paid, guests included. The app does not move money. |
 
 **Observation (from reading the code, not run):** players are sorted by average of four ratings (speed, defense, passing, shooting) and assigned alternately to team 1 and team 2. With 14 players team 1 holds ranks 1, 3, ..., 13, which likely favors team 1 every time. The ratings also do not capture stamina or physical condition. Confirmed and fixed on 2026-12-22 in M3: on the example in `docs/11-roadmap.md` the difference between sums went from 7 to 1.
 

@@ -103,6 +103,19 @@ Choices made during implementation:
 
 TODO(Juan): confirm the choices for ties and odd counts.
 
+## M4 result (2026-12-22)
+
+Implemented on `feat/organizer-payment-tracking`. M1 had already let the organizer confirm payments, so this milestone checked the journey and fixed what was wrong in the UI. Executed on one Windows machine with a local SQL Server: `dotnet test` with 143 passed and 0 skipped, and 7 end-to-end tests passed.
+
+- The match header rounded the cost per player to whole pesos and could disagree with the cost card. Both now show the amount calculated by the API.
+- After confirming a payment, the list of players kept showing "Pendiente" until a reload.
+- A new API test confirms the payment of a guest.
+
+Known limits:
+
+- A confirmed payment cannot be undone. TODO(Juan): decide whether the organizer needs to correct a mistake before the beta.
+- Until the match is full, the cost per player is the cost divided by the players who already joined, so it goes down as more people join.
+
 ## Base branch
 
 Decision (provisional, local): the next branches are created from `docs/product-scope-roadmap`, after the roadmap commit. This does not authorize merging or integrating any branch, opening a PR, or publishing anything.

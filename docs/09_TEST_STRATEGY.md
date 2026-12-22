@@ -19,9 +19,9 @@ The backend has Application service unit tests for:
 - Cost split and payment confirmation
 - Product CRUD
 
-`tests/FulboUY.API.Tests` covers the startup configuration checks (missing, short and revoked JWT secret) and, over HTTP, who can view and manage a match: organizer, Admin, participant, another user and anonymous. It also covers invitations, including several guests who take the last spots at the same time.
+`tests/FulboUY.API.Tests` covers the startup configuration checks (missing, short and revoked JWT secret) and, over HTTP, who can view and manage a match: organizer, Admin, participant, another user and anonymous. It also covers invitations, including several guests who take the last spots at the same time, and confirming the payment of a guest.
 
-Current result: 142 passed (80 Application, 62 API), 0 failed, 0 skipped (2026-12-22).
+Current result: 143 passed (80 Application, 63 API), 0 failed, 0 skipped (2026-12-22).
 
 ### Database for the API permission tests
 
