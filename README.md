@@ -24,11 +24,11 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Nivel de cada jugador, puesto por el organizador | ✅ Implementado |
 | Quitar a un jugador antes del partido (libera su lugar) | ✅ Implementado |
 | Roles Admin/Jugador | ✅ Implementado |
-| Frontend React (páginas principales) | 🚧 En progreso |
+| Frontend React (páginas principales) | ✅ Implementado; falta probarlo en un celular real |
 | Admin Management | ❌ No iniciado |
 | Deploy en producción | ❌ Pendiente (ver [docs/15-deployment.md](docs/15-deployment.md)) |
 | Tests unitarios backend | ✅ 83 tests pasando |
-| Tests end-to-end (Playwright) | ✅ 10 tests pasando, uno en tamaño de celular |
+| Tests end-to-end (Playwright) | ✅ 12 tests pasando, dos en tamaño de celular con control automático de accesibilidad |
 | Tests de la API (permisos, invitaciones, pagos y arranque) | ✅ 94 tests pasando |
 
 ---

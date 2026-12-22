@@ -94,6 +94,7 @@ Candidate beta signals (thresholds are open decision O5):
 | D13 | 2026-12-22 | The organizer can remove a participant before the match. It frees the spot and clears the teams. |
 | D14 | 2026-12-22 | Threshold (2) of D12 becomes: at least half of the participants entered their own name. The original could not fail, because the link is almost the only way to join. |
 | D15 | 2026-12-22 | The organizer can swap players between teams. The size of each team does not change, and the app remembers whether the teams differ from its proposal. |
+| D16 | 2026-12-22 | The screens follow design D (`docs/17-frontend-redesign.md`): money first, then the teams on a pitch without positions, then players and payments. Two or three organizers try the app in a pilot before the formal beta. |
 
 ### Consequences of D5 and D6
 

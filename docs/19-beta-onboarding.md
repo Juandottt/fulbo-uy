@@ -4,7 +4,7 @@ Status: prepared on 2026-12-22. Nobody has been invited. It needs the deploy and
 
 ## How many organizers
 
-TODO(Juan): threshold 1 asks for **three** organizers with 2 matches each. With two invited it cannot be met, and with three nobody can drop out. Either invite four to end up with three, or treat these 2 or 3 as a first round that looks for problems and does not decide anything about the product. Recommended: the first round, and then the full beta.
+Two or three, as a **pilot** before the formal beta (D16). It looks for problems and does not decide anything about the product: threshold 1 asks for three organizers with 2 matches each, so two cannot meet it and with three nobody can drop out. Their matches do not count for the thresholds. The formal beta needs four invited, to end up with three.
 
 ## Who to choose
 
@@ -39,8 +39,8 @@ During the first call, do not explain the app before they try. Note:
 > 4. Si jugás, tocá "Unirme al partido".
 > 5. Tocá "Crear link de invitación", copialo y mandalo al grupo. Pedí que cada uno se anote con su nombre.
 > 6. A medida que se anotan, ponele a cada uno un nivel del 1 al 10, contando el estado físico. Los jugadores no lo ven.
-> 7. Cuando se llena, tocá "Balancear equipos". Si querés cambiar algo, tocá un jugador de cada equipo.
-> 8. Si alguien se baja, tocá "Quitar". Su lugar queda libre, el mismo link sirve para el reemplazo y después hay que balancear de nuevo.
+> 7. Cuando se llena, tocá "Balancear equipos". Si querés cambiar algo, tocá un jugador de cada equipo. Con "Compartir equipos" mandás la imagen al grupo.
+> 8. Si alguien se baja, tocá "Quitar a alguien" y después "Quitar" al lado de su nombre. Su lugar queda libre, el mismo link sirve para el reemplazo y después hay que balancear de nuevo.
 > 9. Cuando te pagan, tocá "Confirmar pago". Si te equivocaste, "Deshacer". La app no mueve plata: solo lleva la cuenta.
 >
 > Dos cosas a saber: si hace rato que nadie la usa, la primera vez puede tardar cerca de un minuto en abrir. Y como es una prueba, mantené también la lista de siempre.
@@ -61,6 +61,6 @@ During the first call, do not explain the app before they try. Note:
 - [ ] The rehearsal is done, on a real Android and a real iPhone.
 - [ ] The tests against the address passed and their data was removed.
 - [ ] The author's account is Admin.
-- [ ] The guide matches the texts on screen. If the redesign goes first, review it.
+- [ ] The guide matches the texts on screen (reviewed on 2026-12-22, after the redesign).
 - [ ] The private file for the results exists, outside this repository.
 - [ ] There is a date for each organizer's first match.

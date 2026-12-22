@@ -38,7 +38,7 @@ Product coverage consists of 13 test methods and 17 executed cases covering crea
 
 ## End-to-end tests
 
-Ten Playwright tests drive the real client, API and SQL Server:
+Twelve Playwright tests drive the real client, API and SQL Server:
 
 - Register, log in, and keep the session after a reload.
 - A wrong password shows an error.
@@ -48,8 +48,10 @@ Ten Playwright tests drive the real client, API and SQL Server:
 - Join by link as a guest from a browser without a session, reject a repeated name, set the guest's level, and deactivate the link.
 - Join by link with an account: log in from the link, return to it and join. The player sees neither the link nor the levels.
 - The organizer replaces a player who cannot come: the spot is freed, the old teams disappear, and the same link takes the replacement.
-- The organizer swaps two players; the totals and the difference change and stay after a reload.
-- The whole journey on a 360 x 740 touch screen, with long names. On nine screens nothing may scroll sideways or fall outside the screen, and every control must be at least 24 pixels high. It is an emulated phone, not a real one.
+- The organizer swaps two players; the totals and the difference change and stay after a reload. It is done with the keyboard.
+- The whole journey on a 360 x 740 touch screen, with long names. On nine screens nothing may scroll sideways or fall outside the screen, every control must be at least 44 pixels high, and axe must find no WCAG A or AA problem. It is an emulated phone, not a real one. Set `SHOTS` to a folder to save a picture of each screen.
+- A match with 22 players on a 320 pixel wide screen, with the same checks, for the organizer and for a player.
+- The teams are shared as a picture, or downloaded where there is no share menu. The share menu is simulated.
 
 They need PowerShell 7, Google Chrome, `dotnet-ef` (run `dotnet tool restore` once) and a SQL Server. The run starts its own API (port 5189) and client (port 5273), generates a JWT secret, and applies the migrations. Stop any other running copy of the API first: on Windows it locks the build output.
 

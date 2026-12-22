@@ -20,7 +20,8 @@ TODO(Juan): the start date, and who the first organizers are.
 
 1. **Rehearsal.** The author and two or three friends use the deployed app for a match that is not real. The goal is to find what breaks.
 2. **One real match**, organized by the author with their own group, with the usual message list kept as a backup.
-3. **Beta.** Three or more other organizers, 4 weeks. The author answers questions but does not create or manage matches for them.
+3. **Pilot** (D16): two or three other organizers, following `docs/19-beta-onboarding.md`. It finds problems; it does not count for the thresholds.
+4. **Beta.** Three or more other organizers, 4 weeks. The author answers questions but does not create or manage matches for them.
 
 Move to the next stage only when the current one meets its criteria.
 
