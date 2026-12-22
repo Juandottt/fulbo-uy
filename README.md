@@ -23,8 +23,9 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Frontend React (páginas principales) | 🚧 En progreso |
 | Admin Management | ❌ No iniciado |
 | Deploy en producción | ❌ Pendiente |
-| Tests unitarios backend | ✅ 42 tests pasando |
-| Tests de integración | ❌ Pendiente |
+| Tests unitarios backend | ✅ 43 tests pasando |
+| Tests end-to-end (Playwright) | ✅ 5 tests pasando en local |
+| Tests de integración de la API | ❌ Pendiente |
 
 ---
 
@@ -132,7 +133,7 @@ fulbouy/
 - [ ] Agregar tests API/integración para Product, autorización y EF
 - [ ] Implementar Admin Management
 - [ ] Completar Invite Links y su expiración
-- [ ] Agregar CI
+- [ ] Confirmar la primera ejecución del workflow de CI en GitHub
 - [ ] Reparar y verificar Docker/Compose y deployment
 
 ## Documentación
