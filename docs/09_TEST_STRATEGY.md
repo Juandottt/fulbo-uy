@@ -19,9 +19,9 @@ The backend has Application service unit tests for:
 - Cost split and payment confirmation
 - Product CRUD
 
-`tests/FulboUY.API.Tests` covers the startup configuration checks (missing, short and revoked JWT secret) and, over HTTP, who can view and manage a match: organizer, Admin, participant, another user and anonymous. It also covers invitations, including several guests who take the last spots at the same time, and confirming and undoing the payment of a guest. `RemoveParticipantTests` covers removing a participant: who may do it, the freed spot, the cleared teams, a confirmed payment, a match that already started, and removing someone while the teams are being balanced. `HostingTests` checks that the API serves the built client and that joining a match survives a failed first connection to the database.
+`tests/FulboUY.API.Tests` covers the startup configuration checks (missing, short and revoked JWT secret) and, over HTTP, who can view and manage a match: organizer, Admin, participant, another user and anonymous. It also covers invitations, including several guests who take the last spots at the same time, and confirming and undoing the payment of a guest. `RemoveParticipantTests` covers removing a participant: who may do it, the freed spot, the cleared teams, a confirmed payment, a match that already started, and removing someone while the teams are being balanced. `ManualTeamsTests` covers swapping two players: who may do it, team sizes with an odd count, the new totals, and whether the proposed teams were kept. `HostingTests` checks that the API serves the built client and that joining a match survives a failed first connection to the database.
 
-Current result: 167 passed (82 Application, 85 API), 0 failed, 0 skipped (2026-12-22).
+Current result: 177 passed (83 Application, 94 API), 0 failed, 0 skipped (2026-12-22).
 
 ### Database for the API permission tests
 
@@ -38,7 +38,7 @@ Product coverage consists of 13 test methods and 17 executed cases covering crea
 
 ## End-to-end tests
 
-Nine Playwright tests drive the real client, API and SQL Server:
+Ten Playwright tests drive the real client, API and SQL Server:
 
 - Register, log in, and keep the session after a reload.
 - A wrong password shows an error.
@@ -48,6 +48,7 @@ Nine Playwright tests drive the real client, API and SQL Server:
 - Join by link as a guest from a browser without a session, reject a repeated name, set the guest's level, and deactivate the link.
 - Join by link with an account: log in from the link, return to it and join. The player sees neither the link nor the levels.
 - The organizer replaces a player who cannot come: the spot is freed, the old teams disappear, and the same link takes the replacement.
+- The organizer swaps two players; the totals and the difference change and stay after a reload.
 - The whole journey on a 360 x 740 touch screen, with long names. On nine screens nothing may scroll sideways or fall outside the screen, and every control must be at least 24 pixels high. It is an emulated phone, not a real one.
 
 They need PowerShell 7, Google Chrome, `dotnet-ef` (run `dotnet tool restore` once) and a SQL Server. The run starts its own API (port 5189) and client (port 5273), generates a JWT secret, and applies the migrations. Stop any other running copy of the API first: on Windows it locks the build output.

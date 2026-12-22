@@ -113,3 +113,38 @@ test('the organizer replaces a player who cannot come', async ({ page, request }
   await expect(page.getByText('Completo', { exact: true })).toBeVisible()
   await expect(page.getByText('Los equipos aún no fueron balanceados.')).toBeVisible()
 })
+
+test('the organizer swaps two players and the balance is recalculated', async ({ page, request }) => {
+  const organizer = await registerPlayerByApi(request, 'Organizador')
+  const match = await createMatchByApi(request, organizer, 'Cancha con cambios')
+  const token = (await openMatchAndCreateLink(page, organizer, match)).split('/').pop()
+  const api = (path) => `/api/matches/${match.id}${path}`
+  for (let level = 1; level <= 10; level++) {
+    const joined = await request.post(`/api/invitations/${token}/guests`, { data: { name: `Nivel ${level}` } })
+    const { id } = await joined.json()
+    expect((await request.put(api(`/participants/${id}/level`), { headers: organizer.headers, data: { level } })).ok()).toBe(true)
+  }
+  const balanced = await (await request.post(api('/balance-teams'), { headers: organizer.headers })).json()
+  const level = (player) => Number(player.playerName.split(' ')[1])
+  const strongest = balanced.team1.players.toSorted((a, b) => level(b) - level(a))[0]
+  const weakest = balanced.team2.players.toSorted((a, b) => level(a) - level(b))[0]
+  const moved = level(strongest) - level(weakest)
+  const [total1, total2] = [balanced.team1.totalSkill - moved, balanced.team2.totalSkill + moved]
+
+  await page.reload()
+  const pick = ({ playerName }) => page.getByRole('button', { name: `Cambiar de equipo a ${playerName}`, exact: true })
+  await expect(page.getByText('Estos equipos no son los que propuso la app.')).toHaveCount(0)
+  await pick(strongest).click()
+  await expect(pick(strongest)).toHaveAttribute('aria-pressed', 'true')
+  await pick(weakest).click()
+
+  const expectSwapped = async () => {
+    await expect(page.getByText(`Diferencia de nivel entre los equipos: ${Math.abs(total1 - total2)}`)).toBeVisible()
+    await expect(page.getByText(`Nivel total ${total1}`, { exact: true })).toBeVisible()
+    await expect(page.getByText(`Nivel total ${total2}`, { exact: true })).toBeVisible()
+    await expect(page.getByText('Estos equipos no son los que propuso la app.')).toBeVisible()
+  }
+  await expectSwapped()
+  await page.reload()
+  await expectSwapped()
+})

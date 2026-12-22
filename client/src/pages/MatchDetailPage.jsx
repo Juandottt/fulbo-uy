@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import {
   getMatch, getParticipants, joinMatch, getTeams,
   balanceTeams, getCostSplit, getPaymentStatus, confirmPayment, undoPayment,
-  setParticipantLevel, removeParticipant,
+  setParticipantLevel, removeParticipant, swapPlayers,
 } from '../api/matches'
 import { useAuth } from '../context/useAuth'
 import { useToast } from '../components/useToast'
@@ -51,6 +51,7 @@ export default function MatchDetailPage() {
   const [balancing, setBalancing] = useState(false)
   const [payingId, setPayingId] = useState(null)
   const [removingId, setRemovingId] = useState(null)
+  const [swapPick, setSwapPick] = useState(null)
 
   const load = useCallback(async () => {
     try {
@@ -94,6 +95,7 @@ export default function MatchDetailPage() {
     try {
       const result = await balanceTeams(id)
       setTeams(result)
+      setSwapPick(null)
       toast.success('Equipos balanceados correctamente.')
       load()
     } catch (e) {
@@ -130,10 +132,27 @@ export default function MatchDetailPage() {
     }
   }
 
+  // The first tap picks a player; a second one on the other team swaps them.
+  const handleSwapPick = async (player) => {
+    if (!swapPick || swapPick.teamNumber === player.teamNumber) {
+      setSwapPick(swapPick?.id === player.id ? null : player)
+      return
+    }
+    setSwapPick(null)
+    try {
+      setTeams(await swapPlayers(id, swapPick.id, player.id))
+      setParticipants(await getParticipants(id))
+      toast.success(`${swapPick.playerName} y ${player.playerName} cambiaron de equipo.`)
+    } catch (e) {
+      toast.error(e.message)
+    }
+  }
+
   const handleRemove = async (participant) => {
     const teamsNote = participant.teamNumber > 0 ? ' Los equipos se borran y hay que armarlos de nuevo.' : ''
     if (!window.confirm(`¿Quitar a ${participant.playerName} del partido? Su lugar queda libre.${teamsNote}`)) return
     setRemovingId(participant.id)
+    setSwapPick(null)
     try {
       await removeParticipant(id, participant.id)
       toast.success('Jugador quitado. Su lugar quedó libre.')
@@ -317,6 +336,14 @@ export default function MatchDetailPage() {
               <p className="col-span-2 text-gray-300 text-sm">
                 Diferencia de nivel entre los equipos: <strong className="text-white">{teams.skillDifference}</strong>
               </p>
+              {canManage && match.status === 'Full' && (
+                <p className="col-span-2 text-gray-400 text-sm">
+                  {swapPick
+                    ? `Elegí con quién del otro equipo cambia ${swapPick.playerName}.`
+                    : 'Para hacer un cambio, tocá un jugador de cada equipo.'}
+                  {teams.modifiedByOrganizer && ' Estos equipos no son los que propuso la app.'}
+                </p>
+              )}
               {[teams.team1, teams.team2].map((team) => (
                 <div
                   key={team.teamNumber}
@@ -328,17 +355,35 @@ export default function MatchDetailPage() {
                 >
                   <div className={`flex items-center justify-between mb-3 ${team.teamNumber === 1 ? 'text-blue-400' : 'text-orange-400'}`}>
                     <p className="font-semibold text-sm">Equipo {team.teamNumber}</p>
-                    <p className="text-xs opacity-80">⭐ {team.averageSkill}</p>
+                    <p className="text-xs opacity-80">Nivel total {team.totalSkill}</p>
                   </div>
                   <ul className="space-y-1.5">
-                    {team.players.map((p) => (
-                      <li key={p.id} className="flex items-center gap-2">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 ${avatar(p.playerName)}`}>
-                          {initials(p.playerName)}
-                        </div>
-                        <span className="text-gray-300 text-xs min-w-0 break-words">{p.playerName}</span>
-                      </li>
-                    ))}
+                    {team.players.map((p) => {
+                      const content = (
+                        <>
+                          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 ${avatar(p.playerName)}`}>
+                            {initials(p.playerName)}
+                          </span>
+                          <span className="text-gray-300 text-xs min-w-0 break-words">{p.playerName}</span>
+                        </>
+                      )
+                      return (
+                        <li key={p.id} className="flex items-center gap-2">
+                          {canManage && match.status === 'Full' ? (
+                            <button
+                              onClick={() => handleSwapPick(p)}
+                              aria-pressed={swapPick?.id === p.id}
+                              aria-label={`Cambiar de equipo a ${p.playerName}`}
+                              className={`flex items-center gap-2 w-full min-w-0 text-left rounded-lg p-1 border transition-colors ${
+                                swapPick?.id === p.id ? 'border-green-400 bg-gray-800' : 'border-transparent hover:border-gray-600'
+                              }`}
+                            >
+                              {content}
+                            </button>
+                          ) : content}
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
               ))}

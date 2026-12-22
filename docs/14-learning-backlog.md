@@ -44,6 +44,12 @@ Interview questions about code in this repository, for Juan to answer. They neve
 - [ ] Why did the list still show "Pendiente" after a payment, if the API had saved it?
 - [ ] Why is money a `decimal` and not a `double`? Who pays the difference when 1000 is split by 3?
 
+## Manual team changes
+
+- [ ] Why does the API swap two players instead of accepting "move this player to team 2"? Which rule becomes impossible to break?
+- [ ] Why store the proposed team of each player instead of a flag "modified"? What happens with each one when a swap is undone?
+- [ ] Why does the migration copy the current team into the new column? What would the beta numbers say without it?
+
 ## Removing a participant
 
 - [ ] What went wrong when a player was removed while the teams were being balanced, and how does the lock on the match row fix it? (`TeamBalancingService`, `MatchRepository.ExecuteLockedAsync`)

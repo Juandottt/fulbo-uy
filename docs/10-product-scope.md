@@ -90,9 +90,10 @@ Candidate beta signals (thresholds are open decision O5):
 | D9 | 2026-10-16 | The link only removes the work of sending the list. It does not promise to fill the match. Reminders and waiting lists are out of the MVP. Resolves O6. |
 | D10 | 2026-10-16 | Keep SQL Server. Azure SQL free offer plus App Service is the candidate for the beta; prices, region and limits are re-checked just before the first deploy. Resolves O7. |
 | D11 | 2026-10-16 | "Fair" means an even sum of player levels between teams (snake draft or difference minimization), and the difference is shown to players. Resolves O8. |
-| D12 | 2026-10-16 | Beta success thresholds, provisional, to be revisited before the beta starts: (1) 3 distinct organizers, other than the author, each create at least 2 matches in 4 weeks; (2) at least half of the joined players come through the link; (3) the organizer keeps the proposed teams in at least half of the matches. Resolves O5. Threshold (2) was replaced by D14. Threshold (3) is not stored by the app, so the organizer is asked. |
+| D12 | 2026-10-16 | Beta success thresholds, provisional, to be revisited before the beta starts: (1) 3 distinct organizers, other than the author, each create at least 2 matches in 4 weeks; (2) at least half of the joined players come through the link; (3) the organizer keeps the proposed teams in at least half of the matches. Resolves O5. Threshold (2) was replaced by D14. Threshold (3) is stored by the app since D15. |
 | D13 | 2026-12-22 | The organizer can remove a participant before the match. It frees the spot and clears the teams. |
 | D14 | 2026-12-22 | Threshold (2) of D12 becomes: at least half of the participants entered their own name. The original could not fail, because the link is almost the only way to join. |
+| D15 | 2026-12-22 | The organizer can swap players between teams. The size of each team does not change, and the app remembers whether the teams differ from its proposal. |
 
 ### Consequences of D5 and D6
 

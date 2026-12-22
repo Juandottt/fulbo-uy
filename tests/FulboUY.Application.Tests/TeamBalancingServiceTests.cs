@@ -204,6 +204,23 @@ public class TeamBalancingServiceTests
     private static int SnakeDraftDifference(int[] levels) =>
         Math.Abs(levels.OrderByDescending(level => level).Select((level, i) => i % 4 is 0 or 3 ? level : -level).Sum());
 
+    [TestMethod]
+    public async Task SwapPlayers_KeepsTheProposal_SoTheChangeCanBeMeasured()
+    {
+        var one = TestData.CreateGuest("Ana", level: 8);
+        var two = TestData.CreateGuest("Beto", level: 5);
+        (one.TeamNumber, one.ProposedTeamNumber) = (1, 1);
+        (two.TeamNumber, two.ProposedTeamNumber) = (2, 2);
+        var match = TestData.CreateMatch(status: MatchStatus.Full, participants: [one, two]);
+        _matchRepository.Setup(repository => repository.GetByIdWithParticipantsAsync(match.Id)).ReturnsAsync(match);
+
+        var swapped = await CreateService().SwapPlayersAsync(match.Id, one.Id, two.Id, TestData.Admin);
+        var undone = await CreateService().SwapPlayersAsync(match.Id, one.Id, two.Id, TestData.Admin);
+
+        (swapped.Team1.TotalSkill, swapped.Team2.TotalSkill, swapped.ModifiedByOrganizer).Should().Be((5, 8, true));
+        (undone.Team1.TotalSkill, undone.Team2.TotalSkill, undone.ModifiedByOrganizer).Should().Be((8, 5, false));
+    }
+
     private TeamBalancingService CreateService()
     {
         return new TeamBalancingService(_matchRepository.Object, _participantRepository.Object);

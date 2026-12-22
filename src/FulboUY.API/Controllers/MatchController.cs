@@ -200,12 +200,24 @@ public class MatchController : ControllerBase
     [ProducesResponseType(400)]
     [ProducesResponseType(403)]
     [ProducesResponseType(404)]
-    public async Task<IActionResult> BalanceTeams(Guid id)
+    public Task<IActionResult> BalanceTeams(Guid id) =>
+        ChangeTeamsAsync(() => _teamBalancingService.BalanceTeamsAsync(id, GetCaller()));
+
+    /// <summary>Intercambiar dos jugadores de equipos distintos (organizador o Admin)</summary>
+    [HttpPost("{id:guid}/teams/swap")]
+    [ProducesResponseType(typeof(TeamsResultResponse), 200)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
+    public Task<IActionResult> SwapPlayers(Guid id, [FromBody] SwapPlayersRequest request) =>
+        ChangeTeamsAsync(() => _teamBalancingService.SwapPlayersAsync(
+            id, request.FirstParticipantId, request.SecondParticipantId, GetCaller()));
+
+    private async Task<IActionResult> ChangeTeamsAsync(Func<Task<Application.DTOs.Match.TeamsResultDto>> change)
     {
         try
         {
-            var result = await _teamBalancingService.BalanceTeamsAsync(id, GetCaller());
-            return Ok(MapToTeamsResponse(result));
+            return Ok(MapToTeamsResponse(await change()));
         }
         catch (KeyNotFoundException)
         {
@@ -387,15 +399,18 @@ public class MatchController : ControllerBase
         {
             TeamNumber = dto.Team1.TeamNumber,
             Players = dto.Team1.Players.Select(MapToParticipantResponse),
-            AverageSkill = dto.Team1.AverageSkill
+            AverageSkill = dto.Team1.AverageSkill,
+            TotalSkill = dto.Team1.TotalSkill
         },
         Team2 = new TeamResponse
         {
             TeamNumber = dto.Team2.TeamNumber,
             Players = dto.Team2.Players.Select(MapToParticipantResponse),
-            AverageSkill = dto.Team2.AverageSkill
+            AverageSkill = dto.Team2.AverageSkill,
+            TotalSkill = dto.Team2.TotalSkill
         },
-        SkillDifference = dto.SkillDifference
+        SkillDifference = dto.SkillDifference,
+        ModifiedByOrganizer = dto.ModifiedByOrganizer
     };
 
     private static MatchResponse MapToResponse(Application.DTOs.Match.MatchDto dto) => new()

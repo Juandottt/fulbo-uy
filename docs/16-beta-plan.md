@@ -10,7 +10,7 @@ The beta answers one question: do organizers choose to use this again for their 
 | --- | --- |
 | 1. Three organizers other than the author each create at least 2 matches in 4 weeks | The first query below. Only matches that were really played count: creating one is free |
 | 2. At least half of the participants entered their own name | The organizer says how many did, per match (question 2). The app cannot tell: one person can open the link and add everybody, which is the old list again. People who joined with an account count as their own; the second query shows how many are guests |
-| 3. The organizer keeps the proposed teams in at least half of the matches | The organizer says so after each match (question 1). The app does not know who played with whom |
+| 3. The organizer keeps the proposed teams in at least half of the matches | The column `MovedByHand` of the second query: 0 means the proposal was kept. The organizer confirms it (question 1), because a change made only at the pitch is not in the app |
 
 For threshold 2, add up the participants of all the matches with an answer: own names divided by participants. A match without an answer is left out and reported as missing, not counted as a success.
 
@@ -35,6 +35,7 @@ Organizer:
 - [ ] Sets the level of each player.
 - [ ] Balances the teams once the match is full.
 - [ ] Removes a player from the full match, a replacement joins with the same link, and the teams are balanced again.
+- [ ] Swaps two players, and the totals and the difference change.
 - [ ] Confirms a payment, undoes it and confirms it again.
 - [ ] Deactivates the link, and it stops working.
 
@@ -130,6 +131,7 @@ SELECT m.Id, m.Date, m.MaxPlayers,
        COUNT(p.Id) AS Joined,
        COUNT(p.GuestName) AS Guests,
        COUNT(CASE WHEN p.TeamNumber > 0 THEN 1 END) AS InATeam,
+       COUNT(CASE WHEN p.TeamNumber <> p.ProposedTeamNumber THEN 1 END) AS MovedByHand,
        COUNT(CASE WHEN p.HasPaid = 1 THEN 1 END) AS Paid
 FROM Matches m
 LEFT JOIN MatchParticipants p ON p.MatchId = m.Id

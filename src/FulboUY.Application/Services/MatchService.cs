@@ -121,7 +121,7 @@ public class MatchService : IMatchService
 
             match.Status = MatchStatus.Open;
             foreach (var player in match.Participants)
-                player.TeamNumber = 0;
+                player.TeamNumber = player.ProposedTeamNumber = 0;
 
             await _participantRepository.DeleteAsync(participant);
             await _matchRepository.UpdateAsync(match);
