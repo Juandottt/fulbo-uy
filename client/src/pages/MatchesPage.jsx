@@ -1,53 +1,31 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getMatches } from '../api/matches'
+import { FormError } from '../components/Form'
+import MatchStatus from '../components/match/MatchStatus'
 import { SkeletonCard } from '../components/Spinner'
-
-const statusColor = {
-  Open: 'bg-green-500/20 text-green-400 border border-green-500/30',
-  Full: 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30',
-  Played: 'bg-gray-500/20 text-gray-400 border border-gray-500/30',
-}
-
-const statusLabel = { Open: 'Abierto', Full: 'Completo', Played: 'Jugado' }
+import { formatDate, formatMoney } from '../utils/format'
 
 function MatchCard({ match }) {
-  const fillPct = Math.round((match.participantCount / match.maxPlayers) * 100)
-  const progressColor = fillPct >= 100 ? 'bg-yellow-500' : fillPct >= 60 ? 'bg-green-400' : 'bg-green-600'
+  const missing = match.maxPlayers - match.participantCount
 
   return (
-    <Link
-      to={`/matches/${match.id}`}
-      className="bg-gray-900 border border-gray-800 hover:border-green-700 rounded-xl p-4 transition-colors group flex flex-col"
-    >
-      <div className="flex items-start justify-between mb-2">
-        <h2 className="text-white font-semibold group-hover:text-green-400 transition-colors leading-snug pr-2">
-          {match.location}
-        </h2>
-        <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${statusColor[match.status] ?? ''}`}>
-          {statusLabel[match.status] ?? match.status}
+    <Link to={`/matches/${match.id}`} className="block bg-white border border-rule hover:border-grass rounded-xl p-4">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-xl leading-tight font-bold min-w-0 break-words">{match.location}</h2>
+        <MatchStatus status={match.status} />
+      </div>
+      <p className="text-soft mt-1 mb-3">{formatDate(match.date, 'medium')}</p>
+      <div aria-hidden="true" className="h-2 rounded-full bg-rule overflow-hidden mb-2">
+        <div className="h-full bg-grass" style={{ width: `${(match.participantCount / match.maxPlayers) * 100}%` }} />
+      </div>
+      <p className="flex justify-between gap-3">
+        <span>
+          {match.participantCount} / {match.maxPlayers} jugadores
+          {match.status === 'Open' && missing > 0 && (missing === 1 ? ', falta 1' : `, faltan ${missing}`)}
         </span>
-      </div>
-      <p className="text-gray-400 text-sm mb-3">
-        {new Date(match.date).toLocaleString('es-UY', {
-          dateStyle: 'medium',
-          timeStyle: 'short',
-        })}
+        <strong>{formatMoney(match.fieldCost)}</strong>
       </p>
-
-      {/* progress bar */}
-      <div className="mt-auto">
-        <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
-          <span>{match.participantCount} / {match.maxPlayers} jugadores</span>
-          <span>${match.fieldCost.toLocaleString('es-UY')}</span>
-        </div>
-        <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-          <div
-            className={`h-full rounded-full transition-all duration-500 ${progressColor}`}
-            style={{ width: `${Math.min(fillPct, 100)}%` }}
-          />
-        </div>
-      </div>
     </Link>
   )
 }
@@ -65,40 +43,28 @@ export default function MatchesPage() {
   }, [])
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-white">Partidos</h1>
-        <Link
-          to="/matches/new"
-          className="bg-green-600 hover:bg-green-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
-        >
-          + Nuevo partido
-        </Link>
+    <div className="px-4 sm:px-0 pt-5 sm:pt-0">
+      <div className="flex items-center justify-between gap-3 mb-5">
+        <h1 className="text-[28px] leading-tight font-bold">Partidos</h1>
+        <Link to="/matches/new" className="btn btn-primary">+ Nuevo partido</Link>
       </div>
 
-      {error && (
-        <div className="text-red-400 text-sm bg-red-900/20 border border-red-800/40 rounded-xl px-4 py-3 mb-4">
-          {error}
-        </div>
-      )}
+      <FormError message={error} />
 
       {loading ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {[1, 2, 3, 4].map((i) => <SkeletonCard key={i} />)}
         </div>
-      ) : matches.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="text-6xl mb-4 opacity-30">⚽</div>
-          <p className="text-gray-400 font-medium mb-1">No hay partidos disponibles</p>
-          <p className="text-gray-600 text-sm">
-            Creá el primero con el botón de arriba.
-          </p>
+      ) : !error && matches.length === 0 ? (
+        <div className="pitch rounded-xl p-2.5 text-white text-center">
+          <div className="border-[3px] border-white/70 rounded px-4 py-14">
+            <p className="text-xl font-bold mb-1">No hay partidos disponibles</p>
+            <p>Creá el primero y compartí el link con tu grupo.</p>
+          </div>
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
-          {matches.map((match) => (
-            <MatchCard key={match.id} match={match} />
-          ))}
+          {matches.map((match) => <MatchCard key={match.id} match={match} />)}
         </div>
       )}
     </div>

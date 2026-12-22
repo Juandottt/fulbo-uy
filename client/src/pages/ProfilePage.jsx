@@ -1,60 +1,32 @@
 import { useEffect, useState } from 'react'
 import { getMyProfile, createProfile, updateProfile } from '../api/players'
+import { Field, SubmitButton } from '../components/Form'
 import { useToast } from '../components/useToast'
 import { PageSpinner } from '../components/Spinner'
 
 const ATTRS = [
-  { key: 'speed', label: 'Velocidad', icon: '⚡' },
-  { key: 'defense', label: 'Defensa', icon: '🛡️' },
-  { key: 'passing', label: 'Pase', icon: '🎯' },
-  { key: 'shooting', label: 'Definición', icon: '⚽' },
+  { key: 'speed', label: 'Velocidad' },
+  { key: 'defense', label: 'Defensa' },
+  { key: 'passing', label: 'Pase' },
+  { key: 'shooting', label: 'Definición' },
 ]
 
-function SkillSlider({ label, icon, value, onChange }) {
-  const barColor =
-    value >= 8 ? 'bg-green-400' : value >= 5 ? 'bg-green-600' : 'bg-gray-600'
-
+function SkillSlider({ id, label, value, onChange }) {
   return (
     <div>
-      <div className="flex justify-between items-center mb-1.5">
-        <span className="text-gray-400 text-sm">
-          {icon} {label}
-        </span>
-        <span className="text-green-400 font-bold text-sm w-5 text-right">{value}</span>
-      </div>
-      {/* visual bar */}
-      <div className="h-1.5 bg-gray-800 rounded-full mb-2 overflow-hidden">
-        <div
-          className={`h-full rounded-full transition-all duration-200 ${barColor}`}
-          style={{ width: `${((value - 1) / 9) * 100}%` }}
-        />
+      <div className="flex justify-between items-baseline">
+        <label htmlFor={id} className="font-semibold">{label}</label>
+        <span aria-hidden="true" className="text-2xl font-bold">{value}</span>
       </div>
       <input
+        id={id}
         type="range"
-        aria-label={label}
         min="1"
         max="10"
         value={value}
         onChange={(e) => onChange(parseInt(e.target.value))}
-        className="w-full accent-green-500 h-1"
+        className="w-full h-11 accent-grass"
       />
-    </div>
-  )
-}
-
-function AverageBadge({ value }) {
-  const color =
-    value >= 7.5 ? 'text-green-400 border-green-600/40 bg-green-900/20'
-    : value >= 5 ? 'text-yellow-400 border-yellow-600/40 bg-yellow-900/20'
-    : 'text-gray-400 border-gray-600/40 bg-gray-800/40'
-
-  return (
-    <div className={`border rounded-xl p-4 flex items-center justify-between ${color}`}>
-      <div>
-        <p className="text-xs opacity-70 mb-0.5">Promedio de habilidades</p>
-        <p className="text-4xl font-bold">{value}</p>
-      </div>
-      <div className="text-5xl opacity-20">⚽</div>
     </div>
   )
 }
@@ -110,50 +82,29 @@ export default function ProfilePage() {
   if (loading) return <PageSpinner />
 
   return (
-    <div className="max-w-md mx-auto">
-      <h1 className="text-2xl font-bold text-white mb-6">Mi perfil futbolístico</h1>
-
-      <div className="mb-6">
-        <AverageBadge value={average} />
-      </div>
-
-      <form onSubmit={handleSubmit} className="bg-gray-900 rounded-xl p-6 border border-gray-800 space-y-5">
-        <div>
-          <label htmlFor="name" className="text-gray-400 text-sm block mb-1">Nombre en la cancha</label>
-          <input
-            id="name"
-            type="text"
-            value={form.name}
-            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-            required
-            placeholder="Juan el Rápido"
-            className="w-full bg-gray-800 text-white rounded-lg px-3 py-2 border border-gray-700 focus:border-green-500 focus:outline-none transition-colors"
-          />
-        </div>
-
-        <div className="space-y-5">
-          <p className="text-gray-500 text-xs uppercase tracking-wider">Atributos (1–10)</p>
-          {ATTRS.map(({ key, label, icon }) => (
-            <SkillSlider
-              key={key}
-              label={label}
-              icon={icon}
-              value={form[key]}
-              onChange={setAttr(key)}
-            />
-          ))}
-        </div>
-
-        <button
-          type="submit"
-          disabled={saving}
-          className="w-full bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2"
-        >
-          {saving && (
-            <span className="inline-block h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-          )}
-          {saving ? 'Guardando...' : profile ? 'Actualizar perfil' : 'Crear perfil'}
-        </button>
+    <div className="panel p-4 max-w-md mx-auto">
+      <h1 className="text-[28px] leading-tight font-bold mb-4">Mi perfil futbolístico</h1>
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <Field
+          id="name"
+          label="Nombre en la cancha"
+          type="text"
+          value={form.name}
+          onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+          required
+          placeholder="Juan el Rápido"
+        />
+        <p className="text-soft pt-2">
+          Puntuate del 1 al 10. Es solo para vos: los equipos se arman con el nivel que pone el organizador.
+        </p>
+        {ATTRS.map(({ key, label }) => (
+          <SkillSlider key={key} id={key} label={label} value={form[key]} onChange={setAttr(key)} />
+        ))}
+        <p className="flex justify-between items-baseline border-t border-rule pt-3 pb-2">
+          <span className="font-semibold">Promedio de habilidades</span>
+          <strong className="text-3xl">{average}</strong>
+        </p>
+        <SubmitButton busy={saving} busyLabel="Guardando...">{profile ? 'Actualizar perfil' : 'Crear perfil'}</SubmitButton>
       </form>
     </div>
   )

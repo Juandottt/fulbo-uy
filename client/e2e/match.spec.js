@@ -23,7 +23,7 @@ test('a player creates a profile and updates it', async ({ page, request }) => {
 test('a user organizes a match, balances the teams and confirms a payment', { tag: '@database' }, async ({ page, request }) => {
   const location = `Cancha E2E ${Date.now()}`
   const card = page.getByRole('link').filter({ hasText: location })
-  const manageButtons = page.getByRole('button', { name: /Balancear equipos|Confirmar pago|Deshacer/ })
+  const manageButtons = page.getByRole('button', { name: /Balancear equipos|Confirmar pago|Deshacer|Quitar|cambiar de equipo/ })
   const switchUser = async (email) => {
     await page.getByRole('button', { name: 'Salir' }).click()
     await login(page, email)
@@ -55,7 +55,7 @@ test('a user organizes a match, balances the teams and confirms a payment', { ta
   await expect(page.getByText('Completo', { exact: true })).toBeVisible()
 
   // Balancing uses the organizer's levels only, never the ratings players give themselves.
-  const difference = page.getByText('Diferencia de nivel entre los equipos:')
+  const difference = page.getByText(/^Diferencia de nivel entre los equipos:/).locator('..')
   await page.getByRole('button', { name: 'Balancear equipos' }).click()
   await expect(page.getByText(/Falta el nivel de:/)).toBeVisible()
   for (const [i, name] of ['Organizador', ...players.map((_, i) => `Jugador ${i + 1}`)].entries()) {
@@ -66,7 +66,7 @@ test('a user organizes a match, balances the teams and confirms a payment', { ta
 
   await page.getByRole('button', { name: 'Balancear equipos' }).click()
   // The levels 1 to 10 add up to 55, so 1 is the smallest possible difference.
-  await expect(difference).toHaveText('Diferencia de nivel entre los equipos: 1')
+  await expect(difference).toHaveText('Diferencia de nivel entre los equipos: Diferencia 1')
   for (const team of ['Equipo 1', 'Equipo 2']) {
     const teamCard = page.locator('div')
       .filter({ has: page.getByText(team, { exact: true }) })
@@ -75,30 +75,39 @@ test('a user organizes a match, balances the teams and confirms a payment', { ta
     await expect(teamCard.getByRole('listitem')).toHaveCount(5)
   }
 
-  const costs = page.locator('div').filter({ has: page.getByRole('heading', { name: 'División de costos' }) }).last()
-  // The header and the cost card show the same amount.
-  await expect(page.getByText('$200,5', { exact: true })).toHaveCount(2)
-  await expect(costs).toContainText('$200,5Por jugador')
-  await expect(costs).toContainText('0Pagaron')
-  await costs.getByRole('button', { name: 'Confirmar pago' }).first().click()
-  await expect(costs).toContainText('1Pagaron')
-  // Once in the list of players and once in the cost card, without a reload.
-  await expect(page.getByText('✓ Pagó')).toHaveCount(2)
+  const levelsOnPitch = page.getByRole('region', { name: 'Equipos', exact: true }).getByText('Nivel', { exact: true })
+  await expect(levelsOnPitch).toHaveCount(10)
+
+  const costs = page.getByRole('region', { name: 'Costo del partido' })
+  const paidGroup = page.getByRole('heading', { name: /^Ya pagaron/ })
+  await expect(costs).toContainText('Cada jugador transfiere$200,50')
+  await expect(costs).toContainText('Total de la cancha: $2.005')
+  await expect(costs).toContainText('0 pagaron')
+  await expect(paidGroup).toHaveCount(0)
+  await page.getByRole('button', { name: 'Confirmar pago' }).first().click()
+  await expect(costs).toContainText('$200,501 pagó')
+  await expect(costs).toContainText('$1.804,50faltan 9')
+  // The player moves to the other group, without a reload.
+  await expect(paidGroup).toHaveText('Ya pagaron (1)')
 
   // A payment marked by mistake can be undone and marked again.
-  await costs.getByRole('button', { name: /^Deshacer el pago de / }).click()
-  await expect(costs).toContainText('0Pagaron')
-  await expect(page.getByText('✓ Pagó')).toHaveCount(0)
-  await costs.getByRole('button', { name: 'Confirmar pago' }).first().click()
-  await expect(costs).toContainText('1Pagaron')
-  await expect(costs).toContainText('9Pendientes')
+  await page.getByRole('button', { name: /^Deshacer el pago de / }).click()
+  await expect(costs).toContainText('0 pagaron')
+  await expect(paidGroup).toHaveCount(0)
+  await page.getByRole('button', { name: 'Confirmar pago' }).first().click()
+  await expect(costs).toContainText('1 pagó')
+  await expect(costs).toContainText('faltan 9')
 
   // A participant sees the match but cannot manage it.
   await switchUser(players[0].email)
   await card.click()
-  await expect(costs).toContainText('1Pagaron')
+  await expect(costs).toContainText('1 pagó')
+  await expect(page.getByText('Debe $200,50')).toHaveCount(9)
   await expect(manageButtons).toHaveCount(0)
-  await expect(difference).toHaveText('Diferencia de nivel entre los equipos: 1')
+  // Levels are private, in the list and on the pitch.
+  await expect(page.getByLabel(/^Nivel de/)).toHaveCount(0)
+  await expect(levelsOnPitch).toHaveCount(0)
+  await expect(difference).toHaveText('Diferencia de nivel entre los equipos: Diferencia 1')
 
   // Someone unrelated to the match cannot see it, not even with its address.
   const stranger = await registerPlayerByApi(request, 'Otro jugador')
@@ -111,6 +120,6 @@ test('a user organizes a match, balances the teams and confirms a payment', { ta
   const admin = await registerAdmin(request)
   await switchUser(admin.email)
   await card.click()
-  await costs.getByRole('button', { name: 'Confirmar pago' }).first().click()
-  await expect(costs).toContainText('2Pagaron')
+  await page.getByRole('button', { name: 'Confirmar pago' }).first().click()
+  await expect(costs).toContainText('2 pagaron')
 })

@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { createMatch } from '../api/matches'
+import { Field, SubmitButton } from '../components/Form'
 import { useToast } from '../components/useToast'
+import { formatMoney } from '../utils/format'
 
 export default function CreateMatchPage() {
   const navigate = useNavigate()
@@ -35,61 +37,38 @@ export default function CreateMatchPage() {
     }
   }
 
+  const each = parseFloat(form.fieldCost) / form.maxPlayers
+
   return (
-    <div className="max-w-md mx-auto">
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="flex items-center gap-1 py-1 text-gray-500 hover:text-green-400 text-sm transition-colors mb-4"
-      >
-        ← Volver
-      </button>
-      <h1 className="text-2xl font-bold text-white mb-6">Nuevo partido</h1>
-      <form onSubmit={handleSubmit} className="bg-gray-900 rounded-xl p-6 border border-gray-800 space-y-4">
-
+    <div className="panel p-4 pt-1 max-w-md mx-auto">
+      <Link to="/matches" className="link">← Partidos</Link>
+      <h1 className="text-[28px] leading-tight font-bold mb-4">Nuevo partido</h1>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Field
+          id="location"
+          label="Lugar"
+          type="text"
+          value={form.location}
+          onChange={set('location')}
+          required
+          placeholder="Complejo Urbano - Cancha 3"
+        />
+        <Field id="date" label="Fecha y hora" type="datetime-local" value={form.date} onChange={set('date')} required />
+        <Field
+          id="fieldCost"
+          label="Precio de la cancha ($)"
+          type="number"
+          inputMode="decimal"
+          value={form.fieldCost}
+          onChange={set('fieldCost')}
+          required
+          min="1"
+          step="0.01"
+          placeholder="2000"
+        />
         <div>
-          <label htmlFor="location" className="text-gray-400 text-sm block mb-1">Lugar</label>
-          <input
-            id="location"
-            type="text"
-            value={form.location}
-            onChange={set('location')}
-            required
-            placeholder="Complejo Urbano - Cancha 3"
-            className="w-full bg-gray-800 text-white rounded-lg px-3 py-2 border border-gray-700 focus:border-green-500 focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="date" className="text-gray-400 text-sm block mb-1">Fecha y hora</label>
-          <input
-            id="date"
-            type="datetime-local"
-            value={form.date}
-            onChange={set('date')}
-            required
-            className="w-full bg-gray-800 text-white rounded-lg px-3 py-2 border border-gray-700 focus:border-green-500 focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="fieldCost" className="text-gray-400 text-sm block mb-1">Precio de la cancha ($)</label>
-          <input
-            id="fieldCost"
-            type="number"
-            value={form.fieldCost}
-            onChange={set('fieldCost')}
-            required
-            min="1"
-            step="0.01"
-            placeholder="2000"
-            className="w-full bg-gray-800 text-white rounded-lg px-3 py-2 border border-gray-700 focus:border-green-500 focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="maxPlayers" className="text-gray-400 text-sm block mb-1">
-            Máximo de jugadores: <span className="text-green-400">{form.maxPlayers}</span>
+          <label htmlFor="maxPlayers" className="block font-semibold">
+            Máximo de jugadores: <span className="text-2xl font-bold">{form.maxPlayers}</span>
           </label>
           <input
             id="maxPlayers"
@@ -99,25 +78,12 @@ export default function CreateMatchPage() {
             min="10"
             max="22"
             step="2"
-            className="w-full accent-green-500"
+            className="w-full h-11 accent-grass"
           />
-          <div className="flex justify-between text-gray-500 text-xs mt-1">
-            <span>10 (fútbol 5)</span>
-            <span>14 (fútbol 7)</span>
-            <span>22 (fútbol 11)</span>
-          </div>
+          <p className="text-soft">10 para fútbol 5, 14 para fútbol 7, 22 para fútbol 11.</p>
         </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2"
-        >
-          {loading && (
-            <span className="inline-block h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-          )}
-          {loading ? 'Creando...' : 'Crear partido'}
-        </button>
+        {each > 0 && <p aria-live="polite">Cada jugador transfiere <strong>{formatMoney(each)}</strong>.</p>}
+        <SubmitButton busy={loading} busyLabel="Creando...">Crear partido</SubmitButton>
       </form>
     </div>
   )

@@ -38,35 +38,22 @@ export default function InviteLinkPanel({ matchId }) {
   }
 
   return (
-    <div className="bg-gray-900 rounded-xl p-5 border border-gray-800">
-      <h2 className="text-white font-semibold mb-1">Invitar jugadores</h2>
-      <p className="text-gray-400 text-sm mb-4">
+    <section aria-labelledby="invite-title" className="panel p-4 max-sm:border-t-8 max-sm:border-ground">
+      <h2 id="invite-title" className="text-[22px] leading-tight font-bold mb-1">Invitar jugadores</h2>
+      <p className="text-soft mb-3">
         Quien tenga el link se anota solo con su nombre, hasta que se llene el partido o llegue la fecha.
       </p>
       {link ? (
         <>
-          <label htmlFor="invite-link" className="text-gray-400 text-sm block mb-1">Link de invitación</label>
-          <div className="flex flex-col sm:flex-row gap-2">
-            <input
-              id="invite-link"
-              type="text"
-              readOnly
-              value={url}
-              onFocus={(e) => e.target.select()}
-              className="flex-1 min-w-0 bg-gray-800 text-white text-sm rounded-lg px-3 py-2 border border-gray-700 focus:border-green-500 focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={copy}
-              className="bg-green-700 hover:bg-green-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
-            >
-              Copiar link
-            </button>
+          <label htmlFor="invite-link" className="block mb-1 font-semibold">Link de invitación</label>
+          <input id="invite-link" type="text" readOnly value={url} onFocus={(e) => e.target.select()} className="input" />
+          <div className="flex flex-wrap gap-2 mt-3">
+            <button type="button" onClick={copy} className="btn btn-primary flex-1">Copiar link</button>
             <button
               type="button"
               onClick={() => run(async () => { await deactivateInviteLink(matchId); setLink(null) })}
               disabled={busy}
-              className="border border-gray-700 hover:border-red-500 disabled:opacity-50 text-gray-300 text-sm px-4 py-2 rounded-lg transition-colors"
+              className="btn flex-1"
             >
               Desactivar link
             </button>
@@ -77,11 +64,11 @@ export default function InviteLinkPanel({ matchId }) {
           type="button"
           onClick={() => run(async () => setLink(await createInviteLink(matchId)))}
           disabled={busy}
-          className="w-full bg-green-700 hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-2.5 rounded-lg transition-colors"
+          className="btn btn-primary w-full"
         >
           Crear link de invitación
         </button>
       )}
-    </div>
+    </section>
   )
 }

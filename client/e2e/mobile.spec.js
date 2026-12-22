@@ -1,12 +1,13 @@
+import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from '@playwright/test'
-import { PASSWORD, registerPlayerByApi } from './helpers.js'
+import { PASSWORD, createMatchByApi, login, registerPlayerByApi } from './helpers.js'
 
 test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })
 
 const LONG_NAME = 'Maximiliano Etcheverrygaray Rodríguez de la Fuente'
 const UNBROKEN_NAME = 'MaximilianoEtcheverrygarayRodriguez'
 
-/** The page must not scroll sideways, and every control must be big enough for a finger (WCAG 2.2, 2.5.8: 24 px). */
+/** No sideways scroll, controls big enough for a finger (44 px), and no automatic accessibility finding (WCAG A and AA). */
 async function expectUsableOnAPhone(page, screen) {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${screen}.png`, fullPage: true })
   const problems = await page.evaluate(() => {
@@ -16,10 +17,12 @@ async function expectUsableOnAPhone(page, screen) {
     return [
       ...(document.documentElement.scrollWidth > width ? ['the page scrolls sideways'] : []),
       ...visible.filter((e) => e.getBoundingClientRect().right > width + 1).map((e) => `outside the screen: ${name(e)}`),
-      ...visible.filter((e) => e.type !== 'range' && e.getBoundingClientRect().height < 24).map((e) => `too small: ${name(e)}`),
+      ...visible.filter((e) => e.getBoundingClientRect().height < 44).map((e) => `too small: ${name(e)}`),
     ]
   })
-  expect.soft(problems, screen).toEqual([])
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  const findings = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)
+  expect.soft([...problems, ...findings], screen).toEqual([])
 }
 
 test('the whole match journey works on a phone', async ({ page, browser, request }) => {
@@ -72,8 +75,40 @@ test('the whole match journey works on a phone', async ({ page, browser, request
   // Saving ten levels in a row must not cover the screen with notices.
   expect(await page.getByRole('button', { name: 'Cerrar aviso' }).count()).toBeLessThanOrEqual(2)
   await page.getByRole('button', { name: 'Balancear equipos' }).tap()
-  await expect(page.getByText('Diferencia de nivel entre los equipos: 1')).toBeVisible()
+  await expect(page.getByText(/^Diferencia de nivel entre los equipos:/).locator('..')).toContainText('Diferencia 1')
   await page.getByRole('button', { name: 'Confirmar pago' }).first().tap()
   await expect(page.getByRole('button', { name: /^Deshacer el pago/ })).toBeVisible()
   await expectUsableOnAPhone(page, 'full-match')
+  // Each player was listed three times, which made this screen 2850 px tall.
+  expect(await page.evaluate(() => document.querySelector('main').scrollHeight)).toBeLessThan(1900)
+})
+
+test('a match with 22 players fits the narrowest phone, for the organizer and for a player', async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  const [organizer, player] = await Promise.all([
+    registerPlayerByApi(request, 'Organizador'), registerPlayerByApi(request, 'Jugador con cuenta'),
+  ])
+  const match = await createMatchByApi(request, organizer, 'Cancha de once', 22)
+  const path = `/api/matches/${match.id}`
+  const { token } = await (await request.post(`${path}/invite-link`, { headers: organizer.headers })).json()
+  expect((await request.post(`/api/invitations/${token}/players`, { headers: player.headers })).ok()).toBe(true)
+  for (let i = 2; i <= 22; i++) {
+    expect((await request.post(`/api/invitations/${token}/guests`, { data: { name: `Invitado ${i}` } })).ok()).toBe(true)
+  }
+  const participants = await (await request.get(`${path}/participants`, { headers: organizer.headers })).json()
+  for (const [i, { id }] of participants.entries()) {
+    const response = await request.put(`${path}/participants/${id}/level`, { headers: organizer.headers, data: { level: (i % 10) + 1 } })
+    expect(response.ok()).toBe(true)
+  }
+  expect((await request.post(`${path}/balance-teams`, { headers: organizer.headers })).ok()).toBe(true)
+
+  for (const [person, screen] of [[organizer, 'organizer-22'], [player, 'player-22']]) {
+    await login(page, person.email)
+    await expect(page.getByRole('heading', { name: 'Partidos', exact: true })).toBeVisible()
+    await page.goto(`/matches/${match.id}`)
+    await expect(page.getByText(/^Diferencia de nivel entre los equipos:/)).toBeAttached()
+    await expectUsableOnAPhone(page, screen)
+    await page.evaluate(() => localStorage.clear())
+  }
+  await expect(page.getByText('Debe $90,91')).toHaveCount(22)
 })

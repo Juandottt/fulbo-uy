@@ -89,9 +89,10 @@ test('the organizer replaces a player who cannot come', async ({ page, request }
 
   await page.reload()
   await page.getByRole('button', { name: 'Balancear equipos' }).click()
-  await expect(page.getByText('Diferencia de nivel entre los equipos: 0')).toBeVisible()
+  await expect(page.getByText(/^Diferencia de nivel entre los equipos:/).locator('..')).toContainText('0')
 
   // Cancelling the question changes nothing.
+  await page.getByRole('button', { name: 'Quitar a alguien' }).click()
   const remove = page.getByRole('button', { name: 'Quitar a Invitado 3', exact: true })
   page.once('dialog', (dialog) => dialog.dismiss())
   await remove.click()
@@ -105,6 +106,7 @@ test('the organizer replaces a player who cannot come', async ({ page, request }
   await expect(page.getByText('9/10')).toBeVisible()
   await expect(page.getByText('Abierto', { exact: true })).toBeVisible()
   await expect(remove).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Listo' })).toBeFocused()
   // The same link is still there for the replacement.
   await expect(linkField(page)).toHaveValue(new RegExp(`/join/${token}$`))
 
@@ -132,19 +134,53 @@ test('the organizer swaps two players and the balance is recalculated', async ({
   const [total1, total2] = [balanced.team1.totalSkill - moved, balanced.team2.totalSkill + moved]
 
   await page.reload()
-  const pick = ({ playerName }) => page.getByRole('button', { name: `Cambiar de equipo a ${playerName}`, exact: true })
+  const pick = ({ playerName }) => page.getByRole('button', { name: new RegExp(`^Nivel ?\\d+ ${playerName} cambiar de equipo$`) })
   await expect(page.getByText('Estos equipos no son los que propuso la app.')).toHaveCount(0)
-  await pick(strongest).click()
+  // With the keyboard, as someone who does not use a touch screen would.
+  await pick(strongest).press('Enter')
   await expect(pick(strongest)).toHaveAttribute('aria-pressed', 'true')
-  await pick(weakest).click()
+  await pick(weakest).press('Enter')
 
   const expectSwapped = async () => {
-    await expect(page.getByText(`Diferencia de nivel entre los equipos: ${Math.abs(total1 - total2)}`)).toBeVisible()
+    await expect(page.getByText(/^Diferencia de nivel entre los equipos:/).locator('..')).toContainText(`Diferencia ${Math.abs(total1 - total2)}`)
     await expect(page.getByText(`Nivel total ${total1}`, { exact: true })).toBeVisible()
     await expect(page.getByText(`Nivel total ${total2}`, { exact: true })).toBeVisible()
     await expect(page.getByText('Estos equipos no son los que propuso la app.')).toBeVisible()
   }
   await expectSwapped()
+  // The button moved to the other team: the keyboard must not start again from the top of the page.
+  await expect(pick(weakest)).toBeFocused()
   await page.reload()
   await expectSwapped()
+})
+
+test('the teams are shared as a picture, or downloaded where there is no share menu', async ({ page, request }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => window.canShareFiles
+    navigator.share = async ({ files }) => {
+      window.sharedFile = { name: files[0].name, type: files[0].type, size: files[0].size }
+    }
+  })
+  const organizer = await registerPlayerByApi(request, 'Organizador')
+  const match = await createMatchByApi(request, organizer, 'Cancha para compartir')
+  const token = (await openMatchAndCreateLink(page, organizer, match)).split('/').pop()
+  for (let i = 1; i <= 10; i++) {
+    const { id } = await (await request.post(`/api/invitations/${token}/guests`, { data: { name: `Invitado ${i}` } })).json()
+    expect((await request.put(`/api/matches/${match.id}/participants/${id}/level`, { headers: organizer.headers, data: { level: i } })).ok()).toBe(true)
+  }
+  expect((await request.post(`/api/matches/${match.id}/balance-teams`, { headers: organizer.headers })).ok()).toBe(true)
+  await page.reload()
+  const share = page.getByRole('button', { name: 'Compartir equipos' })
+
+  const downloading = page.waitForEvent('download')
+  await share.click()
+  const download = await downloading
+  expect(download.suggestedFilename()).toBe('equipos.png')
+  if (process.env.SHOTS) await download.saveAs(`${process.env.SHOTS}/shared.png`)
+
+  await page.evaluate(() => { window.canShareFiles = true })
+  await share.click()
+  await expect.poll(() => page.evaluate(() => window.sharedFile)).toMatchObject({ name: 'equipos.png', type: 'image/png' })
+  expect(await page.evaluate(() => window.sharedFile.size)).toBeGreaterThan(10_000)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/desktop.png`, fullPage: true })
 })

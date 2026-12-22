@@ -1,3 +1,58 @@
+@import '@fontsource/ibm-plex-sans-condensed/latin-400.css';
+@import '@fontsource/ibm-plex-sans-condensed/latin-600.css';
+@import '@fontsource/ibm-plex-sans-condensed/latin-700.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-ground text-ink font-sans text-[17px] leading-snug;
+  }
+  :focus-visible {
+    outline: 3px solid #1f6feb;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border-2 border-ink bg-white text-ink font-semibold text-center leading-tight transition-colors hover:bg-ground disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply border-grass bg-grass text-white hover:bg-grass-dark;
+  }
+  .btn-danger {
+    @apply border-owed text-owed;
+  }
+  .input {
+    @apply block w-full min-h-[44px] rounded-lg border border-soft bg-white px-3 text-ink;
+  }
+  .link {
+    @apply inline-flex items-center min-h-[44px] font-semibold text-grass underline underline-offset-4;
+  }
+  .panel {
+    @apply bg-white sm:rounded-xl sm:border sm:border-rule overflow-hidden;
+  }
+  .pitch {
+    background: repeating-linear-gradient(theme('colors.grass.DEFAULT') 0 56px, theme('colors.grass.dark') 56px 112px);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(*) {
+  animation-duration: 350ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

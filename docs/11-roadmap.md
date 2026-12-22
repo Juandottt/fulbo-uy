@@ -1,6 +1,6 @@
 # FulboUY - Roadmap and First Feature Plan
 
-Status: reviewed draft. Date: 2026-10-16. M0 to M4 are done (see their results). M5 is prepared but nothing is deployed; M6 is prepared but has not started.
+Status: reviewed draft. Date: 2026-10-16. M0 to M4 are done (see their results). The screens were redesigned (`docs/17-frontend-redesign.md`). M5 is prepared but nothing is deployed; M6 is prepared but has not started.
 Scope comes from `docs/10-product-scope.md` (decisions D1-D12). Tooling comes from `docs/12-claude-code-tooling.md`.
 
 Labels: **Verified in code** = read in the source on 2026-10-16, not run. **Proposal** = suggested, not decided. **TODO(Juan)** = needs a decision or a check.
