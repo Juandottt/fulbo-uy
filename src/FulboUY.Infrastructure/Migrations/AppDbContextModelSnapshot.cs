@@ -17,7 +17,7 @@ namespace FulboUY.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.29")
+                .HasAnnotation("ProductVersion", "8.0.32")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -76,10 +76,15 @@ namespace FulboUY.Infrastructure.Migrations
                     b.Property<int>("MaxPlayers")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("OrganizerId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizerId");
 
                     b.ToTable("Matches");
                 });
@@ -215,6 +220,16 @@ namespace FulboUY.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Match");
+                });
+
+            modelBuilder.Entity("FulboUY.Domain.Entities.Match", b =>
+                {
+                    b.HasOne("FulboUY.Domain.Entities.User", "Organizer")
+                        .WithMany()
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Organizer");
                 });
 
             modelBuilder.Entity("FulboUY.Domain.Entities.MatchParticipant", b =>

@@ -1,5 +1,6 @@
 using FulboUY.Application.DTOs.Match;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Permissions;
 using FulboUY.Domain.Entities;
 using FulboUY.Domain.Enums;
 
@@ -21,7 +22,7 @@ public class MatchService : IMatchService
         _profileRepository = profileRepository;
     }
 
-    public async Task<MatchDto> CreateAsync(string location, DateTime date, decimal fieldCost, int maxPlayers)
+    public async Task<MatchDto> CreateAsync(Guid organizerId, string location, DateTime date, decimal fieldCost, int maxPlayers)
     {
         // Validar que la fecha sea futura
         if (date <= DateTime.UtcNow)
@@ -37,37 +38,38 @@ public class MatchService : IMatchService
             Date = date,
             FieldCost = fieldCost,
             MaxPlayers = maxPlayers,
-            Status = MatchStatus.Open
+            Status = MatchStatus.Open,
+            OrganizerId = organizerId
         };
 
         var created = await _matchRepository.CreateAsync(match);
         return MapToDto(created);
     }
 
-    public async Task<MatchDto?> GetByIdAsync(Guid id)
+    public async Task<MatchDto?> GetByIdAsync(Guid id, MatchCaller caller)
     {
         var match = await _matchRepository.GetByIdWithParticipantsAsync(id);
-        return match == null ? null : MapToDto(match);
+        return match != null && MatchPermissions.CanView(match, caller) ? MapToDto(match) : null;
     }
 
-    public async Task<IEnumerable<MatchDto>> GetAllAsync()
+    public async Task<IEnumerable<MatchDto>> GetAllAsync(MatchCaller caller)
     {
         var matches = await _matchRepository.GetAllAsync();
-        return matches.Select(MapToDto);
+        return matches.Where(match => MatchPermissions.CanView(match, caller)).Select(MapToDto);
     }
 
-    public async Task<MatchParticipantDto> JoinMatchAsync(Guid matchId, Guid userId)
+    public async Task<MatchParticipantDto> JoinMatchAsync(Guid matchId, MatchCaller caller)
     {
         // Obtener el partido con sus participantes
-        var match = await _matchRepository.GetByIdWithParticipantsAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        var match = MatchPermissions.EnsureCanView(
+            await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         // El partido debe estar abierto
         if (match.Status != MatchStatus.Open)
             throw new InvalidOperationException("El partido no está disponible para inscripciones.");
 
         // Obtener el perfil del jugador
-        var profile = await _profileRepository.GetByUserIdAsync(userId)
+        var profile = await _profileRepository.GetByUserIdAsync(caller.UserId)
             ?? throw new InvalidOperationException("El usuario no tiene un perfil de jugador. Crea tu perfil primero.");
 
         // Verificar que no esté ya inscripto
@@ -107,11 +109,10 @@ public class MatchService : IMatchService
         };
     }
 
-    public async Task<IEnumerable<MatchParticipantDto>> GetParticipantsAsync(Guid matchId)
+    public async Task<IEnumerable<MatchParticipantDto>> GetParticipantsAsync(Guid matchId, MatchCaller caller)
     {
-        // Verificar que el partido existe
-        var match = await _matchRepository.GetByIdAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        // Verificar que el partido existe y que el usuario puede verlo
+        MatchPermissions.EnsureCanView(await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         var participants = await _participantRepository.GetByMatchIdAsync(matchId);
 
@@ -137,6 +138,7 @@ public class MatchService : IMatchService
         MaxPlayers = match.MaxPlayers,
         Status = match.Status.ToString(),
         ParticipantCount = match.Participants?.Count ?? 0,
+        OrganizerId = match.OrganizerId,
         CreatedAt = match.CreatedAt
     };
 }

@@ -1,5 +1,6 @@
 using FulboUY.Application.DTOs.Match;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Permissions;
 
 namespace FulboUY.Application.Services;
 
@@ -14,10 +15,10 @@ public class CostSplitService : ICostSplitService
         _participantRepository = participantRepository;
     }
 
-    public async Task<CostSplitDto> GetCostSplitAsync(Guid matchId)
+    public async Task<CostSplitDto> GetCostSplitAsync(Guid matchId, MatchCaller caller)
     {
-        var match = await _matchRepository.GetByIdWithParticipantsAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        var match = MatchPermissions.EnsureCanView(
+            await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         var participants = match.Participants.ToList();
         var playerCount = participants.Count;
@@ -39,11 +40,10 @@ public class CostSplitService : ICostSplitService
         };
     }
 
-    public async Task<MatchParticipantDto> ConfirmPaymentAsync(Guid matchId, Guid participantId)
+    public async Task<MatchParticipantDto> ConfirmPaymentAsync(Guid matchId, Guid participantId, MatchCaller caller)
     {
-        // Verificar que el partido existe
-        var match = await _matchRepository.GetByIdAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        // Verificar que el partido existe y que el usuario puede administrarlo
+        MatchPermissions.EnsureCanManage(await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         // Verificar que el participante existe y pertenece a este partido
         var participant = await _participantRepository.GetByIdAsync(participantId)
@@ -70,10 +70,9 @@ public class CostSplitService : ICostSplitService
         };
     }
 
-    public async Task<IEnumerable<PaymentStatusDto>> GetPaymentStatusAsync(Guid matchId)
+    public async Task<IEnumerable<PaymentStatusDto>> GetPaymentStatusAsync(Guid matchId, MatchCaller caller)
     {
-        var match = await _matchRepository.GetByIdAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        MatchPermissions.EnsureCanView(await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         var participants = await _participantRepository.GetByMatchIdAsync(matchId);
 

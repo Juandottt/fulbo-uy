@@ -26,6 +26,7 @@ public class MatchRepository : IMatchRepository
     public async Task<IEnumerable<Match>> GetAllAsync() =>
         await _context.Matches
             .Include(m => m.Participants)
+                .ThenInclude(p => p.PlayerProfile)
             .OrderByDescending(m => m.Date)
             .ToListAsync();
 

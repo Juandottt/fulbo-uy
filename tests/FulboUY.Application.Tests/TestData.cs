@@ -1,3 +1,4 @@
+using FulboUY.Application.Permissions;
 using FulboUY.Domain.Entities;
 using FulboUY.Domain.Enums;
 
@@ -11,6 +12,10 @@ internal static class TestData
     public const string MatchLocation = "Central Field";
     public const decimal FieldCost = 2400m;
     public const int MaxPlayers = 10;
+
+    public static readonly MatchCaller Admin = new(Guid.NewGuid(), IsAdmin: true);
+
+    public static MatchCaller Player(Guid? userId = null) => new(userId ?? Guid.NewGuid(), IsAdmin: false);
 
     public static User CreateUser(
         Guid? id = null,
@@ -54,7 +59,8 @@ internal static class TestData
         int maxPlayers = MaxPlayers,
         decimal fieldCost = FieldCost,
         DateTime? date = null,
-        IEnumerable<MatchParticipant>? participants = null)
+        IEnumerable<MatchParticipant>? participants = null,
+        Guid? organizerId = null)
     {
         return new Match
         {
@@ -64,6 +70,7 @@ internal static class TestData
             FieldCost = fieldCost,
             MaxPlayers = maxPlayers,
             Status = status,
+            OrganizerId = organizerId,
             Participants = participants?.ToList() ?? []
         };
     }

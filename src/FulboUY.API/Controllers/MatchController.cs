@@ -1,5 +1,7 @@
 using FulboUY.API.DTOs.Match;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Permissions;
+using FulboUY.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -24,18 +26,16 @@ public class MatchController : ControllerBase
         _costSplitService = costSplitService;
     }
 
-    /// <summary>Crear un partido (solo Admin)</summary>
+    /// <summary>Crear un partido; quien lo crea queda como organizador</summary>
     [HttpPost]
-    [Authorize(Roles = "Admin")]
     [ProducesResponseType(typeof(MatchResponse), 201)]
     [ProducesResponseType(400)]
-    [ProducesResponseType(403)]
     public async Task<IActionResult> Create([FromBody] CreateMatchRequest request)
     {
         try
         {
             var result = await _matchService.CreateAsync(
-                request.Location, request.Date, request.FieldCost, request.MaxPlayers);
+                GetUserId(), request.Location, request.Date, request.FieldCost, request.MaxPlayers);
 
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, MapToResponse(result));
         }
@@ -45,12 +45,12 @@ public class MatchController : ControllerBase
         }
     }
 
-    /// <summary>Listar todos los partidos</summary>
+    /// <summary>Listar los partidos que el usuario puede ver (todos para un Admin)</summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<MatchResponse>), 200)]
     public async Task<IActionResult> GetAll()
     {
-        var results = await _matchService.GetAllAsync();
+        var results = await _matchService.GetAllAsync(GetCaller());
         return Ok(results.Select(MapToResponse));
     }
 
@@ -60,7 +60,7 @@ public class MatchController : ControllerBase
     [ProducesResponseType(404)]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var result = await _matchService.GetByIdAsync(id);
+        var result = await _matchService.GetByIdAsync(id, GetCaller());
         return result == null ? NotFound() : Ok(MapToResponse(result));
     }
 
@@ -72,11 +72,9 @@ public class MatchController : ControllerBase
     [ProducesResponseType(409)]
     public async Task<IActionResult> Join(Guid id)
     {
-        var userId = GetUserId();
-
         try
         {
-            var result = await _matchService.JoinMatchAsync(id, userId);
+            var result = await _matchService.JoinMatchAsync(id, GetCaller());
             return StatusCode(201, MapToParticipantResponse(result));
         }
         catch (KeyNotFoundException)
@@ -100,7 +98,7 @@ public class MatchController : ControllerBase
     {
         try
         {
-            var results = await _matchService.GetParticipantsAsync(id);
+            var results = await _matchService.GetParticipantsAsync(id, GetCaller());
             return Ok(results.Select(MapToParticipantResponse));
         }
         catch (KeyNotFoundException)
@@ -109,22 +107,26 @@ public class MatchController : ControllerBase
         }
     }
 
-    /// <summary>Balancear equipos (solo Admin, partido completo)</summary>
+    /// <summary>Balancear equipos (organizador o Admin, partido completo)</summary>
     [HttpPost("{id:guid}/balance-teams")]
-    [Authorize(Roles = "Admin")]
     [ProducesResponseType(typeof(TeamsResultResponse), 200)]
     [ProducesResponseType(400)]
+    [ProducesResponseType(403)]
     [ProducesResponseType(404)]
     public async Task<IActionResult> BalanceTeams(Guid id)
     {
         try
         {
-            var result = await _teamBalancingService.BalanceTeamsAsync(id);
+            var result = await _teamBalancingService.BalanceTeamsAsync(id, GetCaller());
             return Ok(MapToTeamsResponse(result));
         }
         catch (KeyNotFoundException)
         {
             return NotFound();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {
@@ -140,7 +142,7 @@ public class MatchController : ControllerBase
     {
         try
         {
-            var result = await _teamBalancingService.GetTeamsAsync(id);
+            var result = await _teamBalancingService.GetTeamsAsync(id, GetCaller());
             return Ok(MapToTeamsResponse(result));
         }
         catch (KeyNotFoundException)
@@ -158,7 +160,7 @@ public class MatchController : ControllerBase
     {
         try
         {
-            var result = await _costSplitService.GetCostSplitAsync(id);
+            var result = await _costSplitService.GetCostSplitAsync(id, GetCaller());
             return Ok(new CostSplitResponse
             {
                 MatchId = result.MatchId,
@@ -179,23 +181,27 @@ public class MatchController : ControllerBase
         }
     }
 
-    /// <summary>Confirmar pago de un participante (solo Admin)</summary>
+    /// <summary>Confirmar pago de un participante (organizador o Admin)</summary>
     [HttpPost("{id:guid}/participants/{participantId:guid}/pay")]
-    [Authorize(Roles = "Admin")]
     [ProducesResponseType(typeof(MatchParticipantResponse), 200)]
     [ProducesResponseType(400)]
+    [ProducesResponseType(403)]
     [ProducesResponseType(404)]
     [ProducesResponseType(409)]
     public async Task<IActionResult> ConfirmPayment(Guid id, Guid participantId)
     {
         try
         {
-            var result = await _costSplitService.ConfirmPaymentAsync(id, participantId);
+            var result = await _costSplitService.ConfirmPaymentAsync(id, participantId, GetCaller());
             return Ok(MapToParticipantResponse(result));
         }
         catch (KeyNotFoundException)
         {
             return NotFound();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {
@@ -215,7 +221,7 @@ public class MatchController : ControllerBase
     {
         try
         {
-            var results = await _costSplitService.GetPaymentStatusAsync(id);
+            var results = await _costSplitService.GetPaymentStatusAsync(id, GetCaller());
             return Ok(results.Select(r => new PaymentStatusResponse
             {
                 ParticipantId = r.ParticipantId,
@@ -228,6 +234,8 @@ public class MatchController : ControllerBase
             return NotFound();
         }
     }
+
+    private MatchCaller GetCaller() => new(GetUserId(), User.IsInRole(nameof(UserRole.Admin)));
 
     private Guid GetUserId()
     {
@@ -274,6 +282,7 @@ public class MatchController : ControllerBase
         MaxPlayers = dto.MaxPlayers,
         Status = dto.Status,
         ParticipantCount = dto.ParticipantCount,
+        OrganizerId = dto.OrganizerId,
         CreatedAt = dto.CreatedAt
     };
 }

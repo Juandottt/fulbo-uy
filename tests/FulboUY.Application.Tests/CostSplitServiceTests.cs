@@ -23,7 +23,7 @@ public class CostSplitServiceTests
         var service = CreateService();
 
         // Act
-        var act = () => service.GetCostSplitAsync(matchId);
+        var act = () => service.GetCostSplitAsync(matchId, TestData.Admin);
 
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>();
@@ -46,7 +46,7 @@ public class CostSplitServiceTests
         var service = CreateService();
 
         // Act
-        var result = await service.GetCostSplitAsync(matchId);
+        var result = await service.GetCostSplitAsync(matchId, TestData.Admin);
 
         // Assert
         result.TotalCost.Should().Be(3000m);
@@ -64,17 +64,59 @@ public class CostSplitServiceTests
         var participant = TestData.CreateParticipant(matchId: matchId, hasPaid: true);
         var match = TestData.CreateMatch(id: matchId);
 
-        _matchRepository.Setup(repository => repository.GetByIdAsync(matchId)).ReturnsAsync(match);
+        _matchRepository.Setup(repository => repository.GetByIdWithParticipantsAsync(matchId)).ReturnsAsync(match);
         _participantRepository.Setup(repository => repository.GetByIdAsync(participant.Id)).ReturnsAsync(participant);
 
         var service = CreateService();
 
         // Act
-        var act = () => service.ConfirmPaymentAsync(matchId, participant.Id);
+        var act = () => service.ConfirmPaymentAsync(matchId, participant.Id, TestData.Admin);
 
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>();
         _participantRepository.Verify(repository => repository.UpdateAsync(It.IsAny<MatchParticipant>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ConfirmPayment_ShouldBeForbidden_WhenCallerOnlyParticipates()
+    {
+        // Arrange
+        var matchId = Guid.NewGuid();
+        var participant = TestData.CreateParticipant(matchId: matchId);
+        SetupMatchOfAnotherOrganizer(matchId, participant);
+        _participantRepository.Setup(repository => repository.GetByIdAsync(participant.Id)).ReturnsAsync(participant);
+        _participantRepository.Setup(repository => repository.UpdateAsync(participant)).ReturnsAsync(participant);
+
+        // Act
+        var act = () => CreateService().ConfirmPaymentAsync(
+            matchId, participant.Id, TestData.Player(participant.PlayerProfile.UserId));
+
+        // Assert
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+        participant.HasPaid.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task CostAndPaymentStatus_ShouldFailAsNotFound_WhenCallerCannotView()
+    {
+        // Arrange
+        var matchId = Guid.NewGuid();
+        SetupMatchOfAnotherOrganizer(matchId, TestData.CreateParticipant(matchId: matchId));
+        var service = CreateService();
+
+        // Act
+        var costSplit = () => service.GetCostSplitAsync(matchId, TestData.Player());
+        var paymentStatus = () => service.GetPaymentStatusAsync(matchId, TestData.Player());
+
+        // Assert
+        await costSplit.Should().ThrowAsync<KeyNotFoundException>();
+        await paymentStatus.Should().ThrowAsync<KeyNotFoundException>();
+    }
+
+    private void SetupMatchOfAnotherOrganizer(Guid matchId, MatchParticipant participant)
+    {
+        var match = TestData.CreateMatch(id: matchId, organizerId: Guid.NewGuid(), participants: [participant]);
+        _matchRepository.Setup(repository => repository.GetByIdWithParticipantsAsync(matchId)).ReturnsAsync(match);
     }
 
     private CostSplitService CreateService()

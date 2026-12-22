@@ -49,6 +49,10 @@ public class AppDbContext : DbContext
             e.HasKey(m => m.Id);
             e.Property(m => m.Location).IsRequired().HasMaxLength(200);
             e.Property(m => m.FieldCost).HasColumnType("decimal(10,2)");
+            e.HasOne(m => m.Organizer)
+                .WithMany()
+                .HasForeignKey(m => m.OrganizerId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         // MatchParticipant

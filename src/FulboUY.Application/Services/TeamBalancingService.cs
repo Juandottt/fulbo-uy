@@ -1,5 +1,6 @@
 using FulboUY.Application.DTOs.Match;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Permissions;
 using FulboUY.Domain.Enums;
 
 namespace FulboUY.Application.Services;
@@ -15,10 +16,10 @@ public class TeamBalancingService : ITeamBalancingService
         _participantRepository = participantRepository;
     }
 
-    public async Task<TeamsResultDto> BalanceTeamsAsync(Guid matchId)
+    public async Task<TeamsResultDto> BalanceTeamsAsync(Guid matchId, MatchCaller caller)
     {
-        var match = await _matchRepository.GetByIdWithParticipantsAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        var match = MatchPermissions.EnsureCanManage(
+            await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         // El partido debe estar completo para balancear equipos
         if (match.Status == MatchStatus.Open)
@@ -54,10 +55,10 @@ public class TeamBalancingService : ITeamBalancingService
             .ToList());
     }
 
-    public async Task<TeamsResultDto> GetTeamsAsync(Guid matchId)
+    public async Task<TeamsResultDto> GetTeamsAsync(Guid matchId, MatchCaller caller)
     {
-        var match = await _matchRepository.GetByIdWithParticipantsAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        var match = MatchPermissions.EnsureCanView(
+            await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         return BuildTeamsResult(match.Participants.ToList());
     }

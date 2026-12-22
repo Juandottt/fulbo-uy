@@ -24,7 +24,7 @@ public class TeamBalancingServiceTests
         var service = CreateService();
 
         // Act
-        var act = () => service.BalanceTeamsAsync(matchId);
+        var act = () => service.BalanceTeamsAsync(matchId, TestData.Admin);
 
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>();
@@ -45,7 +45,7 @@ public class TeamBalancingServiceTests
         var service = CreateService();
 
         // Act
-        var result = await service.BalanceTeamsAsync(matchId);
+        var result = await service.BalanceTeamsAsync(matchId, TestData.Admin);
 
         // Assert
         result.Team1.Players.Should().HaveCount(2);
@@ -67,12 +67,42 @@ public class TeamBalancingServiceTests
         var service = CreateService();
 
         // Act
-        var result = await service.BalanceTeamsAsync(matchId);
+        var result = await service.BalanceTeamsAsync(matchId, TestData.Admin);
 
         // Assert
         result.Team1.AverageSkill.Should().Be(7);
         result.Team2.AverageSkill.Should().Be(6);
         result.SkillDifference.Should().Be(1);
+    }
+
+    [TestMethod]
+    public async Task BalanceTeams_ShouldBeForbidden_WhenCallerOnlyParticipates()
+    {
+        // Arrange
+        var match = CreateFullMatchWithFourParticipants(Guid.NewGuid());
+        _matchRepository.Setup(repository => repository.GetByIdWithParticipantsAsync(match.Id)).ReturnsAsync(match);
+        var participant = TestData.Player(match.Participants.First().PlayerProfile.UserId);
+
+        // Act
+        var act = () => CreateService().BalanceTeamsAsync(match.Id, participant);
+
+        // Assert
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+        _participantRepository.Verify(repository => repository.UpdateAsync(It.IsAny<MatchParticipant>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task GetTeams_ShouldFailAsNotFound_WhenCallerCannotView()
+    {
+        // Arrange
+        var match = CreateFullMatchWithFourParticipants(Guid.NewGuid());
+        _matchRepository.Setup(repository => repository.GetByIdWithParticipantsAsync(match.Id)).ReturnsAsync(match);
+
+        // Act
+        var act = () => CreateService().GetTeamsAsync(match.Id, TestData.Player());
+
+        // Assert
+        await act.Should().ThrowAsync<KeyNotFoundException>();
     }
 
     private TeamBalancingService CreateService()
@@ -94,6 +124,7 @@ public class TeamBalancingServiceTests
             id: matchId,
             status: MatchStatus.Full,
             maxPlayers: 4,
+            organizerId: Guid.NewGuid(),
             participants: participants);
     }
 
