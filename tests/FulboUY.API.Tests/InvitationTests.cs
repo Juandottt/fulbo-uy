@@ -180,6 +180,26 @@ public class InvitationTests
     }
 
     [TestMethod]
+    public async Task Organizer_ConfirmsThePaymentOfAGuest()
+    {
+        await JoinAsync("Ana");
+        await JoinAsync("Beto");
+        var ana = (await ParticipantsAsync()).Single(p => p.GetProperty("playerName").GetString() == "Ana");
+        var matchPath = $"/api/matches/{_matchId}";
+
+        var response = await _organizer.Client.PostAsync(
+            $"{matchPath}/participants/{ana.GetProperty("id").GetGuid()}/pay", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var payments = await ReadAsync<JsonElement>(await _organizer.Client.GetAsync($"{matchPath}/payment-status"));
+        payments.EnumerateArray().Where(p => p.GetProperty("hasPaid").GetBoolean())
+            .Select(p => p.GetProperty("playerName").GetString()).Should().Equal("Ana");
+        var cost = await ReadAsync<JsonElement>(await _organizer.Client.GetAsync($"{matchPath}/cost-split"));
+        cost.GetProperty("paidCount").GetInt32().Should().Be(1);
+        cost.GetProperty("pendingCount").GetInt32().Should().Be(1);
+    }
+
+    [TestMethod]
     public async Task SetLevel_RejectsValuesOutOfRange()
     {
         await JoinAsync("Ana");

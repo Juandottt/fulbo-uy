@@ -102,7 +102,8 @@ export default function MatchDetailPage() {
   const handleConfirmPayment = async (participantId) => {
     setPayingId(participantId)
     try {
-      await confirmPayment(id, participantId)
+      const updated = await confirmPayment(id, participantId)
+      setParticipants((current) => current.map((p) => (p.id === participantId ? { ...p, hasPaid: updated.hasPaid } : p)))
       const [cs, ps] = await Promise.all([getCostSplit(id), getPaymentStatus(id)])
       setCostSplit(cs)
       setPaymentStatus(ps)
@@ -168,9 +169,7 @@ export default function MatchDetailPage() {
           </div>
           <div className="bg-gray-800 rounded-lg p-3">
             <p className="text-green-400 font-bold text-lg">
-              ${match.participantCount > 0
-                ? Math.round(match.fieldCost / match.participantCount).toLocaleString('es-UY')
-                : '-'}
+              ${costSplit ? costSplit.costPerPlayer.toLocaleString('es-UY') : '-'}
             </p>
             <p className="text-gray-500 text-xs">Por jugador</p>
           </div>

@@ -36,7 +36,7 @@ test('a user organizes a match, balances the teams and confirms a payment', asyn
   await page.getByRole('link', { name: '+ Nuevo partido' }).click()
   await page.getByLabel('Lugar').fill(location)
   await page.getByLabel('Fecha y hora').fill(`${new Date().getFullYear() + 1}-06-15T20:00`)
-  await page.getByLabel('Precio de la cancha ($)').fill('2000')
+  await page.getByLabel('Precio de la cancha ($)').fill('2005')
   await page.getByRole('button', { name: 'Crear partido' }).click()
   await expect(page.getByRole('heading', { name: location })).toBeVisible()
   await expect(page.getByText('Todavía no hay jugadores inscriptos.')).toBeVisible()
@@ -76,10 +76,14 @@ test('a user organizes a match, balances the teams and confirms a payment', asyn
   }
 
   const costs = page.locator('div').filter({ has: page.getByRole('heading', { name: 'División de costos' }) }).last()
-  await expect(costs).toContainText('$200Por jugador')
+  // The header and the cost card show the same amount.
+  await expect(page.getByText('$200,5', { exact: true })).toHaveCount(2)
+  await expect(costs).toContainText('$200,5Por jugador')
   await expect(costs).toContainText('0Pagaron')
   await costs.getByRole('button', { name: 'Confirmar pago' }).first().click()
   await expect(costs).toContainText('1Pagaron')
+  // Once in the list of players and once in the cost card, without a reload.
+  await expect(page.getByText('✓ Pagó')).toHaveCount(2)
   await expect(costs).toContainText('9Pendientes')
 
   // A participant sees the match but cannot manage it.
