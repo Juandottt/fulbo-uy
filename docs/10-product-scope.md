@@ -119,7 +119,7 @@ Verified on 2026-10-15 in this working copy: `dotnet build FulboUY.sln` finished
 Not verified:
 
 - the API and the frontend starting and talking to each other,
-- a real database, migrations applied, and the Docker setup (known blockers per docs),
+- a real database, migrations applied, and the Docker setup (works locally since 2026-12-22, see `docs/13-local-configuration.md`),
 - the full journey from a phone,
 - the JWT lifetime configured for real use,
 - any claim about users or demand.

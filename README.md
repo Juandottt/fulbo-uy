@@ -66,7 +66,16 @@ Requisitos: .NET 8 SDK, una versión de Node compatible con `package-lock.json`,
 
 Before `dotnet run`, configure the connection string and the JWT secret outside the repository (user-secrets): see [docs/13-local-configuration.md](docs/13-local-configuration.md). Without them the API does not start.
 
-La configuración Docker/Compose tiene bloqueos conocidos y todavía no constituye un quickstart verificado.
+### Docker Compose
+
+```bash
+cp .env.example .env
+# Completar DB_PASSWORD y JWT_SECRET en .env
+docker compose up -d --build
+# UI en http://localhost:5173, API en http://localhost:5089
+```
+
+Levanta SQL Server, aplica las migraciones y después arranca la API y la UI. Los datos quedan en un volumen de Docker. Es para uso local: no configura HTTPS ni es un deploy.
 
 ---
 
@@ -138,7 +147,7 @@ fulbouy/
 - [ ] Definir si un producto inactivo debe devolver `404` por ID para usuarios no Admin
 - [ ] Agregar tests de API para Product y perfiles
 - [ ] Implementar Admin Management
-- [ ] Reparar y verificar Docker/Compose y deployment
+- [ ] Deploy en producción
 
 ## Documentación
 
