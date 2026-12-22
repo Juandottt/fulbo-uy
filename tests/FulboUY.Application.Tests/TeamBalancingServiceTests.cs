@@ -13,6 +13,8 @@ public class TeamBalancingServiceTests
     private readonly Mock<IMatchRepository> _matchRepository = new();
     private readonly Mock<IMatchParticipantRepository> _participantRepository = new();
 
+    public TeamBalancingServiceTests() => _matchRepository.RunLockedActions();
+
     [TestMethod]
     public async Task BalanceTeams_ShouldFail_WhenMatchNotFull()
     {

@@ -1,3 +1,4 @@
+using FulboUY.Application.DTOs.Match;
 using FulboUY.Application.Interfaces;
 using FulboUY.Application.Permissions;
 using FulboUY.Domain.Entities;
@@ -107,8 +108,14 @@ internal static class TestData
     };
 
     /// <summary>The lock itself is checked against SQL Server in the API tests; here it only runs the action.</summary>
-    public static void RunLockedActions(this Mock<IMatchRepository> repository) =>
+    public static void RunLockedActions(this Mock<IMatchRepository> repository)
+    {
+        RunLocked<MatchParticipant>(repository);
+        RunLocked<TeamsResultDto>(repository);
+    }
+
+    private static void RunLocked<T>(Mock<IMatchRepository> repository) =>
         repository
-            .Setup(matches => matches.ExecuteLockedAsync(It.IsAny<Guid>(), It.IsAny<Func<Task<MatchParticipant>>>()))
-            .Returns((Guid _, Func<Task<MatchParticipant>> action) => action());
+            .Setup(matches => matches.ExecuteLockedAsync(It.IsAny<Guid>(), It.IsAny<Func<Task<T>>>()))
+            .Returns((Guid _, Func<Task<T>> action) => action());
 }

@@ -4,17 +4,17 @@ Status: prepared on 2026-12-22. **The beta has not started** and nobody outside 
 
 The beta answers one question: do organizers choose to use this again for their own matches?
 
-## Decisions needed before starting: TODO(Juan)
+## Success thresholds
 
-D12 marked its thresholds as provisional. Checking them against what the app stores gave this:
+| Threshold (D12, D14) | How it is measured |
+| --- | --- |
+| 1. Three organizers other than the author each create at least 2 matches in 4 weeks | The first query below. Only matches that were really played count: creating one is free |
+| 2. At least half of the participants entered their own name | The organizer says how many did, per match (question 2). The app cannot tell: one person can open the link and add everybody, which is the old list again. People who joined with an account count as their own; the second query shows how many are guests |
+| 3. The organizer keeps the proposed teams in at least half of the matches | The organizer says so after each match (question 1). The app does not know who played with whom |
 
-| D12 threshold | Can it be measured? | Proposal |
-| --- | --- | --- |
-| 1. Three organizers other than the author create at least 2 matches each in 4 weeks | Yes, with the first query below | Keep, but count only matches that were played. Creating one is free |
-| 2. At least half of the joined players come through the link | **It cannot fail.** The link is the only way in for everyone except the organizer and an Admin, so the answer is always close to 100% | Replace with: at least half of the players typed their own name. One person can open the link and add everybody, which is the old list again. Ask the organizer |
-| 3. The organizer keeps the proposed teams in at least half of the matches | Not stored. The app does not know who played with whom | Keep, and ask the organizer after each match |
+For threshold 2, add up the participants of all the matches with an answer: own names divided by participants. A match without an answer is left out and reported as missing, not counted as a success.
 
-Also to decide: the start date, and who the first organizers are.
+TODO(Juan): the start date, and who the first organizers are.
 
 ## Stages
 
@@ -34,6 +34,7 @@ Organizer:
 - [ ] Shares the link in a group, and it can be opened from there.
 - [ ] Sets the level of each player.
 - [ ] Balances the teams once the match is full.
+- [ ] Removes a player from the full match, a replacement joins with the same link, and the teams are balanced again.
 - [ ] Confirms a payment, undoes it and confirms it again.
 - [ ] Deactivates the link, and it stops working.
 
@@ -55,7 +56,7 @@ Data:
 All of these hold:
 
 1. The organizer did everything without the author touching the app or the database.
-2. The match filled through the link, and at least half of the players typed their own name.
+2. The match filled through the link, and at least half of the participants entered their own name.
 3. The teams were created in the app before the match, and played as proposed or with one change at most.
 4. At the end, the payments in the app matched what the organizer really collected.
 5. Nobody lost data or saw something they should not.
@@ -69,11 +70,22 @@ They are outside the MVP (`docs/10-product-scope.md`, section 6), and a real mat
 
 | Situation | What to do meanwhile |
 | --- | --- |
-| Someone who joined cannot come | They cannot be removed. If somebody replaces them, the organizer adjusts the level and balances again; the old name stays |
 | The match does not fill | Teams can only be created when it is full, and the number of players cannot be changed. Create another match with the right number and share the new link |
 | The place, time or price changes | The match cannot be edited. Tell the group, or create another one |
-| A player types the wrong name | It cannot be corrected |
+| A player types the wrong name | It cannot be corrected. The organizer removes them and they join again |
 | Someone forgets their password | There is no recovery. They register again with another email, or the author helps by hand |
+
+## Inviting an organizer
+
+In Spanish, ready to paste. Replace the parts in brackets:
+
+> Hola [nombre]. Estoy probando FulboUY, una app gratis para armar partidos: compartís un link, cada uno se anota solo con su nombre, la app arma equipos parejos y llevás la cuenta de quién pagó. No cobra ni mueve plata.
+>
+> ¿La usarías para tus próximos dos partidos? Después de cada uno te mando cuatro preguntas cortas.
+>
+> Es una prueba: puede fallar, así que mantené también la lista de siempre. Guarda tu email, los nombres de los que se anotan, el nivel que les pongas y quién pagó. Los niveles los ven solo vos y yo, que administro la app. Si alguien quiere que borre sus datos, me avisa y los borro.
+>
+> Link: [dirección de la app]
 
 ## Collecting feedback
 
@@ -83,7 +95,7 @@ No form inside the app and no analytics tool: with a few organizers, talking giv
 
 > ¡Gracias por usar FulboUY! Cuatro preguntas cortas:
 > 1. ¿Jugaron con los equipos que armó la app, o los cambiaron? ¿Por qué?
-> 2. ¿Cada uno se anotó solo, o anotaste vos (u otro) a varios?
+> 2. ¿Cuántos se anotaron ellos mismos, y a cuántos anotaste vos u otra persona?
 > 3. ¿Hubo algo que tuviste que resolver por fuera de la app?
 > 4. ¿La usarías para el próximo partido? ¿Qué te haría no usarla?
 
@@ -93,7 +105,7 @@ No form inside the app and no analytics tool: with a few organizers, talking giv
 
 Write one row per match, without names or contact details, in a private file outside this public repository:
 
-| Date | Organizer (code) | Players | Typed their own name | Teams kept | Result | Payments matched | Solved outside the app | Would use again |
+| Date | Organizer (code) | Players | Entered their own name (number) | Teams kept | Result | Payments matched | Solved outside the app | Would use again |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 A defect goes to a GitHub issue, without personal data. A request is only counted: nothing is built because one person asked.
@@ -125,6 +137,16 @@ WHERE m.CreatedAt >= @start AND m.OrganizerId <> @author
 GROUP BY m.Id, m.Date, m.MaxPlayers
 ORDER BY m.Date;
 ```
+
+From the private file, once a week:
+
+| Number | How to calculate it |
+| --- | --- |
+| Own names | Sum of "Entered their own name" divided by the sum of "Players", only for matches with an answer |
+| Teams kept | Matches with "yes" divided by matches with an answer |
+| Payments matched | Matches with "yes" divided by matches with an answer |
+| Would use again | Organizers whose last answer was "yes" divided by organizers with an answer |
+| Answers missing | Matches played without an answer. With more than one in four missing, the other numbers are not reliable |
 
 ## At the end of the 4 weeks
 

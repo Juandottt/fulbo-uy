@@ -99,13 +99,21 @@ app.UseMiddleware<FulboUY.API.Middleware.GlobalExceptionMiddleware>();
 app.UseHttpsRedirection();
 
 // The built client, when it is published in wwwroot
+var clientFiles = new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        // The page names the scripts of its own build, so the browser must ask if there is a newer one
+        if (context.File.Name == "index.html") context.Context.Response.Headers.CacheControl = "no-cache";
+    }
+};
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(clientFiles);
 
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 // React Router handles the paths, such as /join/<token>; unknown API paths stay 404
-app.MapFallbackToFile("{*path:regex(^(?!api/).*$):nonfile}", "index.html");
+app.MapFallbackToFile("{*path:regex(^(?!api/).*$):nonfile}", "index.html", clientFiles);
 
 app.Run();

@@ -285,6 +285,32 @@ public class MatchServiceTests
         guestForParticipant.UserId.Should().BeNull();
     }
 
+    [TestMethod]
+    public async Task RemoveParticipant_ReopensTheMatchAndClearsTheTeams()
+    {
+        var (match, guest) = PrepareMatchWithGuest();
+        match.Status = MatchStatus.Full;
+        foreach (var participant in match.Participants) participant.TeamNumber = 1;
+
+        await CreateService().RemoveParticipantAsync(match.Id, guest.Id, TestData.Player(match.OrganizerId));
+
+        match.Status.Should().Be(MatchStatus.Open);
+        match.Participants.Should().OnlyContain(participant => participant.TeamNumber == 0);
+        _participantRepository.Verify(repository => repository.DeleteAsync(guest), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task RemoveParticipant_ShouldFail_WhenTheyAlreadyPaid()
+    {
+        var (match, guest) = PrepareMatchWithGuest();
+        guest.HasPaid = true;
+
+        var act = () => CreateService().RemoveParticipantAsync(match.Id, guest.Id, TestData.Player(match.OrganizerId));
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        _participantRepository.Verify(repository => repository.DeleteAsync(It.IsAny<MatchParticipant>()), Times.Never);
+    }
+
     private (FulboUY.Domain.Entities.Match Match, MatchParticipant Guest) PrepareMatchWithGuest(Guid? participantUserId = null)
     {
         var guest = TestData.CreateGuest("Ana");

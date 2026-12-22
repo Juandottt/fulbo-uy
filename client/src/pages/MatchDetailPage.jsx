@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import {
   getMatch, getParticipants, joinMatch, getTeams,
   balanceTeams, getCostSplit, getPaymentStatus, confirmPayment, undoPayment,
-  setParticipantLevel,
+  setParticipantLevel, removeParticipant,
 } from '../api/matches'
 import { useAuth } from '../context/useAuth'
 import { useToast } from '../components/useToast'
@@ -50,6 +50,7 @@ export default function MatchDetailPage() {
   const [paymentStatus, setPaymentStatus] = useState([])
   const [balancing, setBalancing] = useState(false)
   const [payingId, setPayingId] = useState(null)
+  const [removingId, setRemovingId] = useState(null)
 
   const load = useCallback(async () => {
     try {
@@ -62,6 +63,9 @@ export default function MatchDetailPage() {
         const [cs, ps] = await Promise.all([getCostSplit(id), getPaymentStatus(id)])
         setCostSplit(cs)
         setPaymentStatus(ps)
+      } else {
+        setCostSplit(null)
+        setPaymentStatus([])
       }
     } catch (e) {
       toast.error(e.message)
@@ -123,6 +127,21 @@ export default function MatchDetailPage() {
       toast.success('Nivel guardado.')
     } catch (e) {
       toast.error(e.message)
+    }
+  }
+
+  const handleRemove = async (participant) => {
+    const teamsNote = participant.teamNumber > 0 ? ' Los equipos se borran y hay que armarlos de nuevo.' : ''
+    if (!window.confirm(`¿Quitar a ${participant.playerName} del partido? Su lugar queda libre.${teamsNote}`)) return
+    setRemovingId(participant.id)
+    try {
+      await removeParticipant(id, participant.id)
+      toast.success('Jugador quitado. Su lugar quedó libre.')
+      await load()
+    } catch (e) {
+      toast.error(e.message)
+    } finally {
+      setRemovingId(null)
     }
   }
 
@@ -257,6 +276,16 @@ export default function MatchDetailPage() {
                     <span className="text-xs text-green-400 font-medium">✓ Pagó</span>
                   ) : (
                     <span className="text-xs text-gray-600">Pendiente</span>
+                  )}
+                  {canManage && match.status !== 'Played' && (
+                    <button
+                      onClick={() => handleRemove(p)}
+                      disabled={removingId === p.id}
+                      aria-label={`Quitar a ${p.playerName}`}
+                      className="text-xs text-gray-300 border border-gray-600 hover:border-red-500 disabled:opacity-50 px-2.5 py-1 rounded-lg transition-colors"
+                    >
+                      Quitar
+                    </button>
                   )}
                 </div>
               </li>

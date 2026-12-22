@@ -44,6 +44,12 @@ Interview questions about code in this repository, for Juan to answer. They neve
 - [ ] Why did the list still show "Pendiente" after a payment, if the API had saved it?
 - [ ] Why is money a `decimal` and not a `double`? Who pays the difference when 1000 is split by 3?
 
+## Removing a participant
+
+- [ ] What went wrong when a player was removed while the teams were being balanced, and how does the lock on the match row fix it? (`TeamBalancingService`, `MatchRepository.ExecuteLockedAsync`)
+- [ ] Why does removing a player clear every team instead of only that player's? What would the players see otherwise?
+- [ ] Why is a paid participant answered with 409 and not simply removed?
+
 ## Undo, phone and hosting
 
 - [ ] Why is undoing a payment a `DELETE` on the same path and not a `POST` with `paid: false`? Why does undoing twice answer 409? (`MatchController`)

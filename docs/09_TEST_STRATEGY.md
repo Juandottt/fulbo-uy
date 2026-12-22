@@ -19,9 +19,9 @@ The backend has Application service unit tests for:
 - Cost split and payment confirmation
 - Product CRUD
 
-`tests/FulboUY.API.Tests` covers the startup configuration checks (missing, short and revoked JWT secret) and, over HTTP, who can view and manage a match: organizer, Admin, participant, another user and anonymous. It also covers invitations, including several guests who take the last spots at the same time, and confirming and undoing the payment of a guest. `HostingTests` checks that the API serves the built client and that joining a match survives a failed first connection to the database.
+`tests/FulboUY.API.Tests` covers the startup configuration checks (missing, short and revoked JWT secret) and, over HTTP, who can view and manage a match: organizer, Admin, participant, another user and anonymous. It also covers invitations, including several guests who take the last spots at the same time, and confirming and undoing the payment of a guest. `RemoveParticipantTests` covers removing a participant: who may do it, the freed spot, the cleared teams, a confirmed payment, a match that already started, and removing someone while the teams are being balanced. `HostingTests` checks that the API serves the built client and that joining a match survives a failed first connection to the database.
 
-Current result: 155 passed (80 Application, 75 API), 0 failed, 0 skipped (2026-12-22).
+Current result: 167 passed (82 Application, 85 API), 0 failed, 0 skipped (2026-12-22).
 
 ### Database for the API permission tests
 
@@ -38,7 +38,7 @@ Product coverage consists of 13 test methods and 17 executed cases covering crea
 
 ## End-to-end tests
 
-Eight Playwright tests drive the real client, API and SQL Server:
+Nine Playwright tests drive the real client, API and SQL Server:
 
 - Register, log in, and keep the session after a reload.
 - A wrong password shows an error.
@@ -47,6 +47,7 @@ Eight Playwright tests drive the real client, API and SQL Server:
 - Full match journey: a registered user creates a match and becomes its organizer, sets the levels, balances the teams, splits the cost, confirms a payment, undoes it and confirms it again. A participant can see the match and the difference between teams but not manage it, another user cannot see it, and an Admin can step in. Nine of the ten participants are inserted in the database to keep the test short.
 - Join by link as a guest from a browser without a session, reject a repeated name, set the guest's level, and deactivate the link.
 - Join by link with an account: log in from the link, return to it and join. The player sees neither the link nor the levels.
+- The organizer replaces a player who cannot come: the spot is freed, the old teams disappear, and the same link takes the replacement.
 - The whole journey on a 360 x 740 touch screen, with long names. On nine screens nothing may scroll sideways or fall outside the screen, and every control must be at least 24 pixels high. It is an emulated phone, not a real one.
 
 They need PowerShell 7, Google Chrome, `dotnet-ef` (run `dotnet tool restore` once) and a SQL Server. The run starts its own API (port 5189) and client (port 5273), generates a JWT secret, and applies the migrations. Stop any other running copy of the API first: on Windows it locks the build output.
@@ -57,7 +58,7 @@ $env:E2E_CONNECTION_STRING = "<connection string of a SQL Server where you can c
 npm run test:e2e
 ```
 
-Set `E2E_PUBLISHED_DIR` to run the same tests against the build that would be deployed (see `docs/15-deployment.md`). Set `SHOTS` to a folder to save screenshots of the phone journey.
+Set `E2E_PUBLISHED_DIR` to run the same tests against the build that would be deployed (see `docs/15-deployment.md`). Set `E2E_BASE_URL` to test a copy that is already running; the test tagged `@database` is left out and the data stays there. Set `SHOTS` to a folder to save screenshots of the phone journey.
 
 Each run creates its own `FulboUY_E2E_<id>` database and drops it at the end. A database named in the variable is ignored. If a run is interrupted, its database stays and has to be dropped by hand. The API has no way to create an Admin, so `client/e2e/promote-admin.ps1` changes the role directly in that database.
 
