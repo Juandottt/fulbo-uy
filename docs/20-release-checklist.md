@@ -1,6 +1,6 @@
 # FulboUY - Release checklist, pilot version
 
-Status: prepared on 2026-12-22. **Nothing is deployed.** The scope is frozen (D17): until the pilot ends, only fixes for something that stops or misleads a user go in.
+Status: prepared on 2026-12-22 and **deployed the same day** (`docs/21-azure-deployment.md`). Real phones and the pilot are pending. The scope is frozen (D17): until the pilot ends, only fixes for something that stops or misleads a user go in.
 
 ## 1. The code
 
@@ -10,7 +10,7 @@ Checked on 2026-12-22 on the code of PR #11:
 - [x] 12 end-to-end tests in Chrome and the same 12 in WebKit, the engine of Safari. WebKit ran on Windows: it is close to an iPhone, not the same.
 - [x] The zip that would be uploaded, in the Linux .NET 10 image with 1 CPU and 1 GB, with a database user that only reads and writes data: 11 of 11 tests, first answer in 1.4 seconds. The twelfth writes directly to the database and is left out.
 - [x] Rollback to the previous version on the same database: see section 5.
-- [ ] CI is green on the commit of `main` that is deployed. Write it here: `________`
+- [x] CI is green on the commit of `main` that is deployed: `8088118`.
 
 ## 2. Real phones: can be done today, without Azure
 
@@ -47,13 +47,14 @@ On each phone:
 
 Opening the link inside the messaging app needs the deployed address: repeat the table there.
 
-## 3. Deploy: blocked until Juan confirms the subscription
+## 3. Deploy: done on 2026-12-22
 
-- [ ] Juan confirms the subscription, its allowed regions, and that the cost is 0.
-- [ ] Follow `docs/18-azure-procedure.md` in order. Its commands were never run.
-- [ ] Keep the zip, named with its commit, outside the repository.
-- [ ] Follow "Check on the real address" in `docs/15-deployment.md`.
-- [ ] Remove the data of the tests, before there is real data.
+- [x] Juan confirms the subscription, the region, and that the cost is 0.
+- [x] Follow `docs/18-azure-procedure.md` in order.
+- [x] Keep the zip, named with its commit, outside the repository.
+- [ ] Follow "Check on the real address" in `docs/15-deployment.md`. Only the part with a real phone is missing.
+- [x] Remove the data of the tests, before there is real data.
+- [ ] Juan registers, and his account is set as Admin directly in the database.
 
 ## 4. Go or no-go for the pilot
 
@@ -74,11 +75,11 @@ Go only if everything is true:
 3. Upload the previous zip: `az webapp deploy --resource-group $group --name $app --src-path <previous zip> --type zip`.
 4. Run the "Check on the real address" steps by hand. Do not run the automatic tests: they leave data.
 
-The **first** deploy has no earlier zip that was ever online. Build one from `57b7dc1`, the version before the redesign: it uses the same database.
+The previous zip is `57b7dc1`, the version before the redesign: it uses the same database.
 
-Rehearsed on 2026-12-22 in Linux containers, not on Azure: with the database already used by the new version, the files of `57b7dc1` answered in 1.6 seconds and passed 9 of 9 of their own tests.
+Practised on Azure on 2026-12-22, in both directions: about a minute each. Before that, in Linux containers: with the database already used by the new version, the files of `57b7dc1` answered in 1.6 seconds and passed 9 of 9 of their own tests.
 
-**Database:** do not undo migrations. The two versions above share the same one, and undoing the migrations deletes what they added. If data was damaged, restore to a moment before the damage, within the last 7 days, **into a new database**, check it, and then change the connection string. What was written after that moment is lost, so Juan decides. This was not rehearsed.
+**Database:** do not undo migrations. The two versions above share the same one, and undoing the migrations deletes what they added. If data was damaged, restore to a moment before the damage, within the last 7 days, **into a new database, which is paid** because the free offer does not accept restores; check it, and then change the connection string. What was written after that moment is lost, so Juan decides. This was not rehearsed.
 
 ## 6. Known limitations
 

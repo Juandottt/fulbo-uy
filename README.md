@@ -153,7 +153,8 @@ fulbouy/
 - [ ] Definir si un producto inactivo debe devolver `404` por ID para usuarios no Admin
 - [ ] Agregar tests de API para Product y perfiles
 - [ ] Implementar Admin Management
-- [ ] Deploy en producción
+- [x] Deploy del piloto en Azure, en planes gratuitos ([resultado](docs/21-azure-deployment.md))
+- [ ] Probar en teléfonos reales
 
 ## Documentación
 
@@ -168,6 +169,7 @@ fulbouy/
 - [Azure procedure](docs/18-azure-procedure.md)
 - [Beta onboarding](docs/19-beta-onboarding.md)
 - [Release checklist](docs/20-release-checklist.md)
+- [Azure deployment](docs/21-azure-deployment.md)
 - [Current handoff](HANDOFF.md)
 
 ---
