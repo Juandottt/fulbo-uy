@@ -18,7 +18,9 @@ The backend has Application service unit tests for:
 - Cost split and payment confirmation
 - Product CRUD
 
-Current result: 36 passed, 0 failed, 0 skipped.
+`tests/FulboUY.API.Tests` covers the startup configuration checks (missing, short and revoked JWT secret). It does not test HTTP endpoints.
+
+Current result: 42 passed, 0 failed, 0 skipped.
 
 Product coverage consists of 13 test methods and 17 executed cases covering creation, validation, null description normalization, reads, active listing, updates, and soft deletion.
 

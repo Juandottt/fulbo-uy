@@ -23,7 +23,7 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Frontend React (páginas principales) | 🚧 En progreso |
 | Admin Management | ❌ No iniciado |
 | Deploy en producción | ❌ Pendiente |
-| Tests unitarios backend | ✅ 36 tests pasando |
+| Tests unitarios backend | ✅ 42 tests pasando |
 | Tests de integración | ❌ Pendiente |
 
 ---
@@ -79,7 +79,7 @@ fulbouy/
 │   ├── FulboUY.Domain/          # Entidades del dominio (sin dependencias externas)
 │   │   └── Entities/            # User, Match, PlayerProfile, InviteLink, Product, etc.
 │   └── FulboUY.Infrastructure/  # Repositorios, DbContext, migraciones EF Core
-├── tests/                       # Tests unitarios de Application
+├── tests/                       # Tests unitarios de Application y de la configuración de la API
 ├── client/                      # Frontend React + Vite
 │   └── src/
 │       ├── api/                 # Llamadas HTTP (axios) al backend

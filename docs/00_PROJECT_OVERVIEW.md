@@ -13,7 +13,7 @@ The backend follows a four-layer Clean Architecture:
 - `FulboUY.Infrastructure`: Entity Framework Core, SQL Server persistence, repositories, and migrations.
 - `FulboUY.API`: HTTP controllers, API request/response DTOs, authentication, authorization, and dependency injection.
 
-The React client is under `client/`. Backend unit tests are under `tests/FulboUY.Application.Tests/`.
+The React client is under `client/`. Backend unit tests are under `tests/FulboUY.Application.Tests/` and `tests/FulboUY.API.Tests/`.
 
 ## Current State
 
@@ -32,7 +32,7 @@ Product CRUD is backend-only. Admin Management has not started. Invite Links cur
 
 - SDK pinned to .NET `8.0.422` by `global.json`.
 - Backend build passes.
-- Backend tests: 36 passed, 0 failed, 0 skipped.
+- Backend tests: 42 passed, 0 failed, 0 skipped.
 - Frontend build was verified during project stabilization; US15 made no frontend changes.
 - Docker configuration has known blockers and was not changed by US15.
 
