@@ -1,4 +1,5 @@
 using System.Text;
+using FulboUY.API.Configuration;
 using FulboUY.Application.Interfaces;
 using FulboUY.Application.Services;
 using FulboUY.Application.Settings;
@@ -9,6 +10,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Fail fast if required private configuration is missing (see docs/13-local-configuration.md).
+StartupConfigurationValidator.Validate(builder.Configuration);
 
 // Configuración JWT
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
@@ -69,6 +73,7 @@ builder.Services.AddScoped<IPlayerProfileRepository, PlayerProfileRepository>();
 builder.Services.AddScoped<IMatchRepository, MatchRepository>();
 builder.Services.AddScoped<IMatchParticipantRepository, MatchParticipantRepository>();
 builder.Services.AddScoped<IInviteLinkRepository, InviteLinkRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 // Servicios
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -76,6 +81,7 @@ builder.Services.AddScoped<IPlayerProfileService, PlayerProfileService>();
 builder.Services.AddScoped<IMatchService, MatchService>();
 builder.Services.AddScoped<ITeamBalancingService, TeamBalancingService>();
 builder.Services.AddScoped<ICostSplitService, CostSplitService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 
 var app = builder.Build();
 

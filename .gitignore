@@ -24,3 +24,6 @@ client/.env.local
 
 # ===== Secretos =====
 **/appsettings.Development.json
+
+# Local agent settings
+.claude/settings.local.json

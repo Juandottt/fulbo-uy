@@ -1,0 +1,125 @@
+# FulboUY - Product Scope (draft)
+
+Status: draft for review. Date: 2026-10-15. Branch: `docs/product-scope-roadmap`.
+Decisions are the author's.
+
+## How to read this document
+
+Every claim carries one label:
+
+- **Evidence**: lived by the author in real matches (a single group, so a small sample).
+- **Assumption**: believed, not checked.
+- **Unknown**: a question the beta or further research must answer.
+- **Verified in code**: read in the source on 2026-10-15. Reading is not running.
+- **Docs say**: stated in repository documents, not re-checked.
+
+Nothing here claims users, demand or a working deployment.
+
+## 1. Problem
+
+Amateur players in Uruguay who play about once a week organize each match by hand. Three frictions came up, not ranked:
+
+1. **Convocation.** Filling the list is tedious: sometimes there is nobody to ask, or each person is messaged privately, one by one. (Evidence)
+2. **Uneven teams.** Teams are sometimes uneven, usually by accident: the person assembling them does not know the others, or does not know how to split them. Physical condition matters as much as skill. One recent match ended 10-7 while the winners played at half speed. (Evidence, one match plus the author's memory of others; the frequency is "every now and then", unquantified.)
+3. **Money.** Collecting the court cost is rarely a problem, but some players have no cash, and the court accepts one total transfer, not one per player (as reported by the author, not verified; it is unclear whether the limit comes from the venue or the booking app). (Evidence, rare)
+
+Whether any of these hurts enough to make people adopt a new tool is an **Unknown**.
+
+## 2. Users
+
+- **Initial audience:** people who play amateur football about once a week in Uruguay.
+- **Primary user (Assumption):** the organizer, one person per group who builds the list and the teams. Players are secondary and should need as little effort as possible.
+
+## 3. How it works today (Evidence, one group)
+
+- A messaging group of about 30 people. Someone posts a list, started with 2 or 3 players already agreed, and it is copied and pasted until it fills. It is sometimes hard to fill because of work and other activities.
+- Matches are 7-a-side with 14 players.
+- Courts are booked in a third-party app (Quiero Jugar). A screenshot with the time and place is shared.
+- Teams are built by the organizer. Known methods: the two best players pick; or pair players of similar level and split them across teams.
+- Payment is in person (cash) or by card transfer.
+
+Third-party context: the App Store listing for [Quierojugar - Quieroentrenar](https://apps.apple.com/uy/app/quierojugar-quieroentrenar/id1187323332) describes court booking with a deposit paid in the app. It does not mention organizing matches, player lists or team formation. Only the listing was read; its silence does not prove the app lacks those features.
+
+## 4. Goal and validation approach
+
+- **Goal (decision D1):** a product that people actually use. This replaces the earlier framing as a portfolio-only piece.
+- **Validation (decision D2):** build the MVP first, then run a beta. The author chose not to run a pre-build test with the group.
+- **Risk:** weeks of work happen before any outside signal. Mitigation: keep the MVP small and define beta success criteria before building.
+- **Adoption cost (Verified in code):** a player must register and create a profile with four skill ratings before joining a match. A messaging-group list asks nothing of players. Reducing this gap is the main product risk; decision D6 (guest sign-up) targets it.
+
+Candidate beta signals (thresholds are open decision O5):
+
+- matches a real organizer creates without help from the author,
+- share of invited players who join through the link instead of the group list,
+- whether the organizer keeps the proposed teams or rebuilds them by hand.
+
+## 5. MVP journey (proposed)
+
+| Step | What happens | State today |
+| --- | --- | --- |
+| 1 | The organizer creates a match (date, place, 14 spots, court cost). | Exists. **Admin only**, and the `Match` entity has no organizer field (Verified in code). New users are always `Player`; becoming Admin needs a manual database change (Docs say). **Decided (D5):** any registered user organizes; this needs an organizer field on `Match`, ownership checks instead of the global Admin check, and updated tests. |
+| 2 | The organizer shares one link in the group. | **Missing.** `InviteLink` has an entity, repository and migration, but no service or controller (Verified in code). Its `IsUsed` flag implies single use, which does not fit one link shared with 14 people. |
+| 3 | Players join. | API exists: requires login, an open match, a player profile and no earlier sign-up (Verified in code). The frontend has no join-by-link page (routes: login, register, matches, new match, match detail, profile). **Decided (D6):** guests join with a name only; this needs a schema change (a participant without a user account), an endpoint that does not require login, and a multi-use link. |
+| 4 | The app proposes balanced teams. | Exists, Admin only, only when the match is full (Verified in code). See the observation below. |
+| 5 | The app shows the cost per player and tracks who paid. | Exists: court cost divided by players, rounded to 2 decimals; confirming a payment is Admin only (Verified in code). The app does not move money. |
+
+**Observation (from reading the code, not run):** players are sorted by average of four ratings (speed, defense, passing, shooting) and assigned alternately to team 1 and team 2. With 14 players team 1 holds ranks 1, 3, ..., 13, which likely favors team 1 every time. The ratings also do not capture stamina or physical condition. TODO(Juan): confirm with a numeric example before treating it as a defect.
+
+## 6. Out of scope for the MVP
+
+| Item | Reason |
+| --- | --- |
+| Match MVP voting, match statistics, personal statistics (lungs, shot, endurance, height, weight) | **Assumption** only. No evidence. Weight and height are personal data and could embarrass players. Revisit after the beta shows interest. |
+| Product catalog (CRUD) | No evidence ties it to the journey. Backend only today (Docs say). |
+| Online payments or integration with court booking | No evidence it is possible or needed. |
+| Admin management screens | Postponed unless the organizer question (O1) requires part of it. |
+| Leaving or removing a player; match lifecycle (played, cancelled) | Docs say there is no leave flow or lifecycle. Revisit after the beta. |
+
+## 7. Decisions taken
+
+| ID | Date | Decision |
+| --- | --- | --- |
+| D1 | 2026-10-15 | The goal is a product people use. |
+| D2 | 2026-10-15 | MVP first, then beta. No pre-build test with the group. |
+| D3 | 2026-10-15 | Statistics and MVP voting stay out until the beta shows interest. |
+| D4 | 2026-10-15 | The initial audience is weekly amateur players in Uruguay, with the organizer as primary user (Assumption). |
+| D5 | 2026-10-15 | Any registered user can organize a match and becomes its organizer. The Admin role is kept and can intervene in every match. Resolves O1. |
+| D6 | 2026-10-15 | Players join from the link as guests with only a name, without an account. Resolves O2. |
+| D7 | 2026-10-16 | Only the organizer sets a player's level, including physical condition. Guests do not rate themselves. Weight and height are not collected (D3). Resolves O3. |
+| D8 | 2026-10-16 | The link is multi-use. It stops working when the match is full or its date has passed, and the organizer can deactivate it. No per-IP rate limit at first; add one if the beta shows abuse. Resolves O4. |
+| D9 | 2026-10-16 | The link only removes the work of sending the list. It does not promise to fill the match. Reminders and waiting lists are out of the MVP. Resolves O6. |
+| D10 | 2026-10-16 | Keep SQL Server. Azure SQL free offer plus App Service is the candidate for the beta; prices, region and limits are re-checked just before the first deploy. Resolves O7. |
+| D11 | 2026-10-16 | "Fair" means an even sum of player levels between teams (snake draft or difference minimization), and the difference is shown to players. Resolves O8. |
+| D12 | 2026-10-16 | Beta success thresholds, provisional, to be revisited before the beta starts: (1) 3 distinct organizers, other than the author, each create at least 2 matches in 4 weeks; (2) at least half of the joined players come through the link; (3) the organizer keeps the proposed teams in at least half of the matches. Resolves O5. |
+
+### Consequences of D5 and D6
+
+- Both need a schema change and an EF migration. No implementation has started.
+- Guests have no history. This fits D3 (no statistics) but rules out player history for now.
+- A public link that many people can use needs abuse limits (see O4).
+- The organizer becomes the default source of player level (see O3).
+
+## 8. Open decisions
+
+| ID | Question |
+| --- | --- |
+| O1 | Resolved by D5. |
+| O2 | Resolved by D6. |
+| O3 | Resolved by D7. |
+| O4 | Resolved by D8. |
+| O5 | Resolved by D12 (provisional thresholds). |
+| O6 | Resolved by D9. |
+| O7 | Resolved by D10. |
+| O8 | Resolved by D11. |
+
+## 9. Not verified (TODO(Juan))
+
+Verified on 2026-10-15 in this working copy: `dotnet build FulboUY.sln` finished with 0 warnings and 0 errors, and `dotnet test` passed 36 of 36.
+
+Not verified:
+
+- the API and the frontend starting and talking to each other,
+- a real database, migrations applied, and the Docker setup (known blockers per docs),
+- the full journey from a phone,
+- the JWT lifetime configured for real use,
+- any claim about users or demand.
