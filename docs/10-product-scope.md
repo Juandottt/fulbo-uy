@@ -61,7 +61,7 @@ Candidate beta signals (thresholds are open decision O5):
 | 2 | The organizer shares one link in the group. | Done on 2026-12-22 (D8): one link for everyone, which the organizer can deactivate. |
 | 3 | Players join. | Done on 2026-12-22 (D6, D7): guests join from the link with only a name; players with an account can join as themselves. The organizer sets each level. |
 | 4 | The app proposes balanced teams. | Done on 2026-12-22 (D7, D11): teams with an even sum of the levels set by the organizer, and the difference shown to the players. Only when the match is full. |
-| 5 | The app shows the cost per player and tracks who paid. | Done on 2026-12-22: court cost divided by players, rounded to 2 decimals; the organizer and Admin mark who paid, guests included. The app does not move money. |
+| 5 | The app shows the cost per player and tracks who paid. | Done on 2026-12-22: court cost divided by players, rounded to 2 decimals; the organizer and Admin mark who paid, guests included, and can undo a mistake. The app does not move money. |
 
 **Observation (from reading the code, not run):** players are sorted by average of four ratings (speed, defense, passing, shooting) and assigned alternately to team 1 and team 2. With 14 players team 1 holds ranks 1, 3, ..., 13, which likely favors team 1 every time. The ratings also do not capture stamina or physical condition. Confirmed and fixed on 2026-12-22 in M3: on the example in `docs/11-roadmap.md` the difference between sums went from 7 to 1.
 
@@ -90,11 +90,11 @@ Candidate beta signals (thresholds are open decision O5):
 | D9 | 2026-10-16 | The link only removes the work of sending the list. It does not promise to fill the match. Reminders and waiting lists are out of the MVP. Resolves O6. |
 | D10 | 2026-10-16 | Keep SQL Server. Azure SQL free offer plus App Service is the candidate for the beta; prices, region and limits are re-checked just before the first deploy. Resolves O7. |
 | D11 | 2026-10-16 | "Fair" means an even sum of player levels between teams (snake draft or difference minimization), and the difference is shown to players. Resolves O8. |
-| D12 | 2026-10-16 | Beta success thresholds, provisional, to be revisited before the beta starts: (1) 3 distinct organizers, other than the author, each create at least 2 matches in 4 weeks; (2) at least half of the joined players come through the link; (3) the organizer keeps the proposed teams in at least half of the matches. Resolves O5. |
+| D12 | 2026-10-16 | Beta success thresholds, provisional, to be revisited before the beta starts: (1) 3 distinct organizers, other than the author, each create at least 2 matches in 4 weeks; (2) at least half of the joined players come through the link; (3) the organizer keeps the proposed teams in at least half of the matches. Resolves O5. Checked on 2026-12-22: (2) cannot fail as written and (3) is not stored by the app; see the proposal in `docs/16-beta-plan.md` (TODO(Juan)). |
 
 ### Consequences of D5 and D6
 
-- Both need a schema change and an EF migration. D5 is implemented (migration `AddMatchOrganizer`); D6 has not started.
+- Both need a schema change and an EF migration. D5 is implemented (migration `AddMatchOrganizer`), and D6 too since 2026-12-22.
 - Guests have no history. This fits D3 (no statistics) but rules out player history for now.
 - A public link that many people can use needs abuse limits (see O4).
 - The organizer becomes the default source of player level (see O3).
@@ -120,6 +120,6 @@ Not verified:
 
 - the API and the frontend starting and talking to each other,
 - a real database, migrations applied, and the Docker setup (works locally since 2026-12-22, see `docs/13-local-configuration.md`),
-- the full journey from a phone,
+- the full journey from a real phone (since 2026-12-22 an automated test covers it on an emulated one),
 - the JWT lifetime configured for real use,
 - any claim about users or demand.

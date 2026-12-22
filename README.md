@@ -1,6 +1,6 @@
 # FulboUY
 
-**Estado:** backend MVP en desarrollo — Product CRUD / US15 completado
+**Estado:** MVP implementado y probado en local; todavía sin deploy ni usuarios reales
 
 API REST + interfaz React para organizar partidos de fútbol amateur en Uruguay.
 Permite registrar jugadores, crear partidos, dividir costos y generar equipos equilibrados automáticamente.
@@ -17,17 +17,17 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Perfiles de jugador (velocidad, técnica, pase, defensa) | ✅ Implementado |
 | Balanceo de equipos por suma de niveles, con la diferencia a la vista | ✅ Implementado |
 | División de costos de cancha | ✅ Implementado |
-| Confirmación de pagos | ✅ Backend y UI implementados |
+| Confirmación de pagos (el organizador puede deshacer un error) | ✅ Backend y UI implementados |
 | Product CRUD / US15 | ✅ Backend implementado |
 | Links de invitación (invitados sin cuenta, solo con su nombre) | ✅ Implementado |
 | Nivel de cada jugador, puesto por el organizador | ✅ Implementado |
 | Roles Admin/Jugador | ✅ Implementado |
 | Frontend React (páginas principales) | 🚧 En progreso |
 | Admin Management | ❌ No iniciado |
-| Deploy en producción | ❌ Pendiente |
+| Deploy en producción | ❌ Pendiente (ver [docs/15-deployment.md](docs/15-deployment.md)) |
 | Tests unitarios backend | ✅ 80 tests pasando |
-| Tests end-to-end (Playwright) | ✅ 7 tests pasando |
-| Tests de la API (permisos, invitaciones y arranque) | ✅ 63 tests pasando |
+| Tests end-to-end (Playwright) | ✅ 8 tests pasando, uno en tamaño de celular |
+| Tests de la API (permisos, invitaciones, pagos y arranque) | ✅ 75 tests pasando |
 
 ---
 
@@ -123,6 +123,8 @@ fulbouy/
 | POST | `/api/invitations/{token}/guests` | Anotarse como invitado | No (token del link) |
 | PUT | `/api/matches/{id}/participants/{participantId}/level` | Poner el nivel de un jugador | Organizador o Admin |
 | POST | `/api/matches/{id}/balance-teams` | Generar equipos | Organizador o Admin |
+| POST | `/api/matches/{id}/participants/{participantId}/pay` | Confirmar un pago | Organizador o Admin |
+| DELETE | `/api/matches/{id}/participants/{participantId}/pay` | Deshacer un pago confirmado por error | Organizador o Admin |
 | GET | `/api/players/me` | Mi perfil | Sí |
 | PUT | `/api/players/{id}` | Actualizar perfil propio | Sí |
 | POST | `/api/products` | Crear producto | Admin |
@@ -156,6 +158,8 @@ fulbouy/
 - [Roadmap](docs/06_ROADMAP.md)
 - [API specification](docs/08_API_SPEC.md)
 - [Test strategy](docs/09_TEST_STRATEGY.md)
+- [Deployment](docs/15-deployment.md)
+- [Beta plan](docs/16-beta-plan.md)
 - [Current handoff](HANDOFF.md)
 
 ---
