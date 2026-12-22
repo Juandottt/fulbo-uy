@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FulboUY visual directions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&family=IBM+Plex+Sans+Condensed:wght@400;600;700&family=Signika:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;margin:0}
+body{font:16px/1.45 Archivo,Arial,sans-serif;background:#e9e9e6;color:#161616}
+header{padding:24px max(4vw,16px);max-width:1240px;margin:auto}
+h1{font-size:30px;line-height:1.1;margin-bottom:8px}
+header p{max-width:70ch}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;padding:0 max(4vw,16px) 48px;max-width:1240px;margin:auto;align-items:start}
+section>h2{font-size:20px}section>p{margin:4px 0 12px;min-height:6em}
+.phone{overflow:hidden;border-radius:22px;box-shadow:0 10px 30px #0003;max-width:400px;margin:auto}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid #ff3d00;outline-offset:2px}
+.phone h3{line-height:1.05}
+ul{list-style:none;padding:0}
+
+/* A: tactics board */
+.a{background:#14553b;color:#f4f7f0;font-family:Signika,Verdana,sans-serif;padding:20px}
+.a h3{font-size:27px;font-weight:600}
+.a .pitch{position:relative;height:500px;margin:16px 0;border:3px solid #ffffffb0;border-radius:4px;background:repeating-linear-gradient(#175f42 0 50px,#14553b 50px 100px)}
+.a .pitch::before{content:"";position:absolute;inset:50% 0 auto;border-top:3px solid #ffffffb0}
+.a .pitch::after{content:"";position:absolute;left:50%;top:50%;width:104px;height:104px;border:3px solid #ffffffb0;border-radius:50%;transform:translate(-50%,-50%)}
+.a .area{position:absolute;left:25%;right:25%;height:56px;border:3px solid #ffffffb0}
+.a .pitch button{position:absolute;z-index:1;width:78px;margin-left:-39px;margin-top:-34px;text-align:center;line-height:1.1;font-size:15px;transition:left .45s,top .45s}
+.a .mag{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 3px;border-radius:50%;background:#fff;color:#14553b;font-weight:700;font-size:19px;box-shadow:0 3px 0 #0005}
+.a .t2 .mag{background:#ffd23f}
+.a [aria-pressed=true] .mag{outline:4px solid #ff6b4a}
+.a .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.a .big{background:#fff;color:#14553b;font-weight:600;border-radius:8px;padding:0 18px}
+
+/* B: match sheet */
+.b{background:#fff;color:#111;font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;padding:20px 16px}
+.b h3{font-size:30px;font-weight:700}
+.b dl{display:grid;grid-template-columns:1fr 1fr 1fr;border:2px solid #111;margin:14px 0}
+.b dl div{padding:6px 8px;border-left:1px solid #111}.b dl div:first-child{border:0}
+.b dt{font-size:14px}.b dd{font-size:21px;font-weight:700;margin:0}
+.b table{width:100%;border-collapse:collapse}
+.b th{font-size:14px;text-align:left;font-weight:600;padding:6px 4px;border-bottom:2px solid #111}
+.b td{border-bottom:1px solid #999;padding:0 4px;height:46px;font-size:17px}
+.b td button{width:100%;text-align:left}
+.b .team td{background:#111;color:#fff;font-weight:700;height:34px}
+.b [aria-pressed=true]{background:#d9e6ff;font-weight:700}
+.b .pay{text-align:center;border:2px solid #111;min-height:32px;height:32px}
+.b .pay.ok{background:#0b7a3b;border-color:#0b7a3b;color:#fff}
+.b .foot{display:flex;justify-content:space-between;align-items:center;padding-top:14px;font-size:18px}
+
+/* C: shirts */
+.c{font-family:Archivo,Arial,sans-serif;background:#fff;color:#0d1b2a}
+.c .top{padding:20px;background:#0d1b2a;color:#fff}
+.c h3{font:400 34px/1.05 Anton,Impact,sans-serif}
+.c .split{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.c .side{padding:18px 10px 24px;background:#6cb8ee}
+.c .side+.side{background:#cf1f35;color:#fff}
+.c .sum{font:400 74px/1 Anton,Impact,sans-serif;text-align:center}
+.c .side p{text-align:center;font-weight:600}
+.c li button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;font-weight:700;font-size:16px;padding:4px;border-radius:8px}
+.c svg{width:42px;height:42px;flex:none}
+.c [aria-pressed=true]{background:#fff;color:#0d1b2a}
+.c .bar{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.c .bar button{background:#0d1b2a;color:#fff;font-weight:700;padding:0 18px;border-radius:999px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Tres caminos para la pantalla del partido</h1>
+<p>Es la misma pantalla y los mismos datos de ejemplo. Tocá un jugador de cada equipo para cambiarlos: la diferencia se actualiza en los tres. Los nombres y montos son inventados, y "Compartir" todavía no hace nada.</p>
+</header>
+<main>
+<section><h2>A. Pizarra</h2><p>El partido se ve como la pizarra del técnico. La cancha es la pantalla y los jugadores son imanes. Es la más divertida para mover gente; con 22 jugadores queda apretada.</p><div class="phone a" id="a"></div></section>
+<section><h2>B. Planilla</h2><p>La planilla del partido: cada jugador aparece una sola vez, con nivel, equipo y pago en la misma fila. Es la más rápida para el organizador y la que mejor escala; es la menos llamativa.</p><div class="phone b" id="b"></div></section>
+<section><h2>C. Camisetas</h2><p>Dos colores enfrentados y camisetas con el nivel. Se entiende de lejos y es la mejor para compartir como imagen; los pagos van en otra vista.</p><div class="phone c" id="c"></div></section>
+</main>
+<script>
+{
+const P=[['Nacho',10,1,1],['Fede',7,1,0],['Ine',6,1,1],['Beto',3,1,0],['Vale',2,1,0],['Hugo',9,2,1],['Gabi',8,2,0],['Dani',5,2,1],['Caro',4,2,0],['Eli',1,2,0]].map(([name,level,team,paid],id)=>({id,name,level,team,paid,slot:id%5}))
+const SPOTS=[[50,10],[24,22],[76,22],[34,38],[66,38]]
+let picked=null
+const team=t=>P.filter(p=>p.team===t).sort((x,y)=>x.slot-y.slot)
+const sum=t=>team(t).reduce((s,p)=>s+p.level,0)
+const diff=()=>Math.abs(sum(1)-sum(2))
+const attrs=p=>`data-p="${p.id}" aria-pressed="${picked===p.id}"`
+const shirt=(p,fill,ink)=>`<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M14 5 4 11l4 9 5-2v21h18V18l5 2 4-9-10-6c-2 4-14 4-16 0z" fill="${fill}" stroke="#0d1b2a"/><text x="22" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="${ink}">${p.level}</text></svg>`
+const $=id=>document.getElementById(id)
+$('a').innerHTML=`<h3>Parque Batlle, cancha 3</h3><p>Martes 15 de junio, 20:00</p><div class="pitch"><i class="area" style="top:-3px"></i><i class="area" style="bottom:-3px"></i>${P.map(p=>`<button data-p="${p.id}"><span class="mag">${p.level}</span>${p.name}</button>`).join('')}</div><div class="row"><p id="ad" aria-live="polite"></p><button class="big">Compartir</button></div>`
+function draw(){
+  for(const p of P){const b=$('a').querySelector(`[data-p="${p.id}"]`),[x,y]=SPOTS[p.slot];b.className='t'+p.team;b.style.left=x+'%';b.style.top=(p.team===1?y:100-y)+2+'%';b.setAttribute('aria-pressed',picked===p.id)}
+  $('ad').innerHTML=`Diferencia de nivel: <b>${diff()}</b>`
+  const paid=P.filter(p=>p.paid).length
+  $('b').innerHTML=`<h3>Parque Batlle, cancha 3</h3><p>Martes 15 de junio, 20:00</p><dl><div><dt>Jugadores</dt><dd>10 de 10</dd></div><div><dt>Por jugador</dt><dd>$350</dd></div><div><dt>Cobrado</dt><dd>$${(paid*350).toLocaleString('es-UY')}</dd></div></dl><table><thead><tr><th>Jugador</th><th>Nivel</th><th style="width:96px">Pago</th></tr></thead><tbody>${[1,2].map(t=>`<tr class="team"><td>Equipo ${t}</td><td colspan="2">Suma ${sum(t)}</td></tr>`+team(t).map(p=>`<tr><td><button ${attrs(p)}>${p.name}</button></td><td>${p.level}</td><td><button class="pay ${p.paid?'ok':''}" style="width:100%" data-pay="${p.id}" aria-label="${p.paid?'Deshacer':'Confirmar'} el pago de ${p.name}">${p.paid?'Pagó':'Falta'}</button></td></tr>`).join('')).join('')}</tbody></table><div class="foot"><span>Diferencia</span><b>${diff()}</b></div>`
+  $('c').innerHTML=`<div class="top"><h3>Parque Batlle, cancha 3</h3><p>Martes 15 de junio, 20:00</p></div><div class="split">${[1,2].map(t=>`<div class="side"><p>Equipo ${t}</p><div class="sum">${sum(t)}</div><ul>${team(t).map(p=>`<li><button ${attrs(p)}>${shirt(p,t===1?'#fff':'#0d1b2a',t===1?'#0d1b2a':'#fff')}${p.name}</button></li>`).join('')}</ul></div>`).join('')}</div><div class="bar"><span>Diferencia: <b>${diff()}</b></span><button>Compartir</button></div>`
+}
+document.addEventListener('click',e=>{
+  const pay=e.target.closest('[data-pay]'),b=e.target.closest('[data-p]'),box=e.target.closest('.phone')
+  if(pay){const p=P[pay.dataset.pay];p.paid=p.paid?0:1}
+  else if(b){const p=P[b.dataset.p],q=P[picked];
+    if(!q||q.team===p.team)picked=picked===p.id?null:p.id
+    else{[p.team,q.team,p.slot,q.slot]=[q.team,p.team,q.slot,p.slot];picked=null}}
+  else return
+  const again=pay?`[data-pay="${pay.dataset.pay}"]`:`[data-p="${b.dataset.p}"]`
+  draw();box.querySelector(again).focus({preventScroll:true})
+})
+draw()
+}
+</script>
+</body>
+</html>

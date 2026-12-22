@@ -139,6 +139,12 @@ Choices made during implementation:
 
 CI runs on every PR. Hosting was researched and the code prepared: see `docs/15-deployment.md`. The backend moved to .NET 10 the same day, because support for .NET 8 ended on 2026-11-10. Waiting for Juan: the Azure account, the region, and whether to pay for the B1 plan.
 
+The deployment was rehearsed on Linux containers, not on Azure. The results are in the same document.
+
+## Frontend redesign (2026-12-22)
+
+A separate phase, prepared and not started: see `docs/17-frontend-redesign.md`. Waiting for Juan to pick a visual direction.
+
 ## M6 status (2026-12-22)
 
 Plan, checklists and feedback questions: see `docs/16-beta-plan.md`. Waiting for the deploy, for a start date and for the first organizers. The second threshold was replaced (D14).

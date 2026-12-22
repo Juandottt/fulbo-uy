@@ -75,6 +75,18 @@ They are outside the MVP (`docs/10-product-scope.md`, section 6), and a real mat
 | A player types the wrong name | It cannot be corrected. The organizer removes them and they join again |
 | Someone forgets their password | There is no recovery. They register again with another email, or the author helps by hand |
 
+## Inviting an organizer
+
+In Spanish, ready to paste. Replace the parts in brackets:
+
+> Hola [nombre]. Estoy probando FulboUY, una app gratis para armar partidos: compartís un link, cada uno se anota solo con su nombre, la app arma equipos parejos y llevás la cuenta de quién pagó. No cobra ni mueve plata.
+>
+> ¿La usarías para tus próximos dos partidos? Después de cada uno te mando cuatro preguntas cortas.
+>
+> Es una prueba: puede fallar, así que mantené también la lista de siempre. Guarda tu email, los nombres de los que se anotan, el nivel que les pongas y quién pagó. Los niveles los ven solo vos y yo, que administro la app. Si alguien quiere que borre sus datos, me avisa y los borro.
+>
+> Link: [dirección de la app]
+
 ## Collecting feedback
 
 No form inside the app and no analytics tool: with a few organizers, talking gives more and adds nothing to build.
@@ -125,6 +137,16 @@ WHERE m.CreatedAt >= @start AND m.OrganizerId <> @author
 GROUP BY m.Id, m.Date, m.MaxPlayers
 ORDER BY m.Date;
 ```
+
+From the private file, once a week:
+
+| Number | How to calculate it |
+| --- | --- |
+| Own names | Sum of "Entered their own name" divided by the sum of "Players", only for matches with an answer |
+| Teams kept | Matches with "yes" divided by matches with an answer |
+| Payments matched | Matches with "yes" divided by matches with an answer |
+| Would use again | Organizers whose last answer was "yes" divided by organizers with an answer |
+| Answers missing | Matches played without an answer. With more than one in four missing, the other numbers are not reliable |
 
 ## At the end of the 4 weeks
 
