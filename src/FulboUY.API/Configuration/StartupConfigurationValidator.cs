@@ -22,7 +22,9 @@ internal static class StartupConfigurationValidator
     private static readonly string[] RevokedJwtSecretHashes =
     [
         // Published in this repository's Git history by commit 75c6b4f.
-        "0274FBAA88CD91AD1780F595105D5AAF7901778ECB2920F0F2712087D3F91B92"
+        "0274FBAA88CD91AD1780F595105D5AAF7901778ECB2920F0F2712087D3F91B92",
+        // Placeholder text of earlier versions of .env.example.
+        "EFA66D6A225D897B98F17EA41553B3C77690A94CD4941903E530B747A87A3D86"
     ];
 
     public static void Validate(IConfiguration configuration)

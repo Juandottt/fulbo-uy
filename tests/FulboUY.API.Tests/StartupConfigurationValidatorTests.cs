@@ -51,6 +51,17 @@ public class StartupConfigurationValidatorTests
         act.Should().Throw<InvalidOperationException>().WithMessage("*'Jwt:Secret' is shorter than*");
     }
 
+    [TestMethod]
+    public void Validate_PlaceholderPublishedInEnvExample_Throws()
+    {
+        // Public sample text from earlier versions of .env.example, long enough to pass the length check.
+        const string placeholder = "cambia-esto-por-una-clave-segura-minimo-32-chars";
+
+        var act = () => StartupConfigurationValidator.Validate(BuildConfiguration(placeholder));
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*'Jwt:Secret' is a revoked secret*");
+    }
+
     private static IConfiguration BuildConfiguration(string? jwtSecret) =>
         new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
