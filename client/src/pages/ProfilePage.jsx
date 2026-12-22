@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getMyProfile, createProfile, updateProfile } from '../api/players'
-import { useToast } from '../components/Toast'
+import { useToast } from '../components/useToast'
 import { PageSpinner } from '../components/Spinner'
 
 const ATTRS = [
@@ -31,6 +31,7 @@ function SkillSlider({ label, icon, value, onChange }) {
       </div>
       <input
         type="range"
+        aria-label={label}
         min="1"
         max="10"
         value={value}
@@ -118,8 +119,9 @@ export default function ProfilePage() {
 
       <form onSubmit={handleSubmit} className="bg-gray-900 rounded-xl p-6 border border-gray-800 space-y-5">
         <div>
-          <label className="text-gray-400 text-sm block mb-1">Nombre en la cancha</label>
+          <label htmlFor="name" className="text-gray-400 text-sm block mb-1">Nombre en la cancha</label>
           <input
+            id="name"
             type="text"
             value={form.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { login as apiLogin } from '../api/auth'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -32,10 +32,11 @@ export default function LoginPage() {
         <h1 className="text-3xl font-bold text-green-400 text-center mb-8">⚽ FulboUY</h1>
         <form onSubmit={handleSubmit} className="bg-gray-900 rounded-xl p-6 border border-gray-800 space-y-4">
           <h2 className="text-white font-semibold text-lg">Iniciar sesión</h2>
-          {error && <p className="text-red-400 text-sm bg-red-900/20 px-3 py-2 rounded">{error}</p>}
+          {error && <p role="alert" className="text-red-400 text-sm bg-red-900/20 px-3 py-2 rounded">{error}</p>}
           <div>
-            <label className="text-gray-400 text-sm block mb-1">Email</label>
+            <label htmlFor="email" className="text-gray-400 text-sm block mb-1">Email</label>
             <input
+              id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -44,8 +45,9 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="text-gray-400 text-sm block mb-1">Contraseña</label>
+            <label htmlFor="password" className="text-gray-400 text-sm block mb-1">Contraseña</label>
             <input
+              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

@@ -47,7 +47,13 @@ Accepted by Juan for the verified journey only. Everything below was executed on
 - The journey from a phone.
 - Docker (blocked on this machine; not touched).
 
-**Observation, not fixed:** after a full page reload the client returned to the login page although the user had just signed in. The cause was not investigated. TODO(Juan): decide when to fix it.
+**Observation, fixed on 2026-12-22:** after a full page reload the client returned to the login page although the user had just signed in. The saved session was read after the first render, when the private route had already redirected.
+
+**Full match journey, verified on 2026-12-22** with an end-to-end test on a local SQL Server (see `docs/09_TEST_STRATEGY.md`). The Admin role was set directly in the test database. The run found and fixed three defects:
+
+- The match list always showed 0 players.
+- Match times were shown in UTC as if they were local (3 hours late in Uruguay).
+- A rejected token left the user on a page that could not load data.
 
 **Local state kept on purpose:** the verification database stays until Juan agrees on its cleanup.
 

@@ -29,10 +29,11 @@ export default function RegisterPage() {
         <h1 className="text-3xl font-bold text-green-400 text-center mb-8">⚽ FulboUY</h1>
         <form onSubmit={handleSubmit} className="bg-gray-900 rounded-xl p-6 border border-gray-800 space-y-4">
           <h2 className="text-white font-semibold text-lg">Crear cuenta</h2>
-          {error && <p className="text-red-400 text-sm bg-red-900/20 px-3 py-2 rounded">{error}</p>}
+          {error && <p role="alert" className="text-red-400 text-sm bg-red-900/20 px-3 py-2 rounded">{error}</p>}
           <div>
-            <label className="text-gray-400 text-sm block mb-1">Email</label>
+            <label htmlFor="email" className="text-gray-400 text-sm block mb-1">Email</label>
             <input
+              id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -41,8 +42,9 @@ export default function RegisterPage() {
             />
           </div>
           <div>
-            <label className="text-gray-400 text-sm block mb-1">Contraseña (mín. 8 caracteres)</label>
+            <label htmlFor="password" className="text-gray-400 text-sm block mb-1">Contraseña (mín. 8 caracteres)</label>
             <input
+              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

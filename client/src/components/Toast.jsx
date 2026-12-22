@@ -1,6 +1,5 @@
-import { createContext, useContext, useState, useCallback, useEffect } from 'react'
-
-const ToastContext = createContext(null)
+import { useState, useCallback, useEffect } from 'react'
+import { ToastContext } from './useToast'
 
 let _id = 0
 
@@ -65,14 +64,4 @@ function ToastItem({ toast, onDismiss }) {
       </button>
     </div>
   )
-}
-
-export function useToast() {
-  const show = useContext(ToastContext)
-  if (!show) throw new Error('useToast must be used within ToastProvider')
-  return {
-    success: (msg) => show(msg, 'success'),
-    error: (msg) => show(msg, 'error'),
-    info: (msg) => show(msg, 'info'),
-  }
 }

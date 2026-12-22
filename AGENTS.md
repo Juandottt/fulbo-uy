@@ -8,6 +8,21 @@
 - Do not delete existing files. Before an approved replacement, preserve a dated archive and verify that it matches the original. Never overwrite an existing archive.
 - Never print or commit secrets, real tokens, environment files, or connection strings. Use placeholders in `.env.example`.
 
+## Operating model
+
+Work in continuous cycles within the approved MVP (`docs/10-product-scope.md`, `docs/11-roadmap.md`):
+
+1. Inspect the current state.
+2. Pick the next task by priority.
+3. Implement it with the existing patterns, using TDD where appropriate.
+4. Run tests, builds, and security checks (secret scan, `npm audit`, `dotnet list package --vulnerable`).
+5. Fix the regressions found.
+6. Commit verified changes in logical groups.
+7. Continue with the next task.
+
+- Routine implementation decisions do not need approval. Use subagents and parallel work when they help. Prefer progress reports over permission requests.
+- Stop and ask only for: destructive operations, unverified credentials, significant product decisions, changes outside the approved scope, blockers that cannot be resolved independently, and the actions that need explicit authorization under "Git and document ownership".
+
 ## Architecture — actual project names
 
 The backend targets .NET 8. `global.json` selects SDK 8.0.422 with latest-patch roll-forward.
@@ -20,6 +35,7 @@ The backend targets .NET 8. `global.json` selects SDK 8.0.422 with latest-patch 
 | `src/FulboUY.Infrastructure/` | EF Core SQL Server persistence, `Data/AppDbContext.cs`, repositories, and migrations |
 | `client/src/` | React 19 JavaScript UI; pages, components, auth context, and HTTP calls in `api/` |
 | `tests/FulboUY.Application.Tests/` | Application service tests using MSTest, Moq, and FluentAssertions |
+| `tests/FulboUY.API.Tests/` | API startup configuration tests using MSTest and FluentAssertions |
 
 Project references: API references Application and Infrastructure; Application references Domain; Infrastructure references Application and Domain; Domain has no project references. Do not rename projects to WebApi, BusinessLogic, or DataAccess.
 
@@ -43,6 +59,7 @@ From `client/`:
 
 ```powershell
 npm ci
+npm run lint
 npm run build
 ```
 
@@ -55,7 +72,8 @@ npm run build
 ## Git and document ownership
 
 - Follow the approved task and branch plan; never work directly on main/develop. Use Conventional Commits such as `test:`, `feat:`, `fix:`, `refactor:`, `docs:`, and `chore:`.
-- Local commits require an approved plan. Pushes, force pushes, pull requests, branch deletions, visibility changes, and GitHub settings changes each require explicit authorization.
+- Local commits of verified work within the approved MVP do not need prior approval. Pushes, merges, force pushes, pull requests, branch deletions, visibility changes, and GitHub settings changes each require explicit authorization.
+- Never include AI attribution in commits, pull requests, or documentation: no co-author trailers, session links, or generated-by lines. Technical references to coding tools are allowed.
 - Never use destructive cleanup or history rewriting to discard work. Inspect the diff and stage only files belonging to the approved task; never stage all untracked files blindly.
 - Keep local tool settings and temporary verification files out of commits. Changes to shared agent configuration must be explicitly scoped and reviewed.
 - Consult `HANDOFF.md`, `docs/00_PROJECT_OVERVIEW.md`, `docs/05_USER_STORIES.md`, and `docs/06_ROADMAP.md` for context. Their historical next steps do not override the current approved scope. Do not replace `HANDOFF.md` or `docs/06_ROADMAP.md` without explicit approval.

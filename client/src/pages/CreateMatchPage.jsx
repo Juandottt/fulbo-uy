@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createMatch } from '../api/matches'
-import { useToast } from '../components/Toast'
+import { useToast } from '../components/useToast'
 
 export default function CreateMatchPage() {
   const navigate = useNavigate()
@@ -48,8 +48,9 @@ export default function CreateMatchPage() {
       <form onSubmit={handleSubmit} className="bg-gray-900 rounded-xl p-6 border border-gray-800 space-y-4">
 
         <div>
-          <label className="text-gray-400 text-sm block mb-1">Lugar</label>
+          <label htmlFor="location" className="text-gray-400 text-sm block mb-1">Lugar</label>
           <input
+            id="location"
             type="text"
             value={form.location}
             onChange={set('location')}
@@ -60,8 +61,9 @@ export default function CreateMatchPage() {
         </div>
 
         <div>
-          <label className="text-gray-400 text-sm block mb-1">Fecha y hora</label>
+          <label htmlFor="date" className="text-gray-400 text-sm block mb-1">Fecha y hora</label>
           <input
+            id="date"
             type="datetime-local"
             value={form.date}
             onChange={set('date')}
@@ -71,8 +73,9 @@ export default function CreateMatchPage() {
         </div>
 
         <div>
-          <label className="text-gray-400 text-sm block mb-1">Precio de la cancha ($)</label>
+          <label htmlFor="fieldCost" className="text-gray-400 text-sm block mb-1">Precio de la cancha ($)</label>
           <input
+            id="fieldCost"
             type="number"
             value={form.fieldCost}
             onChange={set('fieldCost')}
@@ -85,10 +88,11 @@ export default function CreateMatchPage() {
         </div>
 
         <div>
-          <label className="text-gray-400 text-sm block mb-1">
+          <label htmlFor="maxPlayers" className="text-gray-400 text-sm block mb-1">
             Máximo de jugadores: <span className="text-green-400">{form.maxPlayers}</span>
           </label>
           <input
+            id="maxPlayers"
             type="range"
             value={form.maxPlayers}
             onChange={set('maxPlayers')}
