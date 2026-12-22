@@ -1,8 +1,6 @@
-import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { fileURLToPath } from 'node:url'
 import { expect } from '@playwright/test'
-import { connectionString } from './environment.js'
+import { runScript } from './database.js'
 
 export const PASSWORD = 'e2e-only-password'
 
@@ -28,11 +26,7 @@ export async function registerPlayerByApi(request, name, skill = 5) {
 
 export async function registerAdmin(request) {
   const admin = await registerByApi(request, 'admin')
-  execFileSync(
-    'pwsh',
-    ['-NoProfile', '-File', fileURLToPath(new URL('./promote-admin.ps1', import.meta.url)), '-Email', admin.email],
-    { env: { ...process.env, E2E_CONNECTION_STRING: connectionString() } },
-  )
+  runScript('./promote-admin.ps1', '-Email', admin.email)
   return admin
 }
 

@@ -1,16 +1,26 @@
-const DATABASE_PREFIX = 'FulboUY_E2E'
+import { randomBytes } from 'node:crypto'
 
-// The tests create users and matches, so they only accept a database reserved for them.
+const RUN_DATABASE = /^FulboUY_E2E_[0-9a-f]{32}$/
+
+// Each run uses its own database, created and dropped by the run. Workers load this configuration
+// again and must reuse the name chosen by the main process, which never takes it from outside.
+export function chooseRunDatabase() {
+  if (process.env.TEST_WORKER_INDEX === undefined) {
+    process.env.E2E_DATABASE = `FulboUY_E2E_${randomBytes(16).toString('hex')}`
+  }
+}
+
 export function connectionString() {
-  const value = process.env.E2E_CONNECTION_STRING
-  if (!value) {
+  const server = process.env.E2E_CONNECTION_STRING
+  if (!server) {
     throw new Error('Set E2E_CONNECTION_STRING (see docs/09_TEST_STRATEGY.md).')
   }
-  const database = /(?:^|;)\s*(?:database|initial catalog)\s*=\s*([^;]+)/i.exec(value)?.[1].trim()
-  if (!database?.startsWith(DATABASE_PREFIX)) {
-    throw new Error(`E2E_CONNECTION_STRING must point to a database named ${DATABASE_PREFIX}*.`)
+  const database = process.env.E2E_DATABASE
+  if (!RUN_DATABASE.test(database)) {
+    throw new Error('The end-to-end tests only run on a database created by the run itself.')
   }
-  return value
+  // The last value wins, so a database named in the variable is never used.
+  return `${server};Database=${database}`
 }
 
 export function apiEnvironment(jwtSecret) {
