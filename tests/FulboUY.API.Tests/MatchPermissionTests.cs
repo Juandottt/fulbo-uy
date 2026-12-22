@@ -37,6 +37,7 @@ public class MatchPermissionTests
         await WithDatabaseAsync(async database =>
         {
             (await database.Matches.SingleAsync(match => match.Id == _matchId)).Status = MatchStatus.Full;
+            (await database.MatchParticipants.SingleAsync(participant => participant.Id == _participantId)).Level = 5;
             await database.SaveChangesAsync();
         });
     }

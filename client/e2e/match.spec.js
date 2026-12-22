@@ -54,7 +54,19 @@ test('a user organizes a match, balances the teams and confirms a payment', asyn
   await expect(page.getByText('Ya estás inscripto')).toBeVisible()
   await expect(page.getByText('Completo', { exact: true })).toBeVisible()
 
+  // Balancing uses the organizer's levels only, never the ratings players give themselves.
+  const difference = page.getByText('Diferencia de nivel entre los equipos:')
   await page.getByRole('button', { name: 'Balancear equipos' }).click()
+  await expect(page.getByText(/Falta el nivel de:/)).toBeVisible()
+  for (const [i, name] of ['Organizador', ...players.map((_, i) => `Jugador ${i + 1}`)].entries()) {
+    const saved = page.waitForResponse((response) => response.url().endsWith('/level') && response.ok())
+    await page.getByLabel(`Nivel de ${name}`, { exact: true }).selectOption(String(i === 0 ? 10 : i))
+    await saved
+  }
+
+  await page.getByRole('button', { name: 'Balancear equipos' }).click()
+  // The levels 1 to 10 add up to 55, so 1 is the smallest possible difference.
+  await expect(difference).toHaveText('Diferencia de nivel entre los equipos: 1')
   for (const team of ['Equipo 1', 'Equipo 2']) {
     const teamCard = page.locator('div')
       .filter({ has: page.getByText(team, { exact: true }) })
@@ -75,6 +87,7 @@ test('a user organizes a match, balances the teams and confirms a payment', asyn
   await card.click()
   await expect(costs).toContainText('1Pagaron')
   await expect(manageButtons).toHaveCount(0)
+  await expect(difference).toHaveText('Diferencia de nivel entre los equipos: 1')
 
   // Someone unrelated to the match cannot see it, not even with its address.
   const stranger = await registerPlayerByApi(request, 'Otro jugador')

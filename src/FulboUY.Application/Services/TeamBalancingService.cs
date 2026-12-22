@@ -31,26 +31,47 @@ public class TeamBalancingService : ITeamBalancingService
         if (!match.Participants.Any())
             throw new InvalidOperationException("El partido no tiene participantes.");
 
-        var withoutLevel = match.Participants.Where(p => SkillOf(p) == null).Select(p => p.DisplayName).ToList();
+        var withoutLevel = match.Participants.Where(p => p.Level == null).Select(p => p.DisplayName).ToList();
         if (withoutLevel.Count > 0)
             throw new InvalidOperationException($"Falta el nivel de: {string.Join(", ", withoutLevel)}.");
 
-        // Algoritmo greedy: ordenar por nivel (desc), asignar alternando
-        var participantsWithSkill = match.Participants
-            .Select(p => new { Participant = p, Skill = SkillOf(p) })
-            .OrderByDescending(x => x.Skill)
-            .ToList();
+        AssignTeams(match.Participants);
+        foreach (var participant in match.Participants)
+            await _participantRepository.UpdateAsync(participant);
 
-        // Asignar alternando: jugador 1 → equipo 1, jugador 2 → equipo 2, jugador 3 → equipo 1, etc.
-        for (int i = 0; i < participantsWithSkill.Count; i++)
+        return BuildTeamsResult(match.Participants.ToList());
+    }
+
+    /// <summary>
+    /// Snake draft (1-2-2-1), then swaps between teams for as long as one reduces the difference between
+    /// the sums of levels. The result is never worse than the draft, and swaps keep the size of each team.
+    /// </summary>
+    private static void AssignTeams(IEnumerable<Domain.Entities.MatchParticipant> participants)
+    {
+        // The id breaks ties, so the same players and levels always give the same teams.
+        var ordered = participants.OrderByDescending(p => p.Level).ThenBy(p => p.Id).ToList();
+        for (var i = 0; i < ordered.Count; i++)
+            ordered[i].TeamNumber = i % 4 is 0 or 3 ? 1 : 2;
+
+        while (true)
         {
-            participantsWithSkill[i].Participant.TeamNumber = (i % 2 == 0) ? 1 : 2;
-            await _participantRepository.UpdateAsync(participantsWithSkill[i].Participant);
-        }
+            var team1 = ordered.Where(p => p.TeamNumber == 1).ToList();
+            var team2 = ordered.Where(p => p.TeamNumber == 2).ToList();
+            var difference = team1.Sum(p => p.Level) - team2.Sum(p => p.Level);
 
-        return BuildTeamsResult(participantsWithSkill
-            .Select(x => x.Participant)
-            .ToList());
+            var best = team1
+                .SelectMany(_ => team2, (one, two) => new
+                {
+                    One = one,
+                    Two = two,
+                    Difference = Math.Abs((difference - 2 * (one.Level - two.Level)) ?? 0)
+                })
+                .MinBy(swap => swap.Difference);
+            if (best == null || best.Difference >= Math.Abs(difference ?? 0)) return;
+
+            best.One.TeamNumber = 2;
+            best.Two.TeamNumber = 1;
+        }
     }
 
     public async Task<TeamsResultDto> GetTeamsAsync(Guid matchId, MatchCaller caller)
@@ -66,8 +87,8 @@ public class TeamBalancingService : ITeamBalancingService
         var team1 = participants.Where(p => p.TeamNumber == 1).ToList();
         var team2 = participants.Where(p => p.TeamNumber == 2).ToList();
 
-        var avgTeam1 = team1.Average(SkillOf) ?? 0;
-        var avgTeam2 = team2.Average(SkillOf) ?? 0;
+        var avgTeam1 = team1.Average(p => p.Level) ?? 0;
+        var avgTeam2 = team2.Average(p => p.Level) ?? 0;
 
         return new TeamsResultDto
         {
@@ -83,14 +104,7 @@ public class TeamBalancingService : ITeamBalancingService
                 Players = team2.Select(p => ParticipantMapper.ToDto(p)),
                 AverageSkill = Math.Round(avgTeam2, 2)
             },
-            SkillDifference = Math.Round(Math.Abs(avgTeam1 - avgTeam2), 2)
+            SkillDifference = Math.Abs(team1.Sum(p => p.Level) - team2.Sum(p => p.Level) ?? 0)
         };
     }
-
-    /// <summary>The level set by the organizer or, without one, the average of the player's profile.</summary>
-    private static double? SkillOf(Domain.Entities.MatchParticipant participant) =>
-        (double?)participant.Level ??
-        (participant.PlayerProfile is { } profile
-            ? (profile.Speed + profile.Defense + profile.Passing + profile.Shooting) / 4.0
-            : null);
 }

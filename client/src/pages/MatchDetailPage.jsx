@@ -118,6 +118,7 @@ export default function MatchDetailPage() {
     try {
       const updated = await setParticipantLevel(id, participantId, level)
       setParticipants((current) => current.map((p) => (p.id === participantId ? updated : p)))
+      setTeams(await getTeams(id))
       toast.success('Nivel guardado.')
     } catch (e) {
       toast.error(e.message)
@@ -283,6 +284,9 @@ export default function MatchDetailPage() {
           </div>
           {teams && (teams.team1.players.length > 0 || teams.team2.players.length > 0) ? (
             <div className="grid grid-cols-2 gap-3">
+              <p className="col-span-2 text-gray-300 text-sm">
+                Diferencia de nivel entre los equipos: <strong className="text-white">{teams.skillDifference}</strong>
+              </p>
               {[teams.team1, teams.team2].map((team) => (
                 <div
                   key={team.teamNumber}
