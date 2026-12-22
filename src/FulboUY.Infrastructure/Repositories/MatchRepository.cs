@@ -24,7 +24,10 @@ public class MatchRepository : IMatchRepository
             .FirstOrDefaultAsync(m => m.Id == id);
 
     public async Task<IEnumerable<Match>> GetAllAsync() =>
-        await _context.Matches.OrderByDescending(m => m.Date).ToListAsync();
+        await _context.Matches
+            .Include(m => m.Participants)
+            .OrderByDescending(m => m.Date)
+            .ToListAsync();
 
     public async Task<Match> CreateAsync(Match match)
     {
