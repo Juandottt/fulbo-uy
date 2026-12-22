@@ -165,6 +165,8 @@ fulbouy/
 - [Deployment](docs/15-deployment.md)
 - [Beta plan](docs/16-beta-plan.md)
 - [Frontend redesign](docs/17-frontend-redesign.md)
+- [Azure procedure](docs/18-azure-procedure.md)
+- [Beta onboarding](docs/19-beta-onboarding.md)
 - [Current handoff](HANDOFF.md)
 
 ---

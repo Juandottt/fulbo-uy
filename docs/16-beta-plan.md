@@ -78,6 +78,8 @@ They are outside the MVP (`docs/10-product-scope.md`, section 6), and a real mat
 
 ## Inviting an organizer
 
+The steps with each organizer and the guide for them are in `docs/19-beta-onboarding.md`.
+
 In Spanish, ready to paste. Replace the parts in brackets:
 
 > Hola [nombre]. Estoy probando FulboUY, una app gratis para armar partidos: compartís un link, cada uno se anota solo con su nombre, la app arma equipos parejos y llevás la cuenta de quién pagó. No cobra ni mueve plata.
