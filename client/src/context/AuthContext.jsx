@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { SESSION_REJECTED } from '../api/client'
 import { AuthContext } from './useAuth'
 
 // Read while creating the state, so PrivateRoute already sees the saved session on the first render.
@@ -19,11 +20,16 @@ export function AuthProvider({ children }) {
     setUser(userData)
   }
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUser(null)
-  }
+  }, [])
+
+  useEffect(() => {
+    window.addEventListener(SESSION_REJECTED, logout)
+    return () => window.removeEventListener(SESSION_REJECTED, logout)
+  }, [logout])
 
   const isAdmin = user?.role === 'Admin'
 
