@@ -2,7 +2,7 @@
 
 ## Purpose
 
-FulboUY is a .NET 8 and React application for organizing amateur football matches. It supports player registration, match participation, team balancing, cost sharing, payment confirmation, and an administrator-managed product catalog.
+FulboUY is a .NET 10 and React application for organizing amateur football matches. It supports player registration, match participation, team balancing, cost sharing, payment confirmation, and an administrator-managed product catalog.
 
 ## Architecture
 
@@ -30,7 +30,7 @@ Product CRUD is backend-only. Admin Management has not started. Invite Links cur
 
 ## Verification Baseline
 
-- SDK pinned to .NET `8.0.422` by `global.json`.
+- SDK pinned to .NET `10.0.301` or later 10.0 by `global.json`.
 - Backend build passes.
 - Backend tests: 43 passed, 0 failed, 0 skipped.
 - End-to-end tests: 5 passed on a local SQL Server (2026-12-22). See `docs/09_TEST_STRATEGY.md`.

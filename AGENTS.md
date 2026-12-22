@@ -25,7 +25,7 @@ Work in continuous cycles within the approved MVP (`docs/10-product-scope.md`, `
 
 ## Architecture — actual project names
 
-The backend targets .NET 8. `global.json` selects SDK 8.0.422 with latest-patch roll-forward.
+The backend targets .NET 10. `global.json` selects SDK 10.0.301 or a later 10.0 SDK, and `dotnet-tools.json` pins `dotnet-ef` (run `dotnet tool restore` once).
 
 | Location | Responsibility |
 | --- | --- |

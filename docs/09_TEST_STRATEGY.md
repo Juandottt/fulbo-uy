@@ -49,7 +49,7 @@ Eight Playwright tests drive the real client, API and SQL Server:
 - Join by link with an account: log in from the link, return to it and join. The player sees neither the link nor the levels.
 - The whole journey on a 360 x 740 touch screen, with long names. On nine screens nothing may scroll sideways or fall outside the screen, and every control must be at least 24 pixels high. It is an emulated phone, not a real one.
 
-They need PowerShell 7, Google Chrome, the `dotnet-ef` 8 tool and a SQL Server. The run starts its own API (port 5189) and client (port 5273), generates a JWT secret, and applies the migrations. Stop any other running copy of the API first: on Windows it locks the build output.
+They need PowerShell 7, Google Chrome, `dotnet-ef` (run `dotnet tool restore` once) and a SQL Server. The run starts its own API (port 5189) and client (port 5273), generates a JWT secret, and applies the migrations. Stop any other running copy of the API first: on Windows it locks the build output.
 
 ```powershell
 cd client

@@ -1,7 +1,7 @@
 # Build from the repository root: docker build -f src/Dockerfile .
 
 # ===== Build stage =====
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Copiar los proyectos primero (para cache de capas)
@@ -20,7 +20,7 @@ RUN dotnet publish FulboUY.API/FulboUY.API.csproj -c Release -o /app/publish
 
 # ===== Migrations =====
 FROM build AS migrations-build
-RUN dotnet tool install --tool-path /tools dotnet-ef --version 8.0.32
+RUN dotnet tool install --tool-path /tools dotnet-ef --version 10.0.16
 # The tool starts the API to find the DbContext, and the API needs these two values.
 # They are only used while building; nothing connects to them.
 RUN ConnectionStrings__DefaultConnection="Server=unused" \
@@ -29,14 +29,14 @@ RUN ConnectionStrings__DefaultConnection="Server=unused" \
       --project FulboUY.Infrastructure --startup-project FulboUY.API \
       --configuration Release --output /app/migrate
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS migrations
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS migrations
 WORKDIR /app
 COPY --from=migrations-build /app/migrate .
 USER $APP_UID
 ENTRYPOINT ["./migrate"]
 
 # ===== Runtime stage =====
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 EXPOSE 8080
 

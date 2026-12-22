@@ -35,7 +35,7 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 
 | Capa | Tecnologías |
 |------|-------------|
-| **Backend** | C#, .NET 8, ASP.NET Core Web API |
+| **Backend** | C#, .NET 10, ASP.NET Core Web API |
 | **Frontend** | React 19, JavaScript, TailwindCSS, Vite |
 | **Base de datos** | SQL Server (EF Core, migraciones) |
 | **Autenticación** | JWT Bearer tokens, BCrypt |
@@ -62,7 +62,7 @@ npm run dev
 # UI disponible en http://localhost:5173
 ```
 
-Requisitos: .NET 8 SDK, una versión de Node compatible con `package-lock.json`, y SQL Server. El SDK está fijado en `global.json`.
+Requisitos: .NET 10 SDK, una versión de Node compatible con `package-lock.json`, y SQL Server. El SDK está fijado en `global.json`.
 
 Before `dotnet run`, configure the connection string and the JWT secret outside the repository (user-secrets): see [docs/13-local-configuration.md](docs/13-local-configuration.md). Without them the API does not start.
 
@@ -83,7 +83,7 @@ Levanta SQL Server, aplica las migraciones y después arranca la API y la UI. Lo
 
 ```
 fulbouy/
-├── src/                         # Backend .NET 8
+├── src/                         # Backend .NET 10
 │   ├── FulboUY.API/             # Controllers, DTOs, configuración HTTP
 │   │   └── Controllers/         # Auth, Match, Invitation, PlayerProfile y Product
 │   ├── FulboUY.Application/     # Servicios (lógica de negocio), interfaces
