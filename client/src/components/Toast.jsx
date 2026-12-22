@@ -58,7 +58,8 @@ function ToastItem({ toast, onDismiss }) {
       <span className="text-sm flex-1 leading-snug">{toast.message}</span>
       <button
         onClick={() => onDismiss(toast.id)}
-        className="text-xs opacity-60 hover:opacity-100 transition-opacity ml-1 mt-0.5"
+        aria-label="Cerrar aviso"
+        className="text-xs opacity-60 hover:opacity-100 transition-opacity h-6 w-6 -mr-1"
       >
         ✕
       </button>

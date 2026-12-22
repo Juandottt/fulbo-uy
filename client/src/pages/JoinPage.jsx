@@ -109,7 +109,7 @@ export default function JoinPage() {
                 {!user && (
                   <p className="text-gray-400 text-sm text-center">
                     ¿Tenés cuenta?{' '}
-                    <Link to="/login" state={{ from: location.pathname }} className="text-green-400 hover:underline">
+                    <Link to="/login" state={{ from: location.pathname }} className="inline-block py-1 text-green-400 hover:underline">
                       Iniciá sesión
                     </Link>
                   </p>

@@ -140,7 +140,7 @@ export default function MatchDetailPage() {
       {/* back */}
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center gap-1 text-gray-500 hover:text-green-400 text-sm transition-colors"
+        className="flex items-center gap-1 py-1 text-gray-500 hover:text-green-400 text-sm transition-colors"
       >
         ← Volver
       </button>
@@ -225,12 +225,14 @@ export default function MatchDetailPage() {
         ) : (
           <ul className="space-y-2">
             {participants.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 bg-gray-800 rounded-lg px-3 py-2">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 ${avatar(p.playerName)}`}>
-                  {initials(p.playerName)}
+              <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-gray-800 rounded-lg px-3 py-2">
+                <div className="flex items-center gap-3 grow min-w-0">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 ${avatar(p.playerName)}`}>
+                    {initials(p.playerName)}
+                  </div>
+                  <span className="text-gray-200 text-sm min-w-0 break-words">{p.playerName}</span>
                 </div>
-                <span className="text-gray-200 text-sm flex-1">{p.playerName}</span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 ml-auto">
                   {canManage && match.status !== 'Played' && (
                     <select
                       aria-label={`Nivel de ${p.playerName}`}
@@ -305,7 +307,7 @@ export default function MatchDetailPage() {
                         <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 ${avatar(p.playerName)}`}>
                           {initials(p.playerName)}
                         </div>
-                        <span className="text-gray-300 text-xs">{p.playerName}</span>
+                        <span className="text-gray-300 text-xs min-w-0 break-words">{p.playerName}</span>
                       </li>
                     ))}
                   </ul>
@@ -362,7 +364,7 @@ export default function MatchDetailPage() {
                     <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 ${avatar(p.playerName)}`}>
                       {initials(p.playerName)}
                     </div>
-                    <span className="text-gray-200 text-sm flex-1">{p.playerName}</span>
+                    <span className="text-gray-200 text-sm flex-1 min-w-0 break-words">{p.playerName}</span>
                     {p.hasPaid ? (
                       <>
                         <span className="text-green-400 text-xs font-medium">✓ Pagó</span>

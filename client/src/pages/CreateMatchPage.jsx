@@ -40,7 +40,7 @@ export default function CreateMatchPage() {
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="flex items-center gap-1 text-gray-500 hover:text-green-400 text-sm transition-colors mb-4"
+        className="flex items-center gap-1 py-1 text-gray-500 hover:text-green-400 text-sm transition-colors mb-4"
       >
         ← Volver
       </button>
