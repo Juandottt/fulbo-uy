@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   getMatch, getParticipants, joinMatch, getTeams,
-  balanceTeams, getCostSplit, getPaymentStatus, confirmPayment,
+  balanceTeams, getCostSplit, getPaymentStatus, confirmPayment, undoPayment,
   setParticipantLevel,
 } from '../api/matches'
 import { useAuth } from '../context/useAuth'
@@ -99,15 +99,15 @@ export default function MatchDetailPage() {
     }
   }
 
-  const handleConfirmPayment = async (participantId) => {
+  const handlePayment = async (participantId, change, message) => {
     setPayingId(participantId)
     try {
-      const updated = await confirmPayment(id, participantId)
+      const updated = await change(id, participantId)
       setParticipants((current) => current.map((p) => (p.id === participantId ? { ...p, hasPaid: updated.hasPaid } : p)))
       const [cs, ps] = await Promise.all([getCostSplit(id), getPaymentStatus(id)])
       setCostSplit(cs)
       setPaymentStatus(ps)
-      toast.success('Pago confirmado.')
+      toast.success(message)
     } catch (e) {
       toast.error(e.message)
     } finally {
@@ -364,10 +364,22 @@ export default function MatchDetailPage() {
                     </div>
                     <span className="text-gray-200 text-sm flex-1">{p.playerName}</span>
                     {p.hasPaid ? (
-                      <span className="text-green-400 text-xs font-medium">✓ Pagó</span>
+                      <>
+                        <span className="text-green-400 text-xs font-medium">✓ Pagó</span>
+                        {canManage && (
+                          <button
+                            onClick={() => handlePayment(p.participantId, undoPayment, 'Pago deshecho.')}
+                            disabled={payingId === p.participantId}
+                            aria-label={`Deshacer el pago de ${p.playerName}`}
+                            className="text-xs text-gray-300 border border-gray-600 hover:border-gray-400 disabled:opacity-50 px-2.5 py-1 rounded-lg transition-colors"
+                          >
+                            Deshacer
+                          </button>
+                        )}
+                      </>
                     ) : canManage && participant ? (
                       <button
-                        onClick={() => handleConfirmPayment(participant.id)}
+                        onClick={() => handlePayment(participant.id, confirmPayment, 'Pago confirmado.')}
                         disabled={payingId === participant.id}
                         className="text-xs bg-green-700 hover:bg-green-600 disabled:opacity-50 text-white px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1"
                       >

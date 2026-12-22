@@ -23,7 +23,7 @@ test('a player creates a profile and updates it', async ({ page, request }) => {
 test('a user organizes a match, balances the teams and confirms a payment', async ({ page, request }) => {
   const location = `Cancha E2E ${Date.now()}`
   const card = page.getByRole('link').filter({ hasText: location })
-  const manageButtons = page.getByRole('button', { name: /Balancear equipos|Confirmar pago/ })
+  const manageButtons = page.getByRole('button', { name: /Balancear equipos|Confirmar pago|Deshacer/ })
   const switchUser = async (email) => {
     await page.getByRole('button', { name: 'Salir' }).click()
     await login(page, email)
@@ -84,6 +84,13 @@ test('a user organizes a match, balances the teams and confirms a payment', asyn
   await expect(costs).toContainText('1Pagaron')
   // Once in the list of players and once in the cost card, without a reload.
   await expect(page.getByText('✓ Pagó')).toHaveCount(2)
+
+  // A payment marked by mistake can be undone and marked again.
+  await costs.getByRole('button', { name: /^Deshacer el pago de / }).click()
+  await expect(costs).toContainText('0Pagaron')
+  await expect(page.getByText('✓ Pagó')).toHaveCount(0)
+  await costs.getByRole('button', { name: 'Confirmar pago' }).first().click()
+  await expect(costs).toContainText('1Pagaron')
   await expect(costs).toContainText('9Pendientes')
 
   // A participant sees the match but cannot manage it.

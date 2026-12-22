@@ -248,30 +248,18 @@ public class MatchController : ControllerBase
     [ProducesResponseType(403)]
     [ProducesResponseType(404)]
     [ProducesResponseType(409)]
-    public async Task<IActionResult> ConfirmPayment(Guid id, Guid participantId)
-    {
-        try
-        {
-            var result = await _costSplitService.ConfirmPaymentAsync(id, participantId, GetCaller());
-            return Ok(MapToParticipantResponse(result));
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return StatusCode(403, new { message = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-    }
+    public Task<IActionResult> ConfirmPayment(Guid id, Guid participantId) =>
+        ChangePaymentAsync(() => _costSplitService.ConfirmPaymentAsync(id, participantId, GetCaller()));
+
+    /// <summary>Deshacer un pago marcado por error (organizador o Admin)</summary>
+    [HttpDelete("{id:guid}/participants/{participantId:guid}/pay")]
+    [ProducesResponseType(typeof(MatchParticipantResponse), 200)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(409)]
+    public Task<IActionResult> UndoPayment(Guid id, Guid participantId) =>
+        ChangePaymentAsync(() => _costSplitService.UndoPaymentAsync(id, participantId, GetCaller()));
 
     /// <summary>Ver estado de pagos del partido</summary>
     [HttpGet("{id:guid}/payment-status")]
@@ -292,6 +280,31 @@ public class MatchController : ControllerBase
         catch (KeyNotFoundException)
         {
             return NotFound();
+        }
+    }
+
+    private async Task<IActionResult> ChangePaymentAsync(Func<Task<Application.DTOs.Match.MatchParticipantDto>> change)
+    {
+        try
+        {
+            var result = await change();
+            return Ok(MapToParticipantResponse(result));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
     }
 

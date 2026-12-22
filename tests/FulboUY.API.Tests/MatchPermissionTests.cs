@@ -111,6 +111,40 @@ public class MatchPermissionTests
     }
 
     [TestMethod]
+    [DataRow(Caller.Organizer, HttpStatusCode.OK)]
+    [DataRow(Caller.Admin, HttpStatusCode.OK)]
+    [DataRow(Caller.Participant, HttpStatusCode.Forbidden)]
+    [DataRow(Caller.OtherUser, HttpStatusCode.NotFound)]
+    [DataRow(Caller.Anonymous, HttpStatusCode.Unauthorized)]
+    public async Task UndoPayment_IsOnlyForThoseWhoManage(Caller caller, HttpStatusCode expected)
+    {
+        var path = $"/api/matches/{_matchId}/participants/{_participantId}/pay";
+        (await _organizer.Client.PostAsync(path, null)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var response = await ClientOf(caller).DeleteAsync(path);
+
+        response.StatusCode.Should().Be(expected);
+        (await StoredParticipantAsync()).HasPaid.Should().Be(expected != HttpStatusCode.OK);
+    }
+
+    [TestMethod]
+    public async Task UndoPayment_FailsWithoutAPaymentOfThatMatch()
+    {
+        var otherMatchId = (await CreateMatchAsync(_organizer)).GetProperty("id").GetGuid();
+        var organizer = _organizer.Client;
+
+        var notPaid = await organizer.DeleteAsync($"/api/matches/{_matchId}/participants/{_participantId}/pay");
+        var unknown = await organizer.DeleteAsync($"/api/matches/{_matchId}/participants/{Guid.NewGuid()}/pay");
+        await organizer.PostAsync($"/api/matches/{_matchId}/participants/{_participantId}/pay", null);
+        var otherMatch = await organizer.DeleteAsync($"/api/matches/{otherMatchId}/participants/{_participantId}/pay");
+
+        notPaid.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        unknown.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        otherMatch.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await StoredParticipantAsync()).HasPaid.Should().BeTrue();
+    }
+
+    [TestMethod]
     public async Task Create_IgnoresTheOrganizerSentInTheBody()
     {
         var match = await CreateMatchAsync(_organizer, organizerIdInBody: _otherUser.UserId);
