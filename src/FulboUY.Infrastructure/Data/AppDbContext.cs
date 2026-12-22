@@ -14,6 +14,11 @@ public class AppDbContext : DbContext
     public DbSet<InviteLink> InviteLinks => Set<InviteLink>();
     public DbSet<Product> Products => Set<Product>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
