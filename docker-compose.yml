@@ -2,17 +2,35 @@ services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
-      SA_PASSWORD: "${DB_PASSWORD}"
+      MSSQL_SA_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env (see .env.example)}"
       ACCEPT_EULA: "Y"
     ports:
-      - "1433:1433"
+      # Only reachable from this machine
+      - "127.0.0.1:${DB_PORT:-1433}:1433"
     volumes:
       - sqlserver_data:/var/opt/mssql
     healthcheck:
-      test: ["CMD", "/opt/mssql-tools/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${DB_PASSWORD}", "-Q", "SELECT 1"]
+      test: ["CMD-SHELL", 'SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -Q "SELECT 1"']
       interval: 10s
       retries: 10
       start_period: 30s
+
+  # Applies the pending migrations and exits
+  migrate:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+      target: migrations
+    environment: &backend-environment
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=${DB_NAME:-FulboUY};User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=True;"
+      Jwt__Secret: "${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}"
+      Jwt__Issuer: "${JWT_ISSUER:-FulboUY}"
+      Jwt__Audience: "${JWT_AUDIENCE:-FulboUY}"
+      Jwt__ExpirationHours: "${JWT_EXPIRATION_HOURS:-24}"
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Development}"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
 
   backend:
     build:
@@ -20,15 +38,10 @@ services:
       dockerfile: src/Dockerfile
     ports:
       - "${API_PORT:-5089}:8080"
-    environment:
-      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=${DB_NAME};User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=True;"
-      Jwt__Secret: "${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}"
-      Jwt__Issuer: "${JWT_ISSUER}"
-      Jwt__Audience: "${JWT_AUDIENCE}"
-      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Development}"
+    environment: *backend-environment
     depends_on:
-      sqlserver:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   frontend:
     build:
