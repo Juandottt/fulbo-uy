@@ -30,6 +30,11 @@ export async function registerAdmin(request) {
   return admin
 }
 
+export function addParticipants(matchId, players) {
+  const emails = players.map((player) => player.email).join(',')
+  runScript('./add-participants.ps1', '-MatchId', matchId, '-Emails', emails)
+}
+
 export async function login(page, email, password = PASSWORD) {
   await page.goto('/login')
   await page.getByLabel('Email').fill(email)

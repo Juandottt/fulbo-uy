@@ -33,11 +33,9 @@ export default function Navbar() {
           <Link to="/profile" className={linkClass('/profile')}>
             Mi Perfil
           </Link>
-          {isAdmin && (
-            <Link to="/matches/new" className={linkClass('/matches/new')}>
-              + Partido
-            </Link>
-          )}
+          <Link to="/matches/new" className={linkClass('/matches/new')}>
+            + Partido
+          </Link>
           <div className="flex items-center gap-3 pl-2 border-l border-gray-800">
             <span className="text-gray-600 text-xs hidden sm:block">{user.email}</span>
             {isAdmin && (

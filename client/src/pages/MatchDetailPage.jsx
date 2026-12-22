@@ -113,6 +113,8 @@ export default function MatchDetailPage() {
   if (loading) return <PageSpinner />
   if (!match) return <p className="text-red-400 text-center py-12">Partido no encontrado.</p>
 
+  // Presentation only: the API decides who can manage the match.
+  const canManage = isAdmin || match.organizerId === user?.userId
   const isJoined = participants.some((p) => p.userId === user?.userId)
   const fillPct = Math.round((match.participantCount / match.maxPlayers) * 100)
   const progressColor = fillPct >= 100 ? 'bg-yellow-500' : fillPct >= 60 ? 'bg-green-400' : 'bg-green-600'
@@ -234,7 +236,7 @@ export default function MatchDetailPage() {
         <div className="bg-gray-900 rounded-xl p-5 border border-gray-800">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-white font-semibold">Equipos</h2>
-            {isAdmin && match.status === 'Full' && (
+            {canManage && match.status === 'Full' && (
               <button
                 onClick={handleBalanceTeams}
                 disabled={balancing}
@@ -328,7 +330,7 @@ export default function MatchDetailPage() {
                     <span className="text-gray-200 text-sm flex-1">{p.playerName}</span>
                     {p.hasPaid ? (
                       <span className="text-green-400 text-xs font-medium">✓ Pagó</span>
-                    ) : isAdmin && participant ? (
+                    ) : canManage && participant ? (
                       <button
                         onClick={() => handleConfirmPayment(participant.id)}
                         disabled={payingId === participant.id}
