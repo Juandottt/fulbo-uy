@@ -24,10 +24,10 @@ export async function registerPlayerByApi(request, name, skill = 5) {
   return player
 }
 
-export async function createMatchByApi(request, organizer, location) {
+export async function createMatchByApi(request, organizer, location, maxPlayers = 10) {
   const response = await request.post('/api/matches', {
     headers: organizer.headers,
-    data: { location, date: new Date(Date.now() + 7 * 86_400_000).toISOString(), fieldCost: 2000, maxPlayers: 10 },
+    data: { location, date: new Date(Date.now() + 7 * 86_400_000).toISOString(), fieldCost: 2000, maxPlayers },
   })
   expect(response.status()).toBe(201)
   return response.json()
