@@ -1,5 +1,6 @@
 using FulboUY.Application.DTOs.Match;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Permissions;
 using FulboUY.Domain.Entities;
 using FulboUY.Domain.Enums;
 
@@ -21,7 +22,7 @@ public class MatchService : IMatchService
         _profileRepository = profileRepository;
     }
 
-    public async Task<MatchDto> CreateAsync(string location, DateTime date, decimal fieldCost, int maxPlayers)
+    public async Task<MatchDto> CreateAsync(Guid organizerId, string location, DateTime date, decimal fieldCost, int maxPlayers)
     {
         // Validar que la fecha sea futura
         if (date <= DateTime.UtcNow)
@@ -37,95 +38,69 @@ public class MatchService : IMatchService
             Date = date,
             FieldCost = fieldCost,
             MaxPlayers = maxPlayers,
-            Status = MatchStatus.Open
+            Status = MatchStatus.Open,
+            OrganizerId = organizerId
         };
 
         var created = await _matchRepository.CreateAsync(match);
         return MapToDto(created);
     }
 
-    public async Task<MatchDto?> GetByIdAsync(Guid id)
+    public async Task<MatchDto?> GetByIdAsync(Guid id, MatchCaller caller)
     {
         var match = await _matchRepository.GetByIdWithParticipantsAsync(id);
-        return match == null ? null : MapToDto(match);
+        return match != null && MatchPermissions.CanView(match, caller) ? MapToDto(match) : null;
     }
 
-    public async Task<IEnumerable<MatchDto>> GetAllAsync()
+    public async Task<IEnumerable<MatchDto>> GetAllAsync(MatchCaller caller)
     {
         var matches = await _matchRepository.GetAllAsync();
-        return matches.Select(MapToDto);
+        return matches.Where(match => MatchPermissions.CanView(match, caller)).Select(MapToDto);
     }
 
-    public async Task<MatchParticipantDto> JoinMatchAsync(Guid matchId, Guid userId)
+    public async Task<MatchParticipantDto> JoinMatchAsync(Guid matchId, MatchCaller caller)
     {
-        // Obtener el partido con sus participantes
-        var match = await _matchRepository.GetByIdWithParticipantsAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
-
-        // El partido debe estar abierto
-        if (match.Status != MatchStatus.Open)
-            throw new InvalidOperationException("El partido no está disponible para inscripciones.");
-
-        // Obtener el perfil del jugador
-        var profile = await _profileRepository.GetByUserIdAsync(userId)
-            ?? throw new InvalidOperationException("El usuario no tiene un perfil de jugador. Crea tu perfil primero.");
-
-        // Verificar que no esté ya inscripto
-        var alreadyJoined = await _participantRepository.ExistsAsync(matchId, profile.Id);
-        if (alreadyJoined)
-            throw new InvalidOperationException("Ya estás inscripto en este partido.");
-
-        // Crear la inscripción
-        var participant = new MatchParticipant
+        var participant = await _matchRepository.ExecuteLockedAsync(matchId, async () =>
         {
-            MatchId = matchId,
-            PlayerProfileId = profile.Id,
-            TeamNumber = 0,
-            HasPaid = false
-        };
+            var match = MatchPermissions.EnsureCanView(
+                await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
-        var created = await _participantRepository.CreateAsync(participant);
+            // El partido debe estar abierto
+            if (match.Status != MatchStatus.Open)
+                throw new InvalidOperationException("El partido no está disponible para inscripciones.");
 
-        // Contar participantes reales después de la inserción para evitar race conditions
-        var totalParticipants = await _participantRepository.CountByMatchIdAsync(matchId);
-        if (totalParticipants >= match.MaxPlayers)
-        {
-            match.Status = MatchStatus.Full;
-            await _matchRepository.UpdateAsync(match);
-        }
+            return await MatchSignUp.AddPlayerAsync(
+                match, caller.UserId, _profileRepository, _participantRepository, _matchRepository);
+        });
 
-        return new MatchParticipantDto
-        {
-            Id = created.Id,
-            MatchId = created.MatchId,
-            UserId = profile.UserId,
-            PlayerProfileId = created.PlayerProfileId,
-            PlayerName = profile.Name,
-            TeamNumber = created.TeamNumber,
-            HasPaid = created.HasPaid,
-            JoinedAt = created.JoinedAt
-        };
+        return ParticipantMapper.ToDto(participant);
     }
 
-    public async Task<IEnumerable<MatchParticipantDto>> GetParticipantsAsync(Guid matchId)
+    public async Task<IEnumerable<MatchParticipantDto>> GetParticipantsAsync(Guid matchId, MatchCaller caller)
     {
-        // Verificar que el partido existe
-        var match = await _matchRepository.GetByIdAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        // Verificar que el partido existe y que el usuario puede verlo
+        var match = MatchPermissions.EnsureCanView(
+            await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         var participants = await _participantRepository.GetByMatchIdAsync(matchId);
+        var canManage = MatchPermissions.CanManage(match, caller);
 
-        return participants.Select(p => new MatchParticipantDto
-        {
-            Id = p.Id,
-            MatchId = p.MatchId,
-            UserId = p.PlayerProfile?.UserId ?? Guid.Empty,
-            PlayerProfileId = p.PlayerProfileId,
-            PlayerName = p.PlayerProfile?.Name ?? "Desconocido",
-            TeamNumber = p.TeamNumber,
-            HasPaid = p.HasPaid,
-            JoinedAt = p.JoinedAt
-        });
+        return participants.Select(participant => ParticipantMapper.ToDto(participant, includeLevel: canManage));
+    }
+
+    public async Task<MatchParticipantDto> SetParticipantLevelAsync(Guid matchId, Guid participantId, int level, MatchCaller caller)
+    {
+        var match = MatchPermissions.EnsureCanManage(
+            await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
+
+        if (level is < 1 or > 10)
+            throw new ArgumentException("El nivel debe estar entre 1 y 10.");
+
+        var participant = match.Participants.FirstOrDefault(p => p.Id == participantId)
+            ?? throw new KeyNotFoundException("Participante no encontrado.");
+
+        participant.Level = level;
+        return ParticipantMapper.ToDto(await _participantRepository.UpdateAsync(participant), includeLevel: true);
     }
 
     internal static MatchDto MapToDto(Match match) => new()
@@ -137,6 +112,7 @@ public class MatchService : IMatchService
         MaxPlayers = match.MaxPlayers,
         Status = match.Status.ToString(),
         ParticipantCount = match.Participants?.Count ?? 0,
+        OrganizerId = match.OrganizerId,
         CreatedAt = match.CreatedAt
     };
 }

@@ -1,5 +1,6 @@
 using FulboUY.Application.DTOs.Match;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Permissions;
 
 namespace FulboUY.Application.Services;
 
@@ -14,10 +15,10 @@ public class CostSplitService : ICostSplitService
         _participantRepository = participantRepository;
     }
 
-    public async Task<CostSplitDto> GetCostSplitAsync(Guid matchId)
+    public async Task<CostSplitDto> GetCostSplitAsync(Guid matchId, MatchCaller caller)
     {
-        var match = await _matchRepository.GetByIdWithParticipantsAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        var match = MatchPermissions.EnsureCanView(
+            await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         var participants = match.Participants.ToList();
         var playerCount = participants.Count;
@@ -39,11 +40,10 @@ public class CostSplitService : ICostSplitService
         };
     }
 
-    public async Task<MatchParticipantDto> ConfirmPaymentAsync(Guid matchId, Guid participantId)
+    public async Task<MatchParticipantDto> ConfirmPaymentAsync(Guid matchId, Guid participantId, MatchCaller caller)
     {
-        // Verificar que el partido existe
-        var match = await _matchRepository.GetByIdAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        // Verificar que el partido existe y que el usuario puede administrarlo
+        MatchPermissions.EnsureCanManage(await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         // Verificar que el participante existe y pertenece a este partido
         var participant = await _participantRepository.GetByIdAsync(participantId)
@@ -58,22 +58,12 @@ public class CostSplitService : ICostSplitService
         participant.HasPaid = true;
         var updated = await _participantRepository.UpdateAsync(participant);
 
-        return new MatchParticipantDto
-        {
-            Id = updated.Id,
-            MatchId = updated.MatchId,
-            PlayerProfileId = updated.PlayerProfileId,
-            PlayerName = updated.PlayerProfile?.Name ?? "Desconocido",
-            TeamNumber = updated.TeamNumber,
-            HasPaid = updated.HasPaid,
-            JoinedAt = updated.JoinedAt
-        };
+        return ParticipantMapper.ToDto(updated);
     }
 
-    public async Task<IEnumerable<PaymentStatusDto>> GetPaymentStatusAsync(Guid matchId)
+    public async Task<IEnumerable<PaymentStatusDto>> GetPaymentStatusAsync(Guid matchId, MatchCaller caller)
     {
-        var match = await _matchRepository.GetByIdAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        MatchPermissions.EnsureCanView(await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         var participants = await _participantRepository.GetByMatchIdAsync(matchId);
 
@@ -81,7 +71,7 @@ public class CostSplitService : ICostSplitService
         {
             ParticipantId = p.Id,
             PlayerProfileId = p.PlayerProfileId,
-            PlayerName = p.PlayerProfile?.Name ?? "Desconocido",
+            PlayerName = p.DisplayName,
             HasPaid = p.HasPaid
         });
     }

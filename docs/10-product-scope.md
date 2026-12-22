@@ -57,13 +57,13 @@ Candidate beta signals (thresholds are open decision O5):
 
 | Step | What happens | State today |
 | --- | --- | --- |
-| 1 | The organizer creates a match (date, place, 14 spots, court cost). | Exists. **Admin only**, and the `Match` entity has no organizer field (Verified in code). New users are always `Player`; becoming Admin needs a manual database change (Docs say). **Decided (D5):** any registered user organizes; this needs an organizer field on `Match`, ownership checks instead of the global Admin check, and updated tests. |
-| 2 | The organizer shares one link in the group. | **Missing.** `InviteLink` has an entity, repository and migration, but no service or controller (Verified in code). Its `IsUsed` flag implies single use, which does not fit one link shared with 14 people. |
-| 3 | Players join. | API exists: requires login, an open match, a player profile and no earlier sign-up (Verified in code). The frontend has no join-by-link page (routes: login, register, matches, new match, match detail, profile). **Decided (D6):** guests join with a name only; this needs a schema change (a participant without a user account), an endpoint that does not require login, and a multi-use link. |
-| 4 | The app proposes balanced teams. | Exists, Admin only, only when the match is full (Verified in code). See the observation below. |
-| 5 | The app shows the cost per player and tracks who paid. | Exists: court cost divided by players, rounded to 2 decimals; confirming a payment is Admin only (Verified in code). The app does not move money. |
+| 1 | The organizer creates a match (date, place, 14 spots, court cost). | Done on 2026-12-22 (D5): any registered user creates a match and becomes its organizer. Becoming Admin still needs a manual database change. |
+| 2 | The organizer shares one link in the group. | Done on 2026-12-22 (D8): one link for everyone, which the organizer can deactivate. |
+| 3 | Players join. | Done on 2026-12-22 (D6, D7): guests join from the link with only a name; players with an account can join as themselves. The organizer sets each level. |
+| 4 | The app proposes balanced teams. | Done on 2026-12-22 (D7, D11): teams with an even sum of the levels set by the organizer, and the difference shown to the players. Only when the match is full. |
+| 5 | The app shows the cost per player and tracks who paid. | Done on 2026-12-22: court cost divided by players, rounded to 2 decimals; the organizer and Admin mark who paid, guests included. The app does not move money. |
 
-**Observation (from reading the code, not run):** players are sorted by average of four ratings (speed, defense, passing, shooting) and assigned alternately to team 1 and team 2. With 14 players team 1 holds ranks 1, 3, ..., 13, which likely favors team 1 every time. The ratings also do not capture stamina or physical condition. TODO(Juan): confirm with a numeric example before treating it as a defect.
+**Observation (from reading the code, not run):** players are sorted by average of four ratings (speed, defense, passing, shooting) and assigned alternately to team 1 and team 2. With 14 players team 1 holds ranks 1, 3, ..., 13, which likely favors team 1 every time. The ratings also do not capture stamina or physical condition. Confirmed and fixed on 2026-12-22 in M3: on the example in `docs/11-roadmap.md` the difference between sums went from 7 to 1.
 
 ## 6. Out of scope for the MVP
 
@@ -94,7 +94,7 @@ Candidate beta signals (thresholds are open decision O5):
 
 ### Consequences of D5 and D6
 
-- Both need a schema change and an EF migration. No implementation has started.
+- Both need a schema change and an EF migration. D5 is implemented (migration `AddMatchOrganizer`); D6 has not started.
 - Guests have no history. This fits D3 (no statistics) but rules out player history for now.
 - A public link that many people can use needs abuse limits (see O4).
 - The organizer becomes the default source of player level (see O3).
@@ -119,7 +119,7 @@ Verified on 2026-10-15 in this working copy: `dotnet build FulboUY.sln` finished
 Not verified:
 
 - the API and the frontend starting and talking to each other,
-- a real database, migrations applied, and the Docker setup (known blockers per docs),
+- a real database, migrations applied, and the Docker setup (works locally since 2026-12-22, see `docs/13-local-configuration.md`),
 - the full journey from a phone,
 - the JWT lifetime configured for real use,
 - any claim about users or demand.

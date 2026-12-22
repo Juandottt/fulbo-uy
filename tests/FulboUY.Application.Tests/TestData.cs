@@ -1,5 +1,9 @@
+using FulboUY.Application.Interfaces;
+using FulboUY.Application.Permissions;
 using FulboUY.Domain.Entities;
 using FulboUY.Domain.Enums;
+using Moq;
+using Match = FulboUY.Domain.Entities.Match;
 
 namespace FulboUY.Application.Tests;
 
@@ -11,6 +15,10 @@ internal static class TestData
     public const string MatchLocation = "Central Field";
     public const decimal FieldCost = 2400m;
     public const int MaxPlayers = 10;
+
+    public static readonly MatchCaller Admin = new(Guid.NewGuid(), IsAdmin: true);
+
+    public static MatchCaller Player(Guid? userId = null) => new(userId ?? Guid.NewGuid(), IsAdmin: false);
 
     public static User CreateUser(
         Guid? id = null,
@@ -54,7 +62,8 @@ internal static class TestData
         int maxPlayers = MaxPlayers,
         decimal fieldCost = FieldCost,
         DateTime? date = null,
-        IEnumerable<MatchParticipant>? participants = null)
+        IEnumerable<MatchParticipant>? participants = null,
+        Guid? organizerId = null)
     {
         return new Match
         {
@@ -64,6 +73,7 @@ internal static class TestData
             FieldCost = fieldCost,
             MaxPlayers = maxPlayers,
             Status = status,
+            OrganizerId = organizerId,
             Participants = participants?.ToList() ?? []
         };
     }
@@ -88,4 +98,17 @@ internal static class TestData
             JoinedAt = DateTime.UtcNow
         };
     }
+
+    public static MatchParticipant CreateGuest(string name, int? level = null, Guid? matchId = null) => new()
+    {
+        MatchId = matchId ?? Guid.NewGuid(),
+        GuestName = name,
+        Level = level
+    };
+
+    /// <summary>The lock itself is checked against SQL Server in the API tests; here it only runs the action.</summary>
+    public static void RunLockedActions(this Mock<IMatchRepository> repository) =>
+        repository
+            .Setup(matches => matches.ExecuteLockedAsync(It.IsAny<Guid>(), It.IsAny<Func<Task<MatchParticipant>>>()))
+            .Returns((Guid _, Func<Task<MatchParticipant>> action) => action());
 }

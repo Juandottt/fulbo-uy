@@ -1,6 +1,6 @@
 # FulboUY - Roadmap and First Feature Plan
 
-Status: reviewed draft. Date: 2026-10-16. Nothing here is implemented.
+Status: reviewed draft. Date: 2026-10-16. M0, M1 and M2 are done (see their results); the rest is not implemented, except the CI part of M5.
 Scope comes from `docs/10-product-scope.md` (decisions D1-D12). Tooling comes from `docs/12-claude-code-tooling.md`.
 
 Labels: **Verified in code** = read in the source on 2026-10-16, not run. **Proposal** = suggested, not decided. **TODO(Juan)** = needs a decision or a check.
@@ -56,6 +56,65 @@ Accepted by Juan for the verified journey only. Everything below was executed on
 - A rejected token left the user on a page that could not load data.
 
 **Local state kept on purpose:** the verification database stays until Juan agrees on its cleanup.
+
+## M1 result (2026-12-22)
+
+Implemented on `feat/match-organizer`. Executed on one Windows machine with a local SQL Server:
+
+- `dotnet build` with 0 warnings and `dotnet test` with 100 passed, 0 skipped. The API tests check the status table below for organizer, Admin, participant, another user and anonymous.
+- The end-to-end journey passes with a normal user as organizer.
+- The migration `AddMatchOrganizer` applies on an empty database and on one that already had a match. That match kept its data and has no organizer.
+- The API and end-to-end tests now create and drop their own databases.
+
+Known limit, accepted below: until M2 only the organizer and an Admin can join a match.
+
+## M2 result (2026-12-22)
+
+Implemented on `feat/invite-link-guest-join`. Executed on one Windows machine with a local SQL Server:
+
+- `dotnet build` with 0 warnings, `dotnet test` with 137 passed and 0 skipped, and 7 end-to-end tests passed.
+- Guests join with a name and no account. 20 guests arriving at once in a match with 10 spots leave exactly 10 participants; the same test failed before the match row was locked during sign-up.
+- The migration `AddGuestParticipants` keeps the participants and links of a populated database. Undoing it works without guests; with guests it fails and changes nothing, because the old schema cannot store them.
+
+Choices made during implementation:
+
+- The level is one number from 1 to 10, visible only to the organizer and Admin.
+- A guest name cannot repeat inside a match, because it is all that tells two guests apart.
+- A match without a level for some guest cannot be balanced.
+
+For M3: players with a profile still fall back to their self-rated average when the organizer sets no level. Check that against D7. Resolved in M3.
+
+Not verified: the link opened from a real phone (only a phone-sized browser window).
+
+## M3 result (2026-12-22)
+
+Implemented on `fix/team-balancing-fairness`. Executed on one Windows machine with a local SQL Server:
+
+- `dotnet build` with 0 warnings, `dotnet test` with 142 passed and 0 skipped, and 7 end-to-end tests passed.
+- On the example in "Balancing criterion" the difference between sums is 1 (it was 7) and nobody is left without a team.
+- On 500 generated matches of 2 to 22 players the result is never worse than a snake draft.
+
+Choices made during implementation:
+
+- A snake draft, followed by swaps between teams while one reduces the difference. A simulation with random levels from 1 to 10 and 10 players gave an average difference of 1.79 for the draft alone, 0.55 with swaps and 0.51 for the best possible split, so an exhaustive search was not worth its complexity.
+- Only the organizer's level counts (D7). The self-rated average of the profile is no longer used, so every player needs a level, also those with an account.
+- Ties: the same players and levels always give the same teams. Balancing again does not shuffle them.
+- Odd counts: one team has one more player, and the sums are still evened out.
+
+TODO(Juan): confirm the choices for ties and odd counts.
+
+## M4 result (2026-12-22)
+
+Implemented on `feat/organizer-payment-tracking`. M1 had already let the organizer confirm payments, so this milestone checked the journey and fixed what was wrong in the UI. Executed on one Windows machine with a local SQL Server: `dotnet test` with 143 passed and 0 skipped, and 7 end-to-end tests passed.
+
+- The match header rounded the cost per player to whole pesos and could disagree with the cost card. Both now show the amount calculated by the API.
+- After confirming a payment, the list of players kept showing "Pendiente" until a reload.
+- A new API test confirms the payment of a guest.
+
+Known limits:
+
+- A confirmed payment cannot be undone. TODO(Juan): decide whether the organizer needs to correct a mistake before the beta.
+- Until the match is full, the cost per player is the cost divided by the players who already joined, so it goes down as more people join.
 
 ## Base branch
 
@@ -170,4 +229,4 @@ Worked example (arithmetic only, not run against the code). 14 players, level = 
 | Current (alternating) | 9, 8, 7, 6, 5, 4, 3 | 8, 7, 6, 5, 4, 3, 2 | 42 vs 35 | 7 (team averages 6.00 vs 5.00) |
 | Snake draft | 9, 7, 7, 5, 5, 3, 3 | 8, 8, 6, 6, 4, 4, 2 | 39 vs 38 | 1 (team averages 5.57 vs 5.43) |
 
-Expected result for M3 on this input: sum difference of 1 or less and no player left unassigned. Ties and odd player counts need their own cases, to be defined when M3 is planned (TODO(Juan)).
+Expected result for M3 on this input: sum difference of 1 or less and no player left unassigned. Ties and odd player counts need their own cases, decided in "M3 result" and pending confirmation (TODO(Juan)).

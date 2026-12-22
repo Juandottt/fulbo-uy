@@ -1,8 +1,6 @@
-import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { fileURLToPath } from 'node:url'
 import { expect } from '@playwright/test'
-import { connectionString } from './environment.js'
+import { runScript } from './database.js'
 
 export const PASSWORD = 'e2e-only-password'
 
@@ -26,14 +24,24 @@ export async function registerPlayerByApi(request, name, skill = 5) {
   return player
 }
 
+export async function createMatchByApi(request, organizer, location) {
+  const response = await request.post('/api/matches', {
+    headers: organizer.headers,
+    data: { location, date: new Date(Date.now() + 7 * 86_400_000).toISOString(), fieldCost: 2000, maxPlayers: 10 },
+  })
+  expect(response.status()).toBe(201)
+  return response.json()
+}
+
 export async function registerAdmin(request) {
   const admin = await registerByApi(request, 'admin')
-  execFileSync(
-    'pwsh',
-    ['-NoProfile', '-File', fileURLToPath(new URL('./promote-admin.ps1', import.meta.url)), '-Email', admin.email],
-    { env: { ...process.env, E2E_CONNECTION_STRING: connectionString() } },
-  )
+  runScript('./promote-admin.ps1', '-Email', admin.email)
   return admin
+}
+
+export function addParticipants(matchId, players) {
+  const emails = players.map((player) => player.email).join(',')
+  runScript('./add-participants.ps1', '-MatchId', matchId, '-Emails', emails)
 }
 
 export async function login(page, email, password = PASSWORD) {

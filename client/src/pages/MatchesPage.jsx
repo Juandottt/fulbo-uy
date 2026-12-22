@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getMatches } from '../api/matches'
-import { useAuth } from '../context/useAuth'
 import { SkeletonCard } from '../components/Spinner'
 
 const statusColor = {
@@ -57,7 +56,6 @@ export default function MatchesPage() {
   const [matches, setMatches] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const { isAdmin } = useAuth()
 
   useEffect(() => {
     getMatches()
@@ -70,14 +68,12 @@ export default function MatchesPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-white">Partidos</h1>
-        {isAdmin && (
-          <Link
-            to="/matches/new"
-            className="bg-green-600 hover:bg-green-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
-          >
-            + Nuevo partido
-          </Link>
-        )}
+        <Link
+          to="/matches/new"
+          className="bg-green-600 hover:bg-green-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+        >
+          + Nuevo partido
+        </Link>
       </div>
 
       {error && (
@@ -95,7 +91,7 @@ export default function MatchesPage() {
           <div className="text-6xl mb-4 opacity-30">⚽</div>
           <p className="text-gray-400 font-medium mb-1">No hay partidos disponibles</p>
           <p className="text-gray-600 text-sm">
-            {isAdmin ? 'Creá el primero con el botón de arriba.' : 'Volvé más tarde o pedile al admin que cree uno.'}
+            Creá el primero con el botón de arriba.
           </p>
         </div>
       ) : (

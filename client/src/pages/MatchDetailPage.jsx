@@ -3,10 +3,12 @@ import { useParams, useNavigate } from 'react-router-dom'
 import {
   getMatch, getParticipants, joinMatch, getTeams,
   balanceTeams, getCostSplit, getPaymentStatus, confirmPayment,
+  setParticipantLevel,
 } from '../api/matches'
 import { useAuth } from '../context/useAuth'
 import { useToast } from '../components/useToast'
 import { PageSpinner } from '../components/Spinner'
+import InviteLinkPanel from '../components/InviteLinkPanel'
 
 const statusLabel = { Open: 'Abierto', Full: 'Completo', Played: 'Jugado' }
 const statusBadge = {
@@ -19,6 +21,8 @@ function initials(name) {
   if (!name) return '?'
   return name.split(' ').slice(0, 2).map((w) => w[0].toUpperCase()).join('')
 }
+
+const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 const AVATAR_COLORS = [
   'bg-blue-700', 'bg-purple-700', 'bg-pink-700', 'bg-teal-700',
@@ -98,7 +102,8 @@ export default function MatchDetailPage() {
   const handleConfirmPayment = async (participantId) => {
     setPayingId(participantId)
     try {
-      await confirmPayment(id, participantId)
+      const updated = await confirmPayment(id, participantId)
+      setParticipants((current) => current.map((p) => (p.id === participantId ? { ...p, hasPaid: updated.hasPaid } : p)))
       const [cs, ps] = await Promise.all([getCostSplit(id), getPaymentStatus(id)])
       setCostSplit(cs)
       setPaymentStatus(ps)
@@ -110,9 +115,22 @@ export default function MatchDetailPage() {
     }
   }
 
+  const handleLevel = async (participantId, level) => {
+    try {
+      const updated = await setParticipantLevel(id, participantId, level)
+      setParticipants((current) => current.map((p) => (p.id === participantId ? updated : p)))
+      setTeams(await getTeams(id))
+      toast.success('Nivel guardado.')
+    } catch (e) {
+      toast.error(e.message)
+    }
+  }
+
   if (loading) return <PageSpinner />
   if (!match) return <p className="text-red-400 text-center py-12">Partido no encontrado.</p>
 
+  // Presentation only: the API decides who can manage the match.
+  const canManage = isAdmin || match.organizerId === user?.userId
   const isJoined = participants.some((p) => p.userId === user?.userId)
   const fillPct = Math.round((match.participantCount / match.maxPlayers) * 100)
   const progressColor = fillPct >= 100 ? 'bg-yellow-500' : fillPct >= 60 ? 'bg-green-400' : 'bg-green-600'
@@ -151,9 +169,7 @@ export default function MatchDetailPage() {
           </div>
           <div className="bg-gray-800 rounded-lg p-3">
             <p className="text-green-400 font-bold text-lg">
-              ${match.participantCount > 0
-                ? Math.round(match.fieldCost / match.participantCount).toLocaleString('es-UY')
-                : '-'}
+              ${costSplit ? costSplit.costPerPlayer.toLocaleString('es-UY') : '-'}
             </p>
             <p className="text-gray-500 text-xs">Por jugador</p>
           </div>
@@ -192,11 +208,18 @@ export default function MatchDetailPage() {
         )}
       </div>
 
+      {canManage && match.status === 'Open' && <InviteLinkPanel matchId={id} />}
+
       {/* Participants */}
       <div className="bg-gray-900 rounded-xl p-5 border border-gray-800">
         <h2 className="text-white font-semibold mb-4">
           Jugadores inscriptos <span className="text-gray-500 font-normal">({participants.length})</span>
         </h2>
+        {canManage && participants.length > 0 && (
+          <p className="text-gray-400 text-sm mb-4">
+            Poné el nivel de cada uno del 1 al 10, contando su estado físico. Los jugadores no lo ven.
+          </p>
+        )}
         {participants.length === 0 ? (
           <p className="text-gray-500 text-sm">Todavía no hay jugadores inscriptos.</p>
         ) : (
@@ -208,6 +231,17 @@ export default function MatchDetailPage() {
                 </div>
                 <span className="text-gray-200 text-sm flex-1">{p.playerName}</span>
                 <div className="flex items-center gap-2">
+                  {canManage && match.status !== 'Played' && (
+                    <select
+                      aria-label={`Nivel de ${p.playerName}`}
+                      value={p.level ?? ''}
+                      onChange={(e) => handleLevel(p.id, Number(e.target.value))}
+                      className="bg-gray-900 text-white text-sm rounded-lg px-2 py-1 border border-gray-700 focus:border-green-500 focus:outline-none"
+                    >
+                      <option value="" disabled>Nivel</option>
+                      {LEVELS.map((level) => <option key={level} value={level}>{level}</option>)}
+                    </select>
+                  )}
                   {p.teamNumber > 0 && (
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
                       p.teamNumber === 1
@@ -234,7 +268,7 @@ export default function MatchDetailPage() {
         <div className="bg-gray-900 rounded-xl p-5 border border-gray-800">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-white font-semibold">Equipos</h2>
-            {isAdmin && match.status === 'Full' && (
+            {canManage && match.status === 'Full' && (
               <button
                 onClick={handleBalanceTeams}
                 disabled={balancing}
@@ -249,6 +283,9 @@ export default function MatchDetailPage() {
           </div>
           {teams && (teams.team1.players.length > 0 || teams.team2.players.length > 0) ? (
             <div className="grid grid-cols-2 gap-3">
+              <p className="col-span-2 text-gray-300 text-sm">
+                Diferencia de nivel entre los equipos: <strong className="text-white">{teams.skillDifference}</strong>
+              </p>
               {[teams.team1, teams.team2].map((team) => (
                 <div
                   key={team.teamNumber}
@@ -328,7 +365,7 @@ export default function MatchDetailPage() {
                     <span className="text-gray-200 text-sm flex-1">{p.playerName}</span>
                     {p.hasPaid ? (
                       <span className="text-green-400 text-xs font-medium">✓ Pagó</span>
-                    ) : isAdmin && participant ? (
+                    ) : canManage && participant ? (
                       <button
                         onClick={() => handleConfirmPayment(participant.id)}
                         disabled={payingId === participant.id}

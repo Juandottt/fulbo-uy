@@ -9,5 +9,6 @@ public class MatchResponse
     public int MaxPlayers { get; set; }
     public required string Status { get; set; }
     public int ParticipantCount { get; set; }
+    public Guid? OrganizerId { get; set; }
     public DateTime CreatedAt { get; set; }
 }

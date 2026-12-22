@@ -1,0 +1,7 @@
+# Only the backend source goes into the image
+*
+!src
+**/bin
+**/obj
+**/appsettings.Development.json
+**/.env*

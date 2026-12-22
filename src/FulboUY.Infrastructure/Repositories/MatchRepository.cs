@@ -26,6 +26,7 @@ public class MatchRepository : IMatchRepository
     public async Task<IEnumerable<Match>> GetAllAsync() =>
         await _context.Matches
             .Include(m => m.Participants)
+                .ThenInclude(p => p.PlayerProfile)
             .OrderByDescending(m => m.Date)
             .ToListAsync();
 
@@ -43,5 +44,18 @@ public class MatchRepository : IMatchRepository
             _context.Matches.Update(match);
         await _context.SaveChangesAsync();
         return match;
+    }
+
+    public async Task<T> ExecuteLockedAsync<T>(Guid matchId, Func<Task<T>> action)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        // UPDLOCK keeps the match row until the transaction ends: other sign-ups wait here, reads do not
+        await _context.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM Matches WITH (UPDLOCK, ROWLOCK) WHERE Id = {matchId}");
+
+        var result = await action();
+        await transaction.CommitAsync();
+        return result;
     }
 }

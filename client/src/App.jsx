@@ -5,6 +5,7 @@ import PrivateRoute from './components/PrivateRoute'
 import Navbar from './components/Navbar'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import JoinPage from './pages/JoinPage'
 import ProfilePage from './pages/ProfilePage'
 import MatchesPage from './pages/MatchesPage'
 import MatchDetailPage from './pages/MatchDetailPage'
@@ -27,6 +28,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/join/:token" element={<JoinPage />} />
           <Route path="/matches" element={
             <PrivateRoute><Layout><MatchesPage /></Layout></PrivateRoute>
           } />

@@ -79,6 +79,7 @@ builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPlayerProfileService, PlayerProfileService>();
 builder.Services.AddScoped<IMatchService, MatchService>();
+builder.Services.AddScoped<IInvitationService, InvitationService>();
 builder.Services.AddScoped<ITeamBalancingService, TeamBalancingService>();
 builder.Services.AddScoped<ICostSplitService, CostSplitService>();
 builder.Services.AddScoped<IProductService, ProductService>();

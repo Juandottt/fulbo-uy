@@ -22,6 +22,8 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet build FulboUY.sln
+      - name: Start a disposable SQL Server
+        run: bash .github/scripts/start-sql-server.sh API_TEST_CONNECTION_STRING
       - run: dotnet test FulboUY.sln --no-build
 
   client:
@@ -57,18 +59,7 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - name: Start a disposable SQL Server
-        run: |
-          password="Aa1-$(openssl rand -hex 24)"
-          echo "::add-mask::$password"
-          docker run -d --name sql -p 1433:1433 \
-            -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD="$password" \
-            mcr.microsoft.com/mssql/server:2022-latest
-          for _ in $(seq 60); do
-            if docker logs sql 2>&1 | grep -q "Recovery is complete"; then ready=1; break; fi
-            sleep 2
-          done
-          if [ -z "$ready" ]; then docker logs sql; exit 1; fi
-          echo "E2E_CONNECTION_STRING=Server=localhost;Database=FulboUY_E2E;User Id=sa;Password=$password;TrustServerCertificate=True" >> "$GITHUB_ENV"
+        run: bash .github/scripts/start-sql-server.sh E2E_CONNECTION_STRING
       - run: dotnet tool install --global dotnet-ef --version 8.0.32
       - run: npm ci
         working-directory: client

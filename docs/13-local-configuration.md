@@ -57,7 +57,18 @@ Then start the API and the client as the README describes. User secrets are load
 
 Environment variables override file configuration. Use the double-underscore form: `Jwt__Secret`, `ConnectionStrings__DefaultConnection`. In Production the API reads no user-secrets store.
 
-`docker-compose.yml` as written fills `SA_PASSWORD`, `ConnectionStrings__DefaultConnection`, `Jwt__Secret`, `Jwt__Issuer` and `Jwt__Audience` from `${...}` references, and `.env.example` lists the matching placeholder names (Verified in code). Whether Docker was ever run with the old values is **Unknown**: the Docker setup has known blockers and was not executed in this work.
+### Docker Compose
+
+`docker-compose.yml` reads its values from `.env`, which Git ignores; `.env.example` lists them. Compose refuses to start without `DB_PASSWORD` and `JWT_SECRET`. A one-time `migrate` service applies the pending migrations before the API starts.
+
+Executed on 2026-12-22 on one Windows machine with Docker Desktop, with generated credentials and a disposable volume:
+
+- All images build, and the four services start in order.
+- Through the client's address: register, log in, create a match, create its invite link and join as a guest. `/join/<token>` opens directly.
+- The data survives `docker compose down` and `up`, and the migrations are not applied twice.
+- The API and the migrations do not run as root. SQL Server is reachable only from the same machine.
+
+Limits: HTTP only, and the API uses the `sa` account. That is acceptable on a development machine, not for a deployment. Whether Docker was ever run with the old published values is **Unknown**.
 
 ## The published secret: retiring is not revoking
 

@@ -15,6 +15,9 @@ export const joinMatch = (id) =>
 export const getParticipants = (id) =>
   apiClient.get(`/matches/${id}/participants`).then((r) => r.data)
 
+export const setParticipantLevel = (matchId, participantId, level) =>
+  apiClient.put(`/matches/${matchId}/participants/${participantId}/level`, { level }).then((r) => r.data)
+
 export const balanceTeams = (id) =>
   apiClient.post(`/matches/${id}/balance-teams`).then((r) => r.data)
 

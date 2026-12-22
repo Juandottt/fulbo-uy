@@ -1,5 +1,6 @@
 using FulboUY.Application.DTOs.Match;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Permissions;
 using FulboUY.Domain.Enums;
 
 namespace FulboUY.Application.Services;
@@ -15,10 +16,10 @@ public class TeamBalancingService : ITeamBalancingService
         _participantRepository = participantRepository;
     }
 
-    public async Task<TeamsResultDto> BalanceTeamsAsync(Guid matchId)
+    public async Task<TeamsResultDto> BalanceTeamsAsync(Guid matchId, MatchCaller caller)
     {
-        var match = await _matchRepository.GetByIdWithParticipantsAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        var match = MatchPermissions.EnsureCanManage(
+            await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         // El partido debe estar completo para balancear equipos
         if (match.Status == MatchStatus.Open)
@@ -30,34 +31,53 @@ public class TeamBalancingService : ITeamBalancingService
         if (!match.Participants.Any())
             throw new InvalidOperationException("El partido no tiene participantes.");
 
-        // Algoritmo greedy: ordenar por promedio de habilidades (desc), asignar alternando
-        var participantsWithSkill = match.Participants
-            .Where(p => p.PlayerProfile != null)
-            .Select(p => new
-            {
-                Participant = p,
-                AverageSkill = (p.PlayerProfile.Speed + p.PlayerProfile.Defense +
-                                p.PlayerProfile.Passing + p.PlayerProfile.Shooting) / 4.0
-            })
-            .OrderByDescending(x => x.AverageSkill)
-            .ToList();
+        var withoutLevel = match.Participants.Where(p => p.Level == null).Select(p => p.DisplayName).ToList();
+        if (withoutLevel.Count > 0)
+            throw new InvalidOperationException($"Falta el nivel de: {string.Join(", ", withoutLevel)}.");
 
-        // Asignar alternando: jugador 1 → equipo 1, jugador 2 → equipo 2, jugador 3 → equipo 1, etc.
-        for (int i = 0; i < participantsWithSkill.Count; i++)
-        {
-            participantsWithSkill[i].Participant.TeamNumber = (i % 2 == 0) ? 1 : 2;
-            await _participantRepository.UpdateAsync(participantsWithSkill[i].Participant);
-        }
+        AssignTeams(match.Participants);
+        foreach (var participant in match.Participants)
+            await _participantRepository.UpdateAsync(participant);
 
-        return BuildTeamsResult(participantsWithSkill
-            .Select(x => x.Participant)
-            .ToList());
+        return BuildTeamsResult(match.Participants.ToList());
     }
 
-    public async Task<TeamsResultDto> GetTeamsAsync(Guid matchId)
+    /// <summary>
+    /// Snake draft (1-2-2-1), then swaps between teams for as long as one reduces the difference between
+    /// the sums of levels. The result is never worse than the draft, and swaps keep the size of each team.
+    /// </summary>
+    private static void AssignTeams(IEnumerable<Domain.Entities.MatchParticipant> participants)
     {
-        var match = await _matchRepository.GetByIdWithParticipantsAsync(matchId)
-            ?? throw new KeyNotFoundException("Partido no encontrado.");
+        // The id breaks ties, so the same players and levels always give the same teams.
+        var ordered = participants.OrderByDescending(p => p.Level).ThenBy(p => p.Id).ToList();
+        for (var i = 0; i < ordered.Count; i++)
+            ordered[i].TeamNumber = i % 4 is 0 or 3 ? 1 : 2;
+
+        while (true)
+        {
+            var team1 = ordered.Where(p => p.TeamNumber == 1).ToList();
+            var team2 = ordered.Where(p => p.TeamNumber == 2).ToList();
+            var difference = team1.Sum(p => p.Level) - team2.Sum(p => p.Level);
+
+            var best = team1
+                .SelectMany(_ => team2, (one, two) => new
+                {
+                    One = one,
+                    Two = two,
+                    Difference = Math.Abs((difference - 2 * (one.Level - two.Level)) ?? 0)
+                })
+                .MinBy(swap => swap.Difference);
+            if (best == null || best.Difference >= Math.Abs(difference ?? 0)) return;
+
+            best.One.TeamNumber = 2;
+            best.Two.TeamNumber = 1;
+        }
+    }
+
+    public async Task<TeamsResultDto> GetTeamsAsync(Guid matchId, MatchCaller caller)
+    {
+        var match = MatchPermissions.EnsureCanView(
+            await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
 
         return BuildTeamsResult(match.Participants.ToList());
     }
@@ -67,42 +87,24 @@ public class TeamBalancingService : ITeamBalancingService
         var team1 = participants.Where(p => p.TeamNumber == 1).ToList();
         var team2 = participants.Where(p => p.TeamNumber == 2).ToList();
 
-        double avgTeam1 = team1.Any() && team1.All(p => p.PlayerProfile != null)
-            ? team1.Average(p => (p.PlayerProfile.Speed + p.PlayerProfile.Defense +
-                                   p.PlayerProfile.Passing + p.PlayerProfile.Shooting) / 4.0)
-            : 0;
-
-        double avgTeam2 = team2.Any() && team2.All(p => p.PlayerProfile != null)
-            ? team2.Average(p => (p.PlayerProfile.Speed + p.PlayerProfile.Defense +
-                                   p.PlayerProfile.Passing + p.PlayerProfile.Shooting) / 4.0)
-            : 0;
+        var avgTeam1 = team1.Average(p => p.Level) ?? 0;
+        var avgTeam2 = team2.Average(p => p.Level) ?? 0;
 
         return new TeamsResultDto
         {
             Team1 = new TeamDto
             {
                 TeamNumber = 1,
-                Players = team1.Select(MapToParticipantDto),
+                Players = team1.Select(p => ParticipantMapper.ToDto(p)),
                 AverageSkill = Math.Round(avgTeam1, 2)
             },
             Team2 = new TeamDto
             {
                 TeamNumber = 2,
-                Players = team2.Select(MapToParticipantDto),
+                Players = team2.Select(p => ParticipantMapper.ToDto(p)),
                 AverageSkill = Math.Round(avgTeam2, 2)
             },
-            SkillDifference = Math.Round(Math.Abs(avgTeam1 - avgTeam2), 2)
+            SkillDifference = Math.Abs(team1.Sum(p => p.Level) - team2.Sum(p => p.Level) ?? 0)
         };
     }
-
-    private static MatchParticipantDto MapToParticipantDto(Domain.Entities.MatchParticipant p) => new()
-    {
-        Id = p.Id,
-        MatchId = p.MatchId,
-        PlayerProfileId = p.PlayerProfileId,
-        PlayerName = p.PlayerProfile?.Name ?? "Desconocido",
-        TeamNumber = p.TeamNumber,
-        HasPaid = p.HasPaid,
-        JoinedAt = p.JoinedAt
-    };
 }

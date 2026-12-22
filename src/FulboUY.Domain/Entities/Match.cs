@@ -12,7 +12,11 @@ public class Match
     public MatchStatus Status { get; set; } = MatchStatus.Open;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    // Null en los partidos anteriores a esta columna: solo los ve y administra un Admin
+    public Guid? OrganizerId { get; set; }
+
     // Navegación
+    public User? Organizer { get; set; }
     public ICollection<MatchParticipant> Participants { get; set; } = [];
     public ICollection<InviteLink> InviteLinks { get; set; } = [];
 }
