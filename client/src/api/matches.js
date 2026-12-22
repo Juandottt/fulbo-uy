@@ -18,6 +18,9 @@ export const getParticipants = (id) =>
 export const setParticipantLevel = (matchId, participantId, level) =>
   apiClient.put(`/matches/${matchId}/participants/${participantId}/level`, { level }).then((r) => r.data)
 
+export const removeParticipant = (matchId, participantId) =>
+  apiClient.delete(`/matches/${matchId}/participants/${participantId}`)
+
 export const balanceTeams = (id) =>
   apiClient.post(`/matches/${id}/balance-teams`).then((r) => r.data)
 

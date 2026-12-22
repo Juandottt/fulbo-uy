@@ -74,3 +74,42 @@ test('a player with an account logs in from the link and joins as themselves', a
   await expect(playerPage.getByLabel('Nivel de Lucía')).toHaveCount(0)
   await playerContext.close()
 })
+
+test('the organizer replaces a player who cannot come', async ({ page, request }) => {
+  const organizer = await registerPlayerByApi(request, 'Organizador')
+  const match = await createMatchByApi(request, organizer, 'Cancha con una baja')
+  const token = (await openMatchAndCreateLink(page, organizer, match)).split('/').pop()
+  const join = (name) => request.post(`/api/invitations/${token}/guests`, { data: { name } })
+  for (let i = 1; i <= 10; i++) expect((await join(`Invitado ${i}`)).status()).toBe(201)
+  const participants = await (await request.get(`/api/matches/${match.id}/participants`, { headers: organizer.headers })).json()
+  for (const { id } of participants) {
+    const path = `/api/matches/${match.id}/participants/${id}/level`
+    expect((await request.put(path, { headers: organizer.headers, data: { level: 5 } })).ok()).toBe(true)
+  }
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Balancear equipos' }).click()
+  await expect(page.getByText('Diferencia de nivel entre los equipos: 0')).toBeVisible()
+
+  // Cancelling the question changes nothing.
+  const remove = page.getByRole('button', { name: 'Quitar a Invitado 3', exact: true })
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await remove.click()
+  await expect(page.getByText('10/10')).toBeVisible()
+
+  page.once('dialog', (dialog) => {
+    expect(dialog.message()).toContain('Los equipos se borran')
+    return dialog.accept()
+  })
+  await remove.click()
+  await expect(page.getByText('9/10')).toBeVisible()
+  await expect(page.getByText('Abierto', { exact: true })).toBeVisible()
+  await expect(remove).toHaveCount(0)
+  // The same link is still there for the replacement.
+  await expect(linkField(page)).toHaveValue(new RegExp(`/join/${token}$`))
+
+  expect((await join('Suplente')).status()).toBe(201)
+  await page.reload()
+  await expect(page.getByText('Completo', { exact: true })).toBeVisible()
+  await expect(page.getByText('Los equipos aún no fueron balanceados.')).toBeVisible()
+})

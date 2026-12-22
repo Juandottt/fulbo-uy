@@ -16,7 +16,11 @@ public class TeamBalancingService : ITeamBalancingService
         _participantRepository = participantRepository;
     }
 
-    public async Task<TeamsResultDto> BalanceTeamsAsync(Guid matchId, MatchCaller caller)
+    // Locked so that nobody leaves the match between reading its players and saving their teams
+    public Task<TeamsResultDto> BalanceTeamsAsync(Guid matchId, MatchCaller caller) =>
+        _matchRepository.ExecuteLockedAsync(matchId, () => BalanceLockedAsync(matchId, caller));
+
+    private async Task<TeamsResultDto> BalanceLockedAsync(Guid matchId, MatchCaller caller)
     {
         var match = MatchPermissions.EnsureCanManage(
             await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);

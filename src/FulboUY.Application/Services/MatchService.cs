@@ -103,6 +103,31 @@ public class MatchService : IMatchService
         return ParticipantMapper.ToDto(await _participantRepository.UpdateAsync(participant), includeLevel: true);
     }
 
+    public Task RemoveParticipantAsync(Guid matchId, Guid participantId, MatchCaller caller) =>
+        _matchRepository.ExecuteLockedAsync(matchId, async () =>
+        {
+            var match = MatchPermissions.EnsureCanManage(
+                await _matchRepository.GetByIdWithParticipantsAsync(matchId), caller);
+
+            if (match.Status == MatchStatus.Played || match.Date <= DateTime.UtcNow)
+                throw new InvalidOperationException("Solo se puede quitar jugadores antes del partido.");
+
+            var participant = match.Participants.FirstOrDefault(p => p.Id == participantId)
+                ?? throw new KeyNotFoundException("Participante no encontrado.");
+
+            // Quitarlo borraría el registro de un pago ya recibido
+            if (participant.HasPaid)
+                throw new InvalidOperationException("El jugador ya pagó. Deshacé el pago antes de quitarlo.");
+
+            match.Status = MatchStatus.Open;
+            foreach (var player in match.Participants)
+                player.TeamNumber = 0;
+
+            await _participantRepository.DeleteAsync(participant);
+            await _matchRepository.UpdateAsync(match);
+            return participant;
+        });
+
     internal static MatchDto MapToDto(Match match) => new()
     {
         Id = match.Id,

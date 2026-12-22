@@ -43,6 +43,12 @@ public class MatchParticipantRepository : IMatchParticipantRepository
         return participant;
     }
 
+    public async Task DeleteAsync(MatchParticipant participant)
+    {
+        _context.MatchParticipants.Remove(participant);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task<int> CountByMatchIdAsync(Guid matchId) =>
         await _context.MatchParticipants.CountAsync(mp => mp.MatchId == matchId);
 }

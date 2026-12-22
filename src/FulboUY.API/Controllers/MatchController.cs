@@ -137,6 +137,33 @@ public class MatchController : ControllerBase
         }
     }
 
+    /// <summary>Quitar a un participante antes del partido: libera su lugar y borra los equipos armados (organizador o Admin)</summary>
+    [HttpDelete("{id:guid}/participants/{participantId:guid}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(409)]
+    public async Task<IActionResult> RemoveParticipant(Guid id, Guid participantId)
+    {
+        try
+        {
+            await _matchService.RemoveParticipantAsync(id, participantId, GetCaller());
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
+
     /// <summary>Crear el link de invitación, o devolver el que está activo (organizador o Admin)</summary>
     [HttpPost("{id:guid}/invite-link")]
     [ProducesResponseType(typeof(InviteLinkResponse), 200)]

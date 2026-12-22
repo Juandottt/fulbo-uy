@@ -125,13 +125,23 @@ On `feat/undo-payment`, on one Windows machine with a local SQL Server: `dotnet 
 
 Not verified: a real phone, and Docker Compose after these changes.
 
+## Removing a participant (2026-12-22)
+
+Approved by Juan (D13). The organizer or an Admin removes a participant until the match starts. It frees the spot, reopens the match, and clears the teams.
+
+Choices made during implementation:
+
+- Someone with a confirmed payment cannot be removed until the payment is undone, so a record of money received never disappears by accident.
+- Balancing now takes the same lock as joining and removing. Without it, a test that removed a player while the teams were being balanced failed.
+- The invite link is not touched: if it is active, it takes the replacement, and the removed person could join again. The organizer can deactivate it.
+
 ## M5 status (2026-12-22)
 
 CI runs on every PR. Hosting was researched and the code prepared: see `docs/15-deployment.md`. The backend moved to .NET 10 the same day, because support for .NET 8 ended on 2026-11-10. Waiting for Juan: the Azure account, the region, and whether to pay for the B1 plan.
 
 ## M6 status (2026-12-22)
 
-Plan, checklists and feedback questions: see `docs/16-beta-plan.md`. Waiting for the deploy, and for Juan to confirm the thresholds. The second one in D12 cannot fail as written, and the third one is not stored by the app.
+Plan, checklists and feedback questions: see `docs/16-beta-plan.md`. Waiting for the deploy, for a start date and for the first organizers. The second threshold was replaced (D14).
 
 ## Base branch
 

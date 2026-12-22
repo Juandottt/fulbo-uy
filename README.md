@@ -21,13 +21,14 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Product CRUD / US15 | ✅ Backend implementado |
 | Links de invitación (invitados sin cuenta, solo con su nombre) | ✅ Implementado |
 | Nivel de cada jugador, puesto por el organizador | ✅ Implementado |
+| Quitar a un jugador antes del partido (libera su lugar) | ✅ Implementado |
 | Roles Admin/Jugador | ✅ Implementado |
 | Frontend React (páginas principales) | 🚧 En progreso |
 | Admin Management | ❌ No iniciado |
 | Deploy en producción | ❌ Pendiente (ver [docs/15-deployment.md](docs/15-deployment.md)) |
-| Tests unitarios backend | ✅ 80 tests pasando |
-| Tests end-to-end (Playwright) | ✅ 8 tests pasando, uno en tamaño de celular |
-| Tests de la API (permisos, invitaciones, pagos y arranque) | ✅ 75 tests pasando |
+| Tests unitarios backend | ✅ 82 tests pasando |
+| Tests end-to-end (Playwright) | ✅ 9 tests pasando, uno en tamaño de celular |
+| Tests de la API (permisos, invitaciones, pagos y arranque) | ✅ 85 tests pasando |
 
 ---
 
@@ -122,6 +123,7 @@ fulbouy/
 | GET | `/api/invitations/{token}` | Ver el partido de una invitación | No (token del link) |
 | POST | `/api/invitations/{token}/guests` | Anotarse como invitado | No (token del link) |
 | PUT | `/api/matches/{id}/participants/{participantId}/level` | Poner el nivel de un jugador | Organizador o Admin |
+| DELETE | `/api/matches/{id}/participants/{participantId}` | Quitar a un jugador antes del partido | Organizador o Admin |
 | POST | `/api/matches/{id}/balance-teams` | Generar equipos | Organizador o Admin |
 | POST | `/api/matches/{id}/participants/{participantId}/pay` | Confirmar un pago | Organizador o Admin |
 | DELETE | `/api/matches/{id}/participants/{participantId}/pay` | Deshacer un pago confirmado por error | Organizador o Admin |

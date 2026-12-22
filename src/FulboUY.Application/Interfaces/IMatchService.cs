@@ -11,4 +11,7 @@ public interface IMatchService
     Task<MatchParticipantDto> JoinMatchAsync(Guid matchId, MatchCaller caller);
     Task<IEnumerable<MatchParticipantDto>> GetParticipantsAsync(Guid matchId, MatchCaller caller);
     Task<MatchParticipantDto> SetParticipantLevelAsync(Guid matchId, Guid participantId, int level, MatchCaller caller);
+
+    /// <summary>Frees the spot of someone who will not play, and clears the teams because they no longer match the players.</summary>
+    Task RemoveParticipantAsync(Guid matchId, Guid participantId, MatchCaller caller);
 }

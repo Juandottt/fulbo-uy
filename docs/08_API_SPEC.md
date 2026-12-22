@@ -34,6 +34,7 @@ All protected endpoints require a Bearer JWT. Admin endpoints require the `Admin
 | POST | `/api/matches/{id}/participants/{participantId}/pay` | Can manage | Confirm payment |
 | DELETE | `/api/matches/{id}/participants/{participantId}/pay` | Can manage | Undo a payment confirmed by mistake; `409` when there is none |
 | PUT | `/api/matches/{id}/participants/{participantId}/level` | Can manage | Set a participant's level: `{ "level": 1-10 }` |
+| DELETE | `/api/matches/{id}/participants/{participantId}` | Can manage | Remove a participant before the match; `204`. Reopens the match and clears the teams. `409` when they already paid, or once the match started |
 | POST | `/api/matches/{id}/invite-link` | Can manage | Create the invite link, or return the active one |
 | GET | `/api/matches/{id}/invite-link` | Can manage | Get the active link; `204` when there is none |
 | DELETE | `/api/matches/{id}/invite-link` | Can manage | Deactivate the link; `204` |
