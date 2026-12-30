@@ -62,17 +62,22 @@ test('while the database wakes up, the organizer sees that the app is working', 
   })
   await login(page, organizer.email)
 
-  await expect(page.getByRole('status').first()).toBeVisible()
+  await expect(page.getByText('Cargando...')).toBeVisible()
   wake()
   await expect(page.getByText(match.location).first()).toBeVisible()
 })
 
-test('without a connection, the message is in Spanish', async ({ page }) => {
+test('without a connection, or when the host stops the app, the message is in Spanish', async ({ page }) => {
   await page.route('**/api/auth/login', (route) => route.abort('internetdisconnected'))
   await page.goto('/login')
   await page.getByLabel('Email').fill('a@example.com')
   await page.getByLabel('Contraseña').fill('una-clave-larga')
   await page.getByRole('button', { name: 'Ingresar' }).click()
 
-  await expect(page.getByRole('alert')).toContainText('conexión')
+  await expect(page.getByRole('alert')).toContainText('Revisá tu conexión')
+
+  // What App Service answers by itself when the free plan runs out
+  await page.route('**/api/auth/login', (route) => route.fulfill({ status: 403, contentType: 'text/html', body: '<h1>Error 403 - This web app is stopped.</h1>' }))
+  await page.getByRole('button', { name: 'Ingresar' }).click()
+  await expect(page.getByRole('alert')).toHaveText('La app no pudo responder. Probá de nuevo en un rato.')
 })
