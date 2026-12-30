@@ -46,7 +46,7 @@ public class PlayerProfileController : ControllerBase
     [ProducesResponseType(404)]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var result = await _profileService.GetByIdAsync(id);
+        var result = await _profileService.GetByIdAsync(id, GetUserId());
         return result == null ? NotFound() : Ok(MapToResponse(result));
     }
 

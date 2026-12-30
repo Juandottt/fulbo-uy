@@ -6,7 +6,8 @@ public interface IMatchRepository
 {
     Task<Match?> GetByIdAsync(Guid id);
     Task<Match?> GetByIdWithParticipantsAsync(Guid id);
-    Task<IEnumerable<Match>> GetAllAsync();
+    /// <summary>All the matches, or only those this user organizes or plays.</summary>
+    Task<IEnumerable<Match>> GetAllAsync(Guid? visibleTo = null);
     Task<Match> CreateAsync(Match match);
     Task<Match> UpdateAsync(Match match);
 

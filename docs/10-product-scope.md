@@ -13,7 +13,7 @@ Every claim carries one label:
 - **Verified in code**: read in the source on 2026-10-15. Reading is not running.
 - **Docs say**: stated in repository documents, not re-checked.
 
-Nothing here claims users, demand or a working deployment.
+Nothing here claims users or demand. The app was deployed for the pilot on 2026-12-22 (`docs/21-azure-deployment.md`).
 
 ## 1. Problem
 
@@ -95,6 +95,10 @@ Candidate beta signals (thresholds are open decision O5):
 | D14 | 2026-12-22 | Threshold (2) of D12 becomes: at least half of the participants entered their own name. The original could not fail, because the link is almost the only way to join. |
 | D15 | 2026-12-22 | The organizer can swap players between teams. The size of each team does not change, and the app remembers whether the teams differ from its proposal. |
 | D16 | 2026-12-22 | The screens follow design D (`docs/17-frontend-redesign.md`): money first, then the teams on a pitch without positions, then players and payments. Two or three organizers try the app in a pilot before the formal beta. |
+| D17 | 2026-12-22 | The scope of the MVP is frozen until the pilot ends. Only fixes go in; ideas from the pilot are written down, not built. |
+| D18 | 2026-12-22 | The pilot runs on App Service F1 and the Azure SQL free offer in South Africa North, because the nearer regions refuse new SQL servers for this subscription. Accepted: more latency, and that the region of the free database may be permanent. No upgrade to pay-as-you-go. |
+| D19 | 2026-12-30 | Two exceptions to D17: a privacy notice accepted before storing data, and limits on login, register and guest attempts. The second replaces the part of D8 about not having a limit per IP. |
+| D20 | 2026-12-30 | Hardening before the pilot, without new features: the fixes of `docs/24-security-audit.md`. The pilot is only for people aged 18 or older, and all its data is deleted by 2027-04-25. |
 
 ### Consequences of D5 and D6
 

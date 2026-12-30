@@ -54,7 +54,7 @@ public class MatchService : IMatchService
 
     public async Task<IEnumerable<MatchDto>> GetAllAsync(MatchCaller caller)
     {
-        var matches = await _matchRepository.GetAllAsync();
+        var matches = await _matchRepository.GetAllAsync(visibleTo: caller.IsAdmin ? null : caller.UserId);
         return matches.Where(match => MatchPermissions.CanView(match, caller)).Select(MapToDto);
     }
 

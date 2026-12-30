@@ -1,4 +1,4 @@
-import Spinner from './Spinner'
+import Spinner, { SlowNotice } from './Spinner'
 
 export function Field({ id, label, ...input }) {
   return (
@@ -11,10 +11,13 @@ export function Field({ id, label, ...input }) {
 
 export function SubmitButton({ busy, busyLabel, children, className = 'btn-primary' }) {
   return (
-    <button type="submit" disabled={busy} className={`btn w-full ${className}`}>
-      {busy && <Spinner />}
-      {busy ? busyLabel : children}
-    </button>
+    <>
+      <button type="submit" disabled={busy} className={`btn w-full ${className}`}>
+        {busy && <Spinner />}
+        {busy ? busyLabel : children}
+      </button>
+      {busy && <SlowNotice />}
+    </>
   )
 }
 

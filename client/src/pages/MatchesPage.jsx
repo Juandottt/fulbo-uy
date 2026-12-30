@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { getMatches } from '../api/matches'
 import { FormError } from '../components/Form'
 import MatchStatus from '../components/match/MatchStatus'
-import { SkeletonCard } from '../components/Spinner'
+import { SkeletonCard, SlowNotice } from '../components/Spinner'
 import { formatDate, formatMoney } from '../utils/format'
 
 function MatchCard({ match }) {
@@ -52,8 +52,11 @@ export default function MatchesPage() {
       <FormError message={error} />
 
       {loading ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {[1, 2, 3, 4].map((i) => <SkeletonCard key={i} />)}
+        <div className="space-y-3">
+          <SlowNotice label="Cargando..." />
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[1, 2, 3, 4].map((i) => <SkeletonCard key={i} />)}
+          </div>
         </div>
       ) : !error && matches.length === 0 ? (
         <div className="pitch rounded-xl p-2.5 text-white text-center">

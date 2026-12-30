@@ -155,7 +155,7 @@ public class RemoveParticipantTests
         _organizer.Client.PostAsync($"/api/matches/{_matchId}/balance-teams", null);
 
     private Task<HttpResponseMessage> JoinAsync(string name) =>
-        CreateAnonymousClient().PostAsJsonAsync($"/api/invitations/{_token}/guests", new { name });
+        CreateAnonymousClient().PostAsJsonAsync($"/api/invitations/{_token}/guests", new { name, privacyVersion = TestApi.PrivacyVersion });
 
     private Task ChangeMatchAsync(Action<Match> change) => WithDatabaseAsync(async database =>
     {

@@ -87,13 +87,38 @@ builder.Services.AddScoped<ITeamBalancingService, TeamBalancingService>();
 builder.Services.AddScoped<ICostSplitService, CostSplitService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 
+builder.AddAttemptLimits();
+
+// Only the files of the client: compressing answers that mix secrets with what a visitor writes can reveal them
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.MimeTypes = ["text/html", "text/css", "text/javascript", "image/svg+xml"];
+});
+
+builder.WebHost.ConfigureKestrel(server =>
+{
+    // The largest request is a form with a few fields
+    server.Limits.MaxRequestBodySize = 64 * 1024;
+    server.AddServerHeader = false;
+});
+
 var app = builder.Build();
+
+app.UseVisitorAddress();
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+else
+{
+    app.UseHsts();
+}
+
+// After Swagger, whose page needs scripts that this forbids
+app.UseBrowserProtection();
 
 app.UseMiddleware<FulboUY.API.Middleware.GlobalExceptionMiddleware>();
 app.UseHttpsRedirection();
@@ -105,11 +130,16 @@ var clientFiles = new StaticFileOptions
     {
         // The page names the scripts of its own build, so the browser must ask if there is a newer one
         if (context.File.Name == "index.html") context.Context.Response.Headers.CacheControl = "no-cache";
+        // The name of these changes with their content
+        else if (context.Context.Request.Path.StartsWithSegments("/assets"))
+            context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
     }
 };
+app.UseResponseCompression();
 app.UseDefaultFiles();
 app.UseStaticFiles(clientFiles);
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

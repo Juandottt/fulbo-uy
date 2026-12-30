@@ -11,7 +11,7 @@ public class CreateMatchRequest
     [Required]
     public DateTime Date { get; set; }
 
-    [Range(0.01, double.MaxValue, ErrorMessage = "El precio debe ser mayor a cero.")]
+    [Range(0.01, 1_000_000, ErrorMessage = "El precio debe ser mayor a cero y de hasta 1.000.000.")]
     public decimal FieldCost { get; set; }
 
     [Range(10, 22, ErrorMessage = "El máximo de jugadores debe estar entre 10 y 22.")]

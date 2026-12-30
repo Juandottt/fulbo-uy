@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using FulboUY.Application.DTOs.Auth;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Privacy;
 using FulboUY.Application.Settings;
 using FulboUY.Domain.Entities;
 using FulboUY.Domain.Enums;
@@ -17,14 +18,23 @@ public class AuthService : IAuthService
     private readonly JwtSettings _jwtSettings;
     private static readonly JwtSecurityTokenHandler TokenHandler = new();
 
+    // BCrypt ignores what comes after this
+    private const int MaxPasswordBytes = 72;
+    // Nobody's password. Checking it takes as long as a real one, so the time does not tell which emails exist
+    private static readonly string UnusedHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString());
+
     public AuthService(IUserRepository userRepository, IOptions<JwtSettings> jwtSettings)
     {
         _userRepository = userRepository;
         _jwtSettings = jwtSettings.Value;
     }
 
-    public async Task<AuthResultDto> RegisterAsync(string email, string password)
+    public async Task<AuthResultDto> RegisterAsync(string email, string password, string? privacyVersion)
     {
+        PrivacyNotice.EnsureAccepted(privacyVersion);
+        if (Encoding.UTF8.GetByteCount(password) > MaxPasswordBytes)
+            throw new ArgumentException("La contraseña es demasiado larga: usá hasta 72 letras o números.");
+
         // Verificar si el email ya existe
         if (await _userRepository.ExistsAsync(email))
             throw new InvalidOperationException("El email ya está registrado.");
@@ -33,7 +43,9 @@ public class AuthService : IAuthService
         {
             Email = email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
-            Role = UserRole.Player
+            Role = UserRole.Player,
+            PrivacyVersion = privacyVersion,
+            PrivacyAcceptedAt = DateTime.UtcNow
         };
 
         await _userRepository.CreateAsync(user);
@@ -42,10 +54,9 @@ public class AuthService : IAuthService
 
     public async Task<AuthResultDto> LoginAsync(string email, string password)
     {
-        var user = await _userRepository.GetByEmailAsync(email)
-            ?? throw new UnauthorizedAccessException("Credenciales inválidas.");
+        var user = await _userRepository.GetByEmailAsync(email);
 
-        if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
+        if (!BCrypt.Net.BCrypt.Verify(password, user?.PasswordHash ?? UnusedHash) || user == null)
             throw new UnauthorizedAccessException("Credenciales inválidas.");
 
         return GenerateToken(user);

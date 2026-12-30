@@ -1,9 +1,53 @@
 # FulboUY - Roadmap and First Feature Plan
 
-Status: reviewed draft. Date: 2026-10-16. M0 to M4 are done (see their results). The screens were redesigned (`docs/17-frontend-redesign.md`). M5 is prepared but nothing is deployed; M6 is prepared but has not started.
+Status: updated on 2026-12-30. The next section is the current roadmap; the rest is the plan and the results of each milestone, kept as history.
 Scope comes from `docs/10-product-scope.md` (decisions D1-D12). Tooling comes from `docs/12-claude-code-tooling.md`.
 
 Labels: **Verified in code** = read in the source on 2026-10-16, not run. **Proposal** = suggested, not decided. **TODO(Juan)** = needs a decision or a check.
+
+## Current roadmap (2026-12-30)
+
+**State: waiting for the pilot. Development is stopped** until the steps of `docs/27-owner-checklist.md` are done. The scope is frozen until the pilot ends (D17). What comes next is evidence from real matches, not features.
+
+### Completed
+
+| What | Where |
+| --- | --- |
+| M0 to M4: the whole match journey, with an organizer, an invite link, balancing and payments | Results below |
+| Undo a payment, remove a participant, swap players, new screens | Results below, `docs/17-frontend-redesign.md` |
+| M5: deployed on Azure at 0 USD, with a rollback that was practised | `docs/21-azure-deployment.md` |
+| Privacy notice and limits on attempts (D19): built and tested, **not deployed** | `docs/22-security-privacy-review.md` |
+| Security audit and fixes, reproducible package, privacy dossier, incident guide (D20): **not deployed** | `docs/24-security-audit.md` to `docs/27-owner-checklist.md` |
+| Audit a week later: app available, 0 USD, all tests passing | `docs/21-azure-deployment.md`, `docs/22-security-privacy-review.md` |
+
+### Pilot requirements, in order
+
+Every decision and personal step of Juan is in `docs/27-owner-checklist.md`.
+
+| # | What | Who | Done when |
+| --- | --- | --- | --- |
+| 1 | Finish the notice, which still needs an address that is not Juan's home (`docs/23-urcdp-inquiry.md`), and deploy (`docs/20-release-checklist.md`, section 7) | Juan approves the text; then the deploy | The new version is on the public address and checked |
+| 2 | Send the inquiry to the regulator (`docs/23-urcdp-inquiry.md`), then register the database, and review and sign the draft of the impact assessment (`docs/25-privacy-dossier.md`) | Juan | There is an answer, and what it asks for is done |
+| 3 | Juan's account is registered and set as Admin | Juan registers; then one change in the database | He sees the matches of others |
+| 4 | Real Android and iPhone (`docs/20-release-checklist.md`, section 2) | Juan | The table is complete, and what failed is fixed |
+| 5 | Rehearsal, and then one real match of Juan's group (`docs/16-beta-plan.md`) | Juan | The match meets the list of a successful one |
+| 6 | Pilot with 2 or 3 organizers (`docs/19-beta-onboarding.md`) | Juan | Each one organized 2 matches, or said why not |
+
+Steps 3 and 4 do not depend on 2: they use Juan's own data and invented names. Doing them after 1 avoids repeating them. Steps 5 and 6 bring data of other people.
+
+After the pilot: the formal beta, 4 weeks with at least 3 organizers other than Juan. The Azure subscription ends on 2027-04-25, so the beta has to end, or the subscription be renewed, before that date.
+
+### Future features: not approved
+
+None of these is planned. The pilot counts how often each situation happens, and that decides.
+
+- Edit or cancel a match, or change the number of players.
+- Recover a password, and sessions longer than 24 hours.
+- Balance the teams before the match is full.
+- A participant who leaves by themselves or corrects their name.
+- Reminders and a waiting list (D9).
+- A user deletes their own account. Until then the author does it by hand (`docs/22-security-privacy-review.md`).
+- Admin screens, a product screen, statistics, online payments (`docs/10-product-scope.md`, section 6).
 
 ## Milestones
 
@@ -147,17 +191,17 @@ Choices made during implementation:
 
 ## M5 status (2026-12-22)
 
-CI runs on every PR. Hosting was researched and the code prepared: see `docs/15-deployment.md`. The backend moved to .NET 10 the same day, because support for .NET 8 ended on 2026-11-10. Waiting for Juan: the Azure account, the region, and whether to pay for the B1 plan.
+CI runs on every PR. Hosting was researched and the code prepared: see `docs/15-deployment.md`. The backend moved to .NET 10 the same day, because support for .NET 8 ended on 2026-11-10.
 
-The deployment was rehearsed on Linux containers, not on Azure. The results are in the same document.
+Deployed on Azure on the free plans, in South Africa North, and verified on the public address: see `docs/21-azure-deployment.md`. Pending: real phones.
 
 ## Frontend redesign (2026-12-22)
 
-A separate phase, prepared and not started: see `docs/17-frontend-redesign.md`. Waiting for Juan to pick a visual direction.
+Done with direction D (D16): see `docs/17-frontend-redesign.md`.
 
 ## M6 status (2026-12-22)
 
-Plan, checklists and feedback questions: see `docs/16-beta-plan.md`. Waiting for the deploy, for a start date and for the first organizers. The second threshold was replaced (D14).
+Plan, checklists and feedback questions: see `docs/16-beta-plan.md`. Waiting for the test on real phones, for a start date and for the first organizers. The second threshold was replaced (D14).
 
 ## Base branch
 

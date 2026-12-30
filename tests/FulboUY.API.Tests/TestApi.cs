@@ -1,7 +1,11 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Reflection;
 using System.Security.Cryptography;
+using FulboUY.API.Configuration;
 using FulboUY.API.DTOs.Auth;
+using FulboUY.API.DTOs.Match;
+using FulboUY.Application.Privacy;
 using FulboUY.Domain.Entities;
 using FulboUY.Domain.Enums;
 using FulboUY.Infrastructure.Data;
@@ -22,6 +26,8 @@ public static class TestApi
 {
     internal const string ConnectionStringVariable = "API_TEST_CONNECTION_STRING";
     internal const string ClientPage = "<!doctype html><title>FulboUY test client</title>";
+    internal static readonly string ClientScript = string.Concat(Enumerable.Repeat("console.log('test');\n", 200));
+    internal const string PrivacyVersion = PrivacyNotice.CurrentVersion;
     private const string Password = "api-tests-only-password";
 
     private static WebApplicationFactory<Program>? _factory;
@@ -48,6 +54,8 @@ public static class TestApi
         // Stands in for the built client.
         _webRoot = Directory.CreateTempSubdirectory("fulbouy-client-");
         await File.WriteAllTextAsync(Path.Combine(_webRoot.FullName, "index.html"), ClientPage);
+        _webRoot.CreateSubdirectory("assets");
+        await File.WriteAllTextAsync(Path.Combine(_webRoot.FullName, "assets", "app-1a2b3c.js"), ClientScript);
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
@@ -56,6 +64,8 @@ public static class TestApi
             builder.UseWebRoot(_webRoot.FullName);
             builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
             builder.UseSetting("Jwt:Secret", Convert.ToBase64String(RandomNumberGenerator.GetBytes(48)));
+            // The tests share one address and create many accounts; AttemptLimitTests uses the real limits.
+            SetLimits(builder, _ => 100_000);
         });
 
         await WithDatabaseAsync(database => database.Database.MigrateAsync());
@@ -78,11 +88,36 @@ public static class TestApi
 
     internal static HttpClient CreateAnonymousClient() => _factory!.CreateClient();
 
+    /// <summary>Another copy of the API on the same database, with the limits of production and its own counters.</summary>
+    internal static WebApplicationFactory<Program> WithRealLimits(bool onAppService = true) =>
+        _factory!.WithWebHostBuilder(builder =>
+        {
+            var limits = new AttemptLimits();
+            SetLimits(builder, limit => (int)limit.GetValue(limits)!);
+            if (onAppService) builder.UseSetting("WEBSITE_SITE_NAME", "tests");
+        });
+
+    private static void SetLimits(IWebHostBuilder builder, Func<PropertyInfo, int> value)
+    {
+        foreach (var limit in typeof(AttemptLimits).GetProperties())
+            builder.UseSetting($"{AttemptLimits.Section}:{limit.Name}", value(limit).ToString());
+    }
+
+    /// <summary>A new match with an active link.</summary>
+    internal static async Task<(Guid MatchId, Guid Token)> CreateInvitationAsync(int maxPlayers = 10)
+    {
+        var organizer = (await SignUpAsync("Organizador")).Client;
+        var match = await ReadAsync<MatchResponse>(await organizer.PostAsJsonAsync(
+            "/api/matches", new { location = "Cancha", date = DateTime.UtcNow.AddDays(7), fieldCost = 1000, maxPlayers }));
+        var link = await ReadAsync<InviteLinkResponse>(await organizer.PostAsync($"/api/matches/{match.Id}/invite-link", null));
+        return (match.Id, link.Token);
+    }
+
     /// <summary>Registers a user with a player profile and returns a client signed in as that user.</summary>
     internal static async Task<TestUser> SignUpAsync(string name, UserRole role = UserRole.Player)
     {
         var client = CreateAnonymousClient();
-        var credentials = new { email = $"{Guid.NewGuid():N}@example.com", password = Password };
+        var credentials = new { email = $"{Guid.NewGuid():N}@example.com", password = Password, privacyVersion = PrivacyVersion };
         var registered = await ReadAsync<AuthResponse>(await client.PostAsJsonAsync("/api/auth/register", credentials));
 
         var profile = new PlayerProfile

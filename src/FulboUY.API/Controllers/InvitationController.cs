@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using FulboUY.API.Configuration;
 using FulboUY.API.DTOs.Match;
 using FulboUY.Application.DTOs.Match;
 using FulboUY.Application.Interfaces;
@@ -55,12 +56,14 @@ public class InvitationController : ControllerBase
     /// <summary>Anotarse como invitado, solo con el nombre</summary>
     [HttpPost("guests")]
     [AllowAnonymous]
+    [LimitAttempts(Attempt.Join)]
+    [ProducesResponseType(429)]
     [ProducesResponseType(typeof(MatchParticipantResponse), 201)]
     [ProducesResponseType(400)]
     [ProducesResponseType(404)]
     [ProducesResponseType(409)]
     public Task<IActionResult> JoinAsGuest(Guid token, [FromBody] JoinAsGuestRequest request) =>
-        JoinAsync(() => _invitationService.JoinAsGuestAsync(token, request.Name));
+        JoinAsync(() => _invitationService.JoinAsGuestAsync(token, request.Name, request.PrivacyVersion));
 
     /// <summary>Anotarse con la cuenta propia</summary>
     [HttpPost("players")]

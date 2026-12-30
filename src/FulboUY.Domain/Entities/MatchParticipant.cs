@@ -20,6 +20,10 @@ public class MatchParticipant
     public bool HasPaid { get; set; } = false;
     public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
 
+    // Prueba de la aceptación del aviso de privacidad; solo para invitados, la cuenta guarda la suya
+    public string? PrivacyVersion { get; set; }
+    public DateTime? PrivacyAcceptedAt { get; set; }
+
     // Navegación
     public Match Match { get; set; } = null!;
     public PlayerProfile? PlayerProfile { get; set; }

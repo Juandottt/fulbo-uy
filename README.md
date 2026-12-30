@@ -1,6 +1,6 @@
 # FulboUY
 
-**Estado:** MVP implementado y probado en local; todavía sin deploy ni usuarios reales
+**Estado:** MVP implementado y desplegado en Azure para un piloto; todavía sin usuarios reales
 
 API REST + interfaz React para organizar partidos de fútbol amateur en Uruguay.
 Permite registrar jugadores, crear partidos, dividir costos y generar equipos equilibrados automáticamente.
@@ -26,10 +26,12 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Roles Admin/Jugador | ✅ Implementado |
 | Frontend React (páginas principales) | ✅ Implementado; falta probarlo en un celular real |
 | Admin Management | ❌ No iniciado |
-| Deploy en producción | ❌ Pendiente (ver [docs/15-deployment.md](docs/15-deployment.md)) |
+| Deploy del piloto en Azure, en planes gratuitos | ✅ Desplegado (ver [docs/21-azure-deployment.md](docs/21-azure-deployment.md)) |
 | Tests unitarios backend | ✅ 83 tests pasando |
-| Tests end-to-end (Playwright) | ✅ 12 tests pasando, dos en tamaño de celular con control automático de accesibilidad |
-| Tests de la API (permisos, invitaciones, pagos y arranque) | ✅ 94 tests pasando |
+| Aviso de privacidad con aceptación, y límite de intentos de ingreso | ✅ Implementado; todavía sin desplegar |
+| Auditoría de seguridad ([docs/24-security-audit.md](docs/24-security-audit.md)) | ✅ Hecha, con sus correcciones; todavía sin desplegar |
+| Tests end-to-end (Playwright) | ✅ 21 tests pasando sobre el mismo paquete que se despliega, dos en tamaño de celular con control automático de accesibilidad |
+| Tests de la API (permisos, invitaciones, pagos, privacidad, límites y arranque) | ✅ 125 tests pasando |
 
 ---
 
@@ -41,7 +43,7 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | **Frontend** | React 19, JavaScript, TailwindCSS, Vite |
 | **Base de datos** | SQL Server (EF Core, migraciones) |
 | **Autenticación** | JWT Bearer tokens, BCrypt |
-| **DevOps** | Docker, Docker Compose |
+| **DevOps** | GitHub Actions (CI), Azure App Service y Azure SQL, Docker Compose (uso local) |
 | **Documentación** | Swagger / OpenAPI |
 
 ---
@@ -153,13 +155,15 @@ fulbouy/
 - [ ] Definir si un producto inactivo debe devolver `404` por ID para usuarios no Admin
 - [ ] Agregar tests de API para Product y perfiles
 - [ ] Implementar Admin Management
-- [ ] Deploy en producción
+- [x] Deploy del piloto en Azure, en planes gratuitos ([resultado](docs/21-azure-deployment.md))
+- [ ] Probar en teléfonos reales
+- [ ] Desplegar el aviso de privacidad y los límites, y resolver las consultas legales, antes de invitar a otros grupos ([revisión](docs/22-security-privacy-review.md))
 
 ## Documentación
 
 - [Project overview](docs/00_PROJECT_OVERVIEW.md)
 - [User stories](docs/05_USER_STORIES.md)
-- [Roadmap](docs/06_ROADMAP.md)
+- [Roadmap](docs/11-roadmap.md)
 - [API specification](docs/08_API_SPEC.md)
 - [Test strategy](docs/09_TEST_STRATEGY.md)
 - [Deployment](docs/15-deployment.md)
@@ -167,7 +171,10 @@ fulbouy/
 - [Frontend redesign](docs/17-frontend-redesign.md)
 - [Azure procedure](docs/18-azure-procedure.md)
 - [Beta onboarding](docs/19-beta-onboarding.md)
-- [Current handoff](HANDOFF.md)
+- [Release checklist](docs/20-release-checklist.md)
+- [Azure deployment](docs/21-azure-deployment.md)
+- [Security and privacy review](docs/22-security-privacy-review.md)
+- Históricos, de julio de 2026: [handoff](HANDOFF.md) y [roadmap anterior](docs/06_ROADMAP.md)
 
 ---
 

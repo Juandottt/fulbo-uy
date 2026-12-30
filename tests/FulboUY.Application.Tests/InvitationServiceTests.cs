@@ -1,5 +1,6 @@
 using FluentAssertions;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Privacy;
 using FulboUY.Application.Services;
 using FulboUY.Domain.Entities;
 using FulboUY.Domain.Enums;
@@ -117,7 +118,7 @@ public class InvitationServiceTests
         var service = CreateService();
 
         await FluentActions.Awaiting(() => service.GetInvitationAsync(token)).Should().ThrowAsync<KeyNotFoundException>();
-        await FluentActions.Awaiting(() => service.JoinAsGuestAsync(token, "Ana")).Should().ThrowAsync<KeyNotFoundException>();
+        await FluentActions.Awaiting(() => service.JoinAsGuestAsync(token, "Ana", PrivacyNotice.CurrentVersion)).Should().ThrowAsync<KeyNotFoundException>();
         await FluentActions.Awaiting(() => service.JoinAsPlayerAsync(token, Guid.NewGuid())).Should().ThrowAsync<KeyNotFoundException>();
         VerifyNobodyJoined();
     }
@@ -129,7 +130,7 @@ public class InvitationServiceTests
         var service = CreateService();
 
         await FluentActions.Awaiting(() => service.GetInvitationAsync(token)).Should().ThrowAsync<InvalidOperationException>();
-        await FluentActions.Awaiting(() => service.JoinAsGuestAsync(token, "Ana")).Should().ThrowAsync<InvalidOperationException>();
+        await FluentActions.Awaiting(() => service.JoinAsGuestAsync(token, "Ana", PrivacyNotice.CurrentVersion)).Should().ThrowAsync<InvalidOperationException>();
         VerifyNobodyJoined();
     }
 
@@ -138,7 +139,7 @@ public class InvitationServiceTests
     {
         var match = Store(TestData.CreateMatch());
 
-        var result = await CreateService().JoinAsGuestAsync(StoreLink(match).Token, "  Ana  ");
+        var result = await CreateService().JoinAsGuestAsync(StoreLink(match).Token, "  Ana  ", PrivacyNotice.CurrentVersion);
 
         result.PlayerName.Should().Be("Ana");
         result.MatchId.Should().Be(match.Id);
@@ -156,7 +157,7 @@ public class InvitationServiceTests
     {
         var token = StoreLink(Store(TestData.CreateMatch())).Token;
 
-        var act = () => CreateService().JoinAsGuestAsync(token, name);
+        var act = () => CreateService().JoinAsGuestAsync(token, name, PrivacyNotice.CurrentVersion);
 
         await act.Should().ThrowAsync<ArgumentException>();
         VerifyNobodyJoined();
@@ -170,7 +171,7 @@ public class InvitationServiceTests
         var token = StoreLink(Store(TestData.CreateMatch(
             participants: [TestData.CreateGuest("Ana"), TestData.CreateParticipant()]))).Token;
 
-        var act = () => CreateService().JoinAsGuestAsync(token, name);
+        var act = () => CreateService().JoinAsGuestAsync(token, name, PrivacyNotice.CurrentVersion);
 
         await act.Should().ThrowAsync<InvalidOperationException>();
         VerifyNobodyJoined();
@@ -182,7 +183,7 @@ public class InvitationServiceTests
         var match = Store(TestData.CreateMatch());
         _participantRepository.Setup(repository => repository.CountByMatchIdAsync(match.Id)).ReturnsAsync(match.MaxPlayers);
 
-        await CreateService().JoinAsGuestAsync(StoreLink(match).Token, "Ana");
+        await CreateService().JoinAsGuestAsync(StoreLink(match).Token, "Ana", PrivacyNotice.CurrentVersion);
 
         match.Status.Should().Be(MatchStatus.Full);
         _matchRepository.Verify(repository => repository.UpdateAsync(match), Times.Once);

@@ -139,7 +139,7 @@ public class MatchServiceTests
             TestData.CreateParticipant()
         ]);
 
-        _matchRepository.Setup(repository => repository.GetAllAsync()).ReturnsAsync([match]);
+        _matchRepository.Setup(repository => repository.GetAllAsync(It.IsAny<Guid?>())).ReturnsAsync([match]);
 
         var service = CreateService();
 
@@ -160,7 +160,7 @@ public class MatchServiceTests
             organizerId: Guid.NewGuid(),
             participants: [TestData.CreateParticipant(profile: TestData.CreateProfile(userId: userId))]);
         var unrelated = TestData.CreateMatch(organizerId: Guid.NewGuid());
-        _matchRepository.Setup(repository => repository.GetAllAsync()).ReturnsAsync([organized, joined, unrelated]);
+        _matchRepository.Setup(repository => repository.GetAllAsync(It.IsAny<Guid?>())).ReturnsAsync([organized, joined, unrelated]);
 
         // Act
         var result = await CreateService().GetAllAsync(TestData.Player(userId));

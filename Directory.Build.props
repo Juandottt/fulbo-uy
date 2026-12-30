@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Writes the exact version of every package to packages.lock.json, so each build uses the same ones.
+         After changing a package, restore with the option force-evaluate -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

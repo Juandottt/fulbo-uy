@@ -30,6 +30,7 @@ public class AppDbContext : DbContext
             e.HasIndex(u => u.Email).IsUnique();
             e.Property(u => u.Email).IsRequired().HasMaxLength(256);
             e.Property(u => u.PasswordHash).IsRequired();
+            e.Property(u => u.PrivacyVersion).HasMaxLength(20);
         });
 
         // PlayerProfile
@@ -61,6 +62,7 @@ public class AppDbContext : DbContext
             e.HasKey(mp => mp.Id);
             e.HasIndex(mp => new { mp.MatchId, mp.PlayerProfileId }).IsUnique();
             e.Property(mp => mp.GuestName).HasMaxLength(100);
+            e.Property(mp => mp.PrivacyVersion).HasMaxLength(20);
             e.ToTable(t => t.HasCheckConstraint("CK_MatchParticipants_ProfileOrGuest",
                 "([PlayerProfileId] IS NULL AND [GuestName] IS NOT NULL) OR ([PlayerProfileId] IS NOT NULL AND [GuestName] IS NULL)"));
             e.HasOne(mp => mp.Match)
