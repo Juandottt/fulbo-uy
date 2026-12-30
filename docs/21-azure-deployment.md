@@ -2,7 +2,7 @@
 
 Status: **deployed on 2026-12-22** for the pilot, from commit `8088118` of `main` (CI green). Everything below was done and measured on that day unless it says otherwise. The commands are in `docs/18-azure-procedure.md`.
 
-The address and the names of the resources are not written here because this repository is public: anyone could use up the free limits. Juan has them.
+The names of the resources are not written here because this repository is public. The address is not secret: Juan's portfolio links to it since 2026-12-22, so anyone can register and use up the free limits (`docs/22-security-privacy-review.md`).
 
 ## What exists
 
@@ -34,7 +34,7 @@ Creating a SQL server was refused with `RegionDoesNotAllowProvisioning` in Brazi
 
 - [x] 11 of 11 end-to-end tests in Chrome, repeated after the rollback drill. The twelfth writes directly to the database and is left out. They cover register, profile, match, link, guests, levels, balance, swap, replacement, payments and the picture of the teams, plus accessibility and the 360 and 320 pixel screens.
 - [x] `http://` answers 301 to `https://`; the certificate is valid; TLS 1.1 is refused.
-- [x] `/swagger` and unknown API paths answer 404; direct links such as `/join/<token>` open.
+- [x] The Swagger definition and unknown API paths answer 404; direct links such as `/join/<token>` open. `/swagger` shows the client, as any page address does, not Swagger.
 - [x] No server errors (HTTP 5xx) in the metrics.
 - [x] The data of the tests was deleted. The database starts empty.
 - [ ] Real phones, the real share menu, and the link opened inside the messaging app: `docs/20-release-checklist.md`, section 2.
@@ -69,6 +69,17 @@ The plan and the database use meters priced at 0, and no charge was recorded on 
 | Database | 100,000 vCore-seconds per month | It pauses until the next month | See below |
 
 **Database.** The first 35 minutes or so, with all the tests, used about 1,400 vCore-seconds. It was seen paused about 15 minutes after the last use, as the documentation says, although its configuration shows a delay of 60. **Estimate:** at the minimum of 0.5 vCore an isolated visit uses about 450 to 600 vCore-seconds, so the month allows about 170 to 220 separate visits, or 55 hours awake. Enough for 2 or 3 groups that play once a week; not for a monitor that calls the app.
+
+**A week later** (read on 2026-12-30, configuration unchanged):
+
+| What | Value |
+| --- | --- |
+| Cost recorded in December | 0.00 USD. Every meter is a free one |
+| Credit | Not read: the command line does not show it. With no charges it should still be 100 USD. Juan can see it in the portal, under Education |
+| Database allowance | 2,062 of 100,000 vCore-seconds used. It starts again each month |
+| Use after 2026-12-22 | 42 requests, no server errors. No connection to the database between 2026-12-23 and 2026-12-29 |
+| First page when the app itself is asleep | 18 seconds after days without use, and 23 seconds once on 2026-12-22. Data from the database can take about a minute more |
+| Budget alert | None exists. The spending limit already prevents a charge |
 
 What prevents a charge, in order:
 
