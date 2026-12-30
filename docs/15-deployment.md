@@ -1,6 +1,6 @@
 # FulboUY - Deployment (M5)
 
-Status: researched on 2026-12-22. **Nothing is deployed and no cloud resource exists.** Prices and limits change: check them again on the day of the first deploy (D10).
+Status: research of 2026-12-22, before the first deploy. **The app was deployed that same day: `docs/21-azure-deployment.md` has the result and replaces what this document estimated or left open**, such as the region.
 
 Labels: **Docs say** = read in the linked official page. **Executed** = run on one Windows machine. **Estimate** = arithmetic on the figures above it. **TODO(Juan)** = needs a decision.
 
@@ -98,6 +98,8 @@ App Service and registry prices come from the [Azure Retail Prices API](https://
 
 **Estimate:** F1 allows 3,600 seconds of processor time per day. Its processor is shared and slower, but the margin is several hundred times. Its 165 MB of traffic is the tighter limit: about 480 first visits. F1 is enough for the rehearsal and probably for the first real match; the reason to pay for B1 is Always On and support, not capacity.
 
+Repeated on 2026-12-22 with the redesign, plus a rollback: see `docs/20-release-checklist.md`. 11 of 11 tests, about 10 seconds of processor time, highest memory 242 MB.
+
 This does not test HTTPS, the App Service proxy, the network, a paused Azure SQL database or a real phone.
 
 ## Build and test what will be deployed
@@ -118,7 +120,7 @@ npm --prefix client run test:e2e
 
 ## First deploy: checklist (not executed)
 
-The commands for each step are in `docs/18-azure-procedure.md`.
+The commands for each step are in `docs/18-azure-procedure.md`, and the order of the whole release, with the rollback, in `docs/20-release-checklist.md`.
 
 Before:
 
@@ -149,10 +151,10 @@ Check on the real address:
 
 - [ ] Register, create a match, open the link on a real phone without a session, join, set levels, balance, remove a player, confirm and undo a payment.
 - [ ] `http://` goes to `https://`, and "copy link" works.
-- [ ] Wait more than 15 minutes, open the link again and note how long it takes.
+- [x] Wait more than 15 minutes, open the app again and note how long it takes: 53 seconds.
 - [ ] `/swagger` is not available.
 
-Undo: keep the previous zip and upload it again. A migration that already ran is not undone by that, so take note of the time before migrating: the database can be restored to any point in the last 7 days.
+Undo: keep the previous zip and upload it again. A migration that already ran is not undone by that, and a free database cannot be the target of a restore: restoring creates a paid one (`docs/21-azure-deployment.md`).
 
 ## Known limits accepted for the beta
 

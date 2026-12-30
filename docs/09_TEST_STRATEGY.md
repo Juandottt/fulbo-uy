@@ -21,7 +21,7 @@ The backend has Application service unit tests for:
 
 `tests/FulboUY.API.Tests` covers the startup configuration checks (missing, short and revoked JWT secret) and, over HTTP, who can view and manage a match: organizer, Admin, participant, another user and anonymous. It also covers invitations, including several guests who take the last spots at the same time, and confirming and undoing the payment of a guest. `RemoveParticipantTests` covers removing a participant: who may do it, the freed spot, the cleared teams, a confirmed payment, a match that already started, and removing someone while the teams are being balanced. `ManualTeamsTests` covers swapping two players: who may do it, team sizes with an odd count, the new totals, and whether the proposed teams were kept. `HostingTests` checks that the API serves the built client and that joining a match survives a failed first connection to the database.
 
-Current result: 177 passed (83 Application, 94 API), 0 failed, 0 skipped (2026-12-22).
+Current result: 177 passed (83 Application, 94 API), 0 failed, 0 skipped (2026-12-30).
 
 ### Database for the API permission tests
 
