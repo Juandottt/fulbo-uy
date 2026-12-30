@@ -9,9 +9,11 @@ All protected endpoints require a Bearer JWT. Admin endpoints require the `Admin
 | POST | `/api/auth/register` | Public | Register and return JWT |
 | POST | `/api/auth/login` | Public | Authenticate and return JWT |
 
+The email has up to 256 characters and the password from 8 characters to 72 bytes.
+
 Registering needs `privacyVersion`, the version of the privacy notice that the person accepted. Without the current one the answer is `400` and nothing is stored. It is the same for guests.
 
-Login, register and joining as a guest answer `429` after too many attempts, with a `message` and the seconds to wait in `Retry-After`. The limits are in `docs/22-security-privacy-review.md`.
+Login, register and joining as a guest answer `429` after too many attempts, and so does any endpoint after 600 calls in a minute from one address, with a `message` and the seconds to wait in `Retry-After`. The limits are in `docs/22-security-privacy-review.md`.
 
 ## Player Profiles
 
@@ -19,7 +21,7 @@ Login, register and joining as a guest answer `429` after too many attempts, wit
 |---|---|---|---|
 | POST | `/api/players` | Authenticated | Create own profile |
 | GET | `/api/players/me` | Authenticated | Get own profile |
-| GET | `/api/players/{id}` | Authenticated | Get profile by ID |
+| GET | `/api/players/{id}` | Authenticated owner | Get own profile by ID; `404` for the profile of another player |
 | PUT | `/api/players/{id}` | Authenticated owner | Update profile |
 
 ## Matches, Participants, Teams, and Payments

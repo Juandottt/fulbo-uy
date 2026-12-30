@@ -17,14 +17,17 @@ The scope is frozen until the pilot ends (D17). What comes next is evidence from
 | Undo a payment, remove a participant, swap players, new screens | Results below, `docs/17-frontend-redesign.md` |
 | M5: deployed on Azure at 0 USD, with a rollback that was practised | `docs/21-azure-deployment.md` |
 | Privacy notice and limits on attempts (D19): built and tested, **not deployed** | `docs/22-security-privacy-review.md` |
+| Security audit and fixes, reproducible package, privacy dossier, incident guide (D20): **not deployed** | `docs/24-security-audit.md` to `docs/27-owner-checklist.md` |
 | Audit a week later: app available, 0 USD, all tests passing | `docs/21-azure-deployment.md`, `docs/22-security-privacy-review.md` |
 
 ### Pilot requirements, in order
 
+Every decision and personal step of Juan is in `docs/27-owner-checklist.md`.
+
 | # | What | Who | Done when |
 | --- | --- | --- | --- |
 | 1 | Finish the notice, which still needs an address that is not Juan's home (`docs/23-urcdp-inquiry.md`), and deploy (`docs/20-release-checklist.md`, section 7) | Juan approves the text; then the deploy | The new version is on the public address and checked |
-| 2 | Send the inquiry to the regulator (`docs/23-urcdp-inquiry.md`), then register the database and write the impact assessment | Juan | There is an answer, and what it asks for is done |
+| 2 | Send the inquiry to the regulator (`docs/23-urcdp-inquiry.md`), then register the database, and review and sign the draft of the impact assessment (`docs/25-privacy-dossier.md`) | Juan | There is an answer, and what it asks for is done |
 | 3 | Juan's account is registered and set as Admin | Juan registers; then one change in the database | He sees the matches of others |
 | 4 | Real Android and iPhone (`docs/20-release-checklist.md`, section 2) | Juan | The table is complete, and what failed is fixed |
 | 5 | Rehearsal, and then one real match of Juan's group (`docs/16-beta-plan.md`) | Juan | The match meets the list of a successful one |
@@ -44,7 +47,6 @@ None of these is planned. The pilot counts how often each situation happens, and
 - A participant who leaves by themselves or corrects their name.
 - Reminders and a waiting list (D9).
 - A user deletes their own account. Until then the author does it by hand (`docs/22-security-privacy-review.md`).
-- Compressed files, for a faster first visit.
 - Admin screens, a product screen, statistics, online payments (`docs/10-product-scope.md`, section 6).
 
 ## Milestones

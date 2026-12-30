@@ -98,6 +98,7 @@ Candidate beta signals (thresholds are open decision O5):
 | D17 | 2026-12-22 | The scope of the MVP is frozen until the pilot ends. Only fixes go in; ideas from the pilot are written down, not built. |
 | D18 | 2026-12-22 | The pilot runs on App Service F1 and the Azure SQL free offer in South Africa North, because the nearer regions refuse new SQL servers for this subscription. Accepted: more latency, and that the region of the free database may be permanent. No upgrade to pay-as-you-go. |
 | D19 | 2026-12-30 | Two exceptions to D17: a privacy notice accepted before storing data, and limits on login, register and guest attempts. The second replaces the part of D8 about not having a limit per IP. |
+| D20 | 2026-12-30 | Hardening before the pilot, without new features: the fixes of `docs/24-security-audit.md`. The pilot is only for people aged 18 or older, and all its data is deleted by 2027-04-25. |
 
 ### Consequences of D5 and D6
 

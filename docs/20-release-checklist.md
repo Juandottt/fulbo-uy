@@ -74,6 +74,7 @@ Go only if everything is true:
 
 - [ ] Sections 1 to 3 are complete.
 - [ ] The release of section 7 is deployed, and the open questions of `docs/22-security-privacy-review.md` are answered.
+- [ ] Everything in `docs/27-owner-checklist.md`, sections 1 and 2, is done.
 - [ ] No open problem loses data, shows levels to a player, or shows a wrong amount.
 - [ ] The rehearsal and one real match of the author's group went well (`docs/16-beta-plan.md`).
 - [ ] The checklist of `docs/19-beta-onboarding.md` is complete.
@@ -113,13 +114,15 @@ For the author:
 - No one has used the app with a screen reader.
 - With 10 players, two with very long names, the match screen is about 1,900 pixels tall.
 
-## 7. Next release: privacy notice and limits. Prepared, not deployed
+## 7. Next release: privacy notice, limits and hardening. Prepared, not deployed
 
 Needs Juan's approval. Cost: 0 USD, no new resource. The app keeps working during the migration.
 
 **Checked locally on 2026-12-30:**
 
-- [x] 193 .NET tests and 15 end-to-end tests, the second ones also on the published folder.
+- [x] 208 .NET tests. 21 end-to-end tests on the package itself, with the real limits.
+- [x] The security fixes of `docs/24-security-audit.md`, each one with its test. They add no migration.
+- [x] Two builds of the same commit are identical.
 - [x] The migration `AddPrivacyAcceptance` on a database with data: it only adds four optional columns, and the old account and guest kept working.
 - [x] Rollback without touching the database: version `8088118` works on the new schema.
 - [x] A visitor who writes false addresses in the header does not avoid the limit.
@@ -129,6 +132,7 @@ Needs Juan's approval. Cost: 0 USD, no new resource. The app keeps working durin
 - [x] Juan confirmed the date of 2027-04-25 and that the pilot is only for people aged 18 or older (2026-12-30).
 - [ ] **The notice is final. Do not deploy before.** Missing: which address it shows, which is not Juan's home (`docs/23-urcdp-inquiry.md`), and Juan's approval of the whole text.
 - [ ] If the text changes: a new version in both files, and the package is built again.
+- [ ] CI is green on the commit of `main` that is deployed. Use the package of that commit: the one CI keeps, or one built with `scripts/build-release.ps1`.
 
 **Deploy:**
 
@@ -136,8 +140,11 @@ Needs Juan's approval. Cost: 0 USD, no new resource. The app keeps working durin
 2. Upload the zip, as in section 5 of the same document. The zip of `8088118` stays as the way back.
 3. Run the end-to-end tests once against the address, and delete only the accounts ending in `@example.com` and their matches.
 4. Look for accounts without a stored acceptance (`docs/22-security-privacy-review.md`).
+5. Turn off a cookie of Azure that the app does not need: `az webapp update --resource-group $group --name $app --client-affinity-enabled false`.
 
 **Only Azure can show this:**
 
+- [ ] The page answers with `Strict-Transport-Security` and `Content-Security-Policy`, compressed.
+- [ ] The first visit after a long pause shows "La app se está despertando" and then works.
 - [ ] 41 wrong logins in a row: the last one answers 429, also with a false `X-Forwarded-For`.
 - [ ] At that moment, a phone **on mobile data** can still log in. If it cannot, the app is counting everybody as one address: go back to the previous zip.

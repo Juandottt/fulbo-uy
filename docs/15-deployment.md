@@ -104,19 +104,20 @@ This does not test HTTPS, the App Service proxy, the network, a paused Azure SQL
 
 ## Build and test what will be deployed
 
-From the repository root, in PowerShell:
+From the repository root, in PowerShell, with everything committed:
 
 ```powershell
-$out = "<an empty folder outside the repository>"
-npm --prefix client ci
-npm --prefix client run build
-dotnet publish src/FulboUY.API -c Release -o $out
-Copy-Item client/dist $out/wwwroot -Recurse
+./scripts/build-release.ps1 -Output "<a folder outside the repository>"
+$out = "<that folder>/fulbouy-<commit>"
 
 $env:E2E_PUBLISHED_DIR = $out
 $env:E2E_CONNECTION_STRING = "<connection string of a SQL Server where you can create databases>"   # placeholder
 npm --prefix client run test:e2e
 ```
+
+The script uses only the versions of the lock files, refuses private files, and writes the zip and a list with the hash of every file. **Executed** on 2026-12-30: two builds of the same commit on one machine gave the same hashes. CI builds the package with the same script, tests it, and keeps the one of `main` for 30 days under Artifacts, `release`.
+
+After changing a NuGet package: `dotnet restore --force-evaluate`, and commit the lock files.
 
 ## First deploy: checklist (not executed)
 

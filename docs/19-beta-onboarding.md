@@ -49,6 +49,8 @@ During the first call, do not explain the app before they try. Note:
 
 ## When something goes wrong
 
+For failures and private data, follow `docs/26-incident-response.md`.
+
 | Problem | Answer |
 | --- | --- |
 | The app does not open before a match | They use the usual list. The author looks at the logs afterwards |

@@ -29,8 +29,9 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Deploy del piloto en Azure, en planes gratuitos | ✅ Desplegado (ver [docs/21-azure-deployment.md](docs/21-azure-deployment.md)) |
 | Tests unitarios backend | ✅ 83 tests pasando |
 | Aviso de privacidad con aceptación, y límite de intentos de ingreso | ✅ Implementado; todavía sin desplegar |
-| Tests end-to-end (Playwright) | ✅ 15 tests pasando, dos en tamaño de celular con control automático de accesibilidad |
-| Tests de la API (permisos, invitaciones, pagos, privacidad, límites y arranque) | ✅ 110 tests pasando |
+| Auditoría de seguridad ([docs/24-security-audit.md](docs/24-security-audit.md)) | ✅ Hecha, con sus correcciones; todavía sin desplegar |
+| Tests end-to-end (Playwright) | ✅ 21 tests pasando sobre el mismo paquete que se despliega, dos en tamaño de celular con control automático de accesibilidad |
+| Tests de la API (permisos, invitaciones, pagos, privacidad, límites y arranque) | ✅ 125 tests pasando |
 
 ---
 

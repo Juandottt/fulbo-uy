@@ -21,7 +21,7 @@ Read on 2026-12-30 in official sources: the text of the laws at IMPO, and the re
 | Storing data in a foreign cloud is an international transfer | [Ruling 8/014](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/dictamen-82014) | The database is in South Africa |
 | Tell people the destination, the role of who receives the data, for how long, the legal basis and what is done with it | [Resolution 70/023](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/resolucion-n-70023) | In the notice |
 | Transfers to a country without adequate protection are forbidden, with exceptions. One is unequivocal consent | [art. 23](https://www.impo.com.uy/bases/leyes/18331-2008/23) | South Africa is not named in the lists read ([23/021](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/resolucion-n-23021), [63/023](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/resolucion-n-63023)). The box asks for that consent expressly |
-| An impact assessment is needed before transferring data to a country without adequate protection, "en todos los casos". It describes the processing, its compliance, the risks and the security measures, and it is sent to the regulator if it shows a significant risk. No exception for small projects was found | [Decree 64/020, arts. 6 and 7](https://www.impo.com.uy/bases/decretos/64-2020), [Resolution 41/021](https://www.gub.uy/unidad-reguladora-control-datos-personales/sites/unidad-reguladora-control-datos-personales/files/2021-09/Res%2041-2021%20Cl%C3%A1usulas%20contractuales%20-Transferencias%20Internacionales.pdf) | **Not done.** TODO(Juan) |
+| An impact assessment is needed before transferring data to a country without adequate protection, "en todos los casos". It describes the processing, its compliance, the risks and the security measures, and it is sent to the regulator if it shows a significant risk. No exception for small projects was found | [Decree 64/020, arts. 6 and 7](https://www.impo.com.uy/bases/decretos/64-2020), [Resolution 41/021](https://www.gub.uy/unidad-reguladora-control-datos-personales/sites/unidad-reguladora-control-datos-personales/files/2021-09/Res%2041-2021%20Cl%C3%A1usulas%20contractuales%20-Transferencias%20Internacionales.pdf) | Draft in `docs/25-privacy-dossier.md`, to be reviewed and signed by Juan |
 | Tell the regulator about a security breach within 72 hours of knowing it, and the people affected if it is significant | Decree 64/020, art. 4 | In the onboarding guide |
 | For a survey of pupils aged 12 and 13, the parents have to consent. For working adolescents, their own consent is not enough | [Ruling 1/020](https://www.gub.uy/unidad-reguladora-control-datos-personales/sites/unidad-reguladora-control-datos-personales/files/2020-03/Dictamen%201-020.pdf), [13/019](https://www.gub.uy/unidad-reguladora-control-datos-personales/comunicacion/publicaciones/resoluciones-dictamenes-informes-2019/dictamenes/dictamen-13019-24) | The pilot is for people aged 18 or older, who declare it in the box |
 
@@ -35,7 +35,7 @@ URCDP: 2901 0065 option 3, infourcdp@datospersonales.gub.uy.
 4. When a player adds a friend, does it count that they declare the friend accepted? The box says so, but the proof is their word.
 5. Which address can the notice show instead of Juan's home? **The public list of registered controllers shows an address.**
 
-The message to send, and the alternatives for the address, are in `docs/23-urcdp-inquiry.md`.
+The message to send, and the alternatives for the address, are in `docs/23-urcdp-inquiry.md`. The data inventory, the transfer, the draft impact assessment and the registration checklist are in `docs/25-privacy-dossier.md`.
 
 If the answer to 1 is no, the options are an authorization from the regulator, or a region in a country with adequate protection. The European Union is on the list, but **whether this subscription can create the free database there was not checked**, and moving means a new app and database.
 
@@ -59,7 +59,9 @@ What it does not do:
 - The counters are in memory. They start again when the app sleeps or restarts.
 - Many addresses at once can reach the total and stop the others from logging in for some minutes. It is better than the app stopping for everybody.
 - Many people behind one mobile network share an address. The limits leave room for a pilot, not for hundreds of users.
-- Opening an invitation page is not limited, and it wakes the database.
+- Opening an invitation page only has the general limit, and it wakes the database.
+
+The later audit added a general limit of 600 calls per minute per address, and fixed other problems: `docs/24-security-audit.md`.
 
 ## Accepted for the pilot
 
@@ -68,14 +70,12 @@ What it does not do:
 | Anyone can register and create matches | They see only their own matches. It uses the same free limits. Removing the link from the portfolio during the pilot would reduce it |
 | Email addresses are not verified, and registering says whether an email exists | No email is sent and nothing is recovered by email |
 | The session is kept in the browser's `localStorage` for 24 hours and cannot be cancelled from the server | React escapes what people type, and the app loads no script from other sites |
-| No `Strict-Transport-Security`, `Content-Security-Policy` or frame protection headers (**Executed**: absent) | HTTP is redirected to HTTPS and TLS below 1.2 is refused. Outside the two approved changes |
 | The database firewall lets in any Azure customer | Long random password, and a user that only reads and writes data |
-| Any registered user can read a player profile if they know its identifier | It is a random GUID, and the profile holds a name and the player's own ratings |
 | No alert when the app fails, and no backup outside Azure | Few users, and organizers keep their usual list |
 
 ## Checked and correct
 
-- **Executed:** 193 .NET tests and 15 end-to-end tests. They cover the notice, the limits, who can see and manage a match, that players do not receive levels, and the last spots being taken at the same time.
+- **Executed:** 208 .NET tests and 21 end-to-end tests. They cover the notice, the limits, who can see and manage a match, that players do not receive levels, and the last spots being taken at the same time.
 - **Executed:** no known vulnerable packages in NuGet or npm. No secret found in the files of the repository.
 - **Executed** on the public address: 401 without a session; 404 for configuration files and for the Swagger definition. `/swagger` answers 200 because the client answers any page address; it is not Swagger.
 - **Read in code:** passwords are stored with BCrypt, unexpected errors do not show details, and the invitation shows only the place, date and number of players.

@@ -101,8 +101,7 @@ Do not set `ASPNETCORE_ENVIRONMENT`: the default is production, which leaves Swa
 Build and test the folder as in `docs/15-deployment.md`, and then:
 
 ```powershell
-$zip = "$out-$(git rev-parse --short HEAD).zip"      # keep it: it is the way back
-Compress-Archive -Path "$out/*" -DestinationPath $zip
+$zip = "$out.zip"      # made by scripts/build-release.ps1. Keep it: it is the way back
 az webapp deploy --resource-group $group --name $app --src-path $zip --type zip
 ```
 

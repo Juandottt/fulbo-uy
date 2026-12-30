@@ -109,7 +109,7 @@ No form inside the app and no analytics tool: with a few organizers, talking giv
 
 **Two players per match**, chosen by the author and not by the organizer: "¿Te costó algo anotarte? ¿Los equipos quedaron parejos?"
 
-Write one row per match, without names or contact details, in a private file outside this public repository:
+Write one row per match, without names or contact details, in a private file outside this public repository. `docs/templates/pilot-feedback.csv` is the empty file to copy, with some columns more than these:
 
 | Date | Organizer (code) | Players | Entered their own name (number) | Teams kept | Result | Payments matched | Solved outside the app | Would use again |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

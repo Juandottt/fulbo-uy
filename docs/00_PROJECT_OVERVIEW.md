@@ -33,8 +33,8 @@ Product CRUD is backend-only. Admin Management has not started and is outside th
 
 - SDK pinned to .NET `10.0.301` or later 10.0 by `global.json`.
 - Backend build passes.
-- Backend tests: 193 passed, 0 failed, 0 skipped (2026-12-30).
-- End-to-end tests: 15 passed on a local SQL Server (2026-12-30). See `docs/09_TEST_STRATEGY.md`.
+- Backend tests: 208 passed, 0 failed, 0 skipped (2026-12-30).
+- End-to-end tests: 21 passed on a local SQL Server (2026-12-30). See `docs/09_TEST_STRATEGY.md`.
 - CI builds and tests the backend and the client on every pull request.
 - Docker Compose was verified on 2026-12-22 with .NET 10, for local use only.
 
