@@ -126,8 +126,8 @@ Needs Juan's approval. Cost: 0 USD, no new resource. The app keeps working durin
 
 **Before:**
 
-- [ ] Juan read the notice (`/privacidad`): name, contact email, the date of 2027-04-25, only for people aged 18 or older.
-- [ ] Juan decided which address goes in the notice (article 13).
+- [x] Juan confirmed the date of 2027-04-25 and that the pilot is only for people aged 18 or older (2026-12-30).
+- [ ] **The notice is final. Do not deploy before.** Missing: which address it shows, which is not Juan's home (`docs/23-urcdp-inquiry.md`), and Juan's approval of the whole text.
 - [ ] If the text changes: a new version in both files, and the package is built again.
 
 **Deploy:**

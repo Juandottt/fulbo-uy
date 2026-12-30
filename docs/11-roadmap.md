@@ -23,8 +23,8 @@ The scope is frozen until the pilot ends (D17). What comes next is evidence from
 
 | # | What | Who | Done when |
 | --- | --- | --- | --- |
-| 1 | Review the text of the notice, add the address of the person responsible, and deploy (`docs/20-release-checklist.md`, section 7) | Juan reviews and approves; then the deploy | The new version is on the public address and checked |
-| 2 | Ask the regulator the open questions, first whether the data can be in South Africa; register the database; write the impact assessment (`docs/22-security-privacy-review.md`) | Juan | There is an answer, and what it asks for is done |
+| 1 | Finish the notice, which still needs an address that is not Juan's home (`docs/23-urcdp-inquiry.md`), and deploy (`docs/20-release-checklist.md`, section 7) | Juan approves the text; then the deploy | The new version is on the public address and checked |
+| 2 | Send the inquiry to the regulator (`docs/23-urcdp-inquiry.md`), then register the database and write the impact assessment | Juan | There is an answer, and what it asks for is done |
 | 3 | Juan's account is registered and set as Admin | Juan registers; then one change in the database | He sees the matches of others |
 | 4 | Real Android and iPhone (`docs/20-release-checklist.md`, section 2) | Juan | The table is complete, and what failed is fixed |
 | 5 | Rehearsal, and then one real match of Juan's group (`docs/16-beta-plan.md`) | Juan | The match meets the list of a successful one |
