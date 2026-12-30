@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 export default function Spinner({ className = 'h-5 w-5 border-2' }) {
   return (
     <span
@@ -7,11 +9,27 @@ export default function Spinner({ className = 'h-5 w-5 border-2' }) {
   )
 }
 
+/** The free database sleeps without use, and the first visit waits for it. Shown only while something is loading. */
+export function SlowNotice({ label = '' }) {
+  const [slow, setSlow] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 4000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  return (
+    <p role="status" className="text-center text-soft">
+      {slow ? 'La app se está despertando. Puede tardar un minuto.' : label}
+    </p>
+  )
+}
+
 export function PageSpinner() {
   return (
-    <div role="status" className="flex flex-col items-center justify-center py-20 gap-4 text-grass">
+    <div className="flex flex-col items-center justify-center py-20 gap-4 text-grass">
       <Spinner className="h-10 w-10 border-[3px]" />
-      <p className="text-soft">Cargando...</p>
+      <SlowNotice label="Cargando..." />
     </div>
   )
 }

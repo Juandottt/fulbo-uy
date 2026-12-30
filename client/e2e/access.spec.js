@@ -63,6 +63,7 @@ test('while the database wakes up, the organizer sees that the app is working', 
   await login(page, organizer.email)
 
   await expect(page.getByText('Cargando...')).toBeVisible()
+  await expect(page.getByText('La app se está despertando. Puede tardar un minuto.')).toBeVisible()
   wake()
   await expect(page.getByText(match.location).first()).toBeVisible()
 })
