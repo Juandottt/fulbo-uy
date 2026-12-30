@@ -1,6 +1,6 @@
 # FulboUY - Onboarding for 2 or 3 organizers
 
-Status: prepared on 2026-12-22. Nobody has been invited. It needs the deploy and the rehearsal of `docs/16-beta-plan.md` first.
+Status: prepared on 2026-12-22. Nobody has been invited as of 2026-12-30. The app is deployed; the rehearsal of `docs/16-beta-plan.md` and the list at the end come first.
 
 ## How many organizers
 
@@ -53,14 +53,16 @@ During the first call, do not explain the app before they try. Note:
 | --- | --- |
 | The app does not open before a match | They use the usual list. The author looks at the logs afterwards |
 | They forgot the password | They register again with another email. Their matches stay in the old account, but the Admin still manages them |
-| Someone wants their data deleted | A guest who has not paid and whose match has not started: "Quitar". Any other case: the author does it in the database and confirms it |
+| Someone wants their data deleted | A guest who has not paid and whose match has not started: "Quitar". Any other case: the author does it in the database within 5 working days, with the commands of `docs/22-security-privacy-review.md`, and confirms it |
 | Someone sees something they should not | Stop the beta: turn off the app, fix it, and tell the people affected |
 
 ## Ready to invite the first one
 
 - [ ] The rehearsal is done, on a real Android and a real iPhone.
-- [ ] The tests against the address passed and their data was removed.
+- [x] The tests against the address passed and their data was removed (2026-12-22).
 - [ ] The author's account is Admin.
+- [ ] The two items "Before inviting" of `docs/22-security-privacy-review.md` are deployed, or the author accepted the risk in writing.
+- [ ] The author opened the app a minute before each call or link, so that nobody waits for the database.
 - [ ] The guide matches the texts on screen (reviewed on 2026-12-22, after the redesign).
 - [ ] The private file for the results exists, outside this repository.
 - [ ] There is a date for each organizer's first match.

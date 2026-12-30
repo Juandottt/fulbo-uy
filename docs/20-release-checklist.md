@@ -12,9 +12,20 @@ Checked on 2026-12-22 on the code of PR #11:
 - [x] Rollback to the previous version on the same database: see section 5.
 - [x] CI is green on the commit of `main` that is deployed: `8088118`.
 
-## 2. Real phones: can be done today, without Azure
+Repeated on 2026-12-30 on the same code: 177 .NET tests, 12 end-to-end tests in Chrome, lint, no known vulnerable packages, no pending model changes. WebKit and the containers were not repeated.
 
-One Android and one iPhone. Run the published folder of `docs/15-deployment.md` on Juan's machine, with its own database:
+## 2. Real phones
+
+One Android and one iPhone, on the deployed address: it has HTTPS, and it also tests the link inside the messaging app. Allow about 30 minutes per phone.
+
+1. Open the app and wait until it answers: the first time takes about a minute.
+2. Use invented names and a match called "PRUEBA". The tests stay in the real database, so write down the email of each test account: they are deleted afterwards.
+3. For ten players, open the link on another device and add the guests from there.
+4. Write "ok", or what happened with a screenshot. Also the model, the version of the system and the browser.
+
+### Without Azure
+
+Only if the deployed address cannot be used. Run the published folder of `docs/15-deployment.md` on Juan's machine, with its own database:
 
 ```powershell
 $env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=FulboUY_Phone;Trusted_Connection=True;TrustServerCertificate=True"
@@ -31,21 +42,22 @@ These commands were run on 2026-12-22; the two ways to reach them from a phone w
 - **Android and iPhone:** with Tailscale on the machine and on the phone, run `tailscale serve 5189` and open the address it shows. Only devices of the same Tailscale network can enter. It asks to enable HTTPS certificates, which makes the name of the machine public ([docs](https://tailscale.com/kb/1312/serve)).
 - **Android only:** USB cable, `chrome://inspect/#devices`, port forwarding from 5189 to `localhost:5189`, and open `http://localhost:5189` on the phone ([docs](https://developer.chrome.com/docs/devtools/remote-debugging/local-server)).
 
-On each phone:
+### On each phone
 
 | Check | Android | iPhone |
 | --- | --- | --- |
+| Model, system and browser | | |
+| The first visit after 20 minutes without use: seconds until the matches appear | | |
 | Register, and create a match with the phone's date picker | | |
 | "Copiar link" copies, and it can be pasted in the group chat | | |
-| Join from the link without an account | | |
+| The link opens inside the messaging app, and a guest joins from there without an account | | |
+| Copying the link and sharing the picture also work inside the messaging app, or it is clear how to open the browser | | |
 | Set ten levels, balance, and swap two players | | |
 | "Compartir equipos" opens the share menu, and the picture arrives in the chat | | |
 | Confirm and undo a payment | | |
 | Remove a player | | |
 | The keyboard does not cover the field, and nothing zooms by itself | | |
 | It can be read outdoors, in the sun | | |
-
-Opening the link inside the messaging app needs the deployed address: repeat the table there.
 
 ## 3. Deploy: done on 2026-12-22
 
@@ -61,6 +73,7 @@ Opening the link inside the messaging app needs the deployed address: repeat the
 Go only if everything is true:
 
 - [ ] Sections 1 to 3 are complete.
+- [ ] The two items "Before inviting" of `docs/22-security-privacy-review.md` are deployed, or Juan accepted the risk in writing.
 - [ ] No open problem loses data, shows levels to a player, or shows a wrong amount.
 - [ ] The rehearsal and one real match of the author's group went well (`docs/16-beta-plan.md`).
 - [ ] The checklist of `docs/19-beta-onboarding.md` is complete.
