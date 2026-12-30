@@ -223,7 +223,7 @@ public class InvitationTests
     }
 
     private Task<HttpResponseMessage> JoinAsync(string name) =>
-        _guest.PostAsJsonAsync($"{InvitationPath}/guests", new { name });
+        _guest.PostAsJsonAsync($"{InvitationPath}/guests", new { name, privacyVersion = TestApi.PrivacyVersion });
 
     private Task<HttpResponseMessage> SetLevelAsync(HttpClient client, Guid participantId, int level) =>
         client.PutAsJsonAsync($"/api/matches/{_matchId}/participants/{participantId}/level", new { level });

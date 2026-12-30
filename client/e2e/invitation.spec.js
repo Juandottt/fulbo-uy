@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { PASSWORD, createMatchByApi, login, registerByApi, registerPlayerByApi } from './helpers.js'
+import { PASSWORD, acceptPrivacy, createMatchByApi, joinByApi, login, registerByApi, registerPlayerByApi } from './helpers.js'
 
 const linkField = (page) => page.getByLabel('Link de invitación')
 
@@ -24,6 +24,7 @@ test('guests join by link with only a name, and the organizer sets their level',
   await expect(guest.getByRole('heading', { name: 'Cancha con invitados' })).toBeVisible()
   await expect(guest.getByText('0 / 10 jugadores')).toBeVisible()
   await guest.getByLabel('Tu nombre').fill('Nacho')
+  await acceptPrivacy(guest)
   await guest.getByRole('button', { name: 'Anotarme' }).click()
   await expect(guest.getByText('¡Listo, Nacho! Ya estás en el partido.')).toBeVisible()
 
@@ -31,6 +32,7 @@ test('guests join by link with only a name, and the organizer sets their level',
   await guest.goto(link)
   await expect(guest.getByText('1 / 10 jugadores')).toBeVisible()
   await guest.getByLabel('Tu nombre').fill('nacho')
+  await acceptPrivacy(guest)
   await guest.getByRole('button', { name: 'Anotarme' }).click()
   await expect(guest.getByRole('alert')).toContainText('Ya hay alguien anotado con ese nombre')
 
@@ -79,7 +81,7 @@ test('the organizer replaces a player who cannot come', async ({ page, request }
   const organizer = await registerPlayerByApi(request, 'Organizador')
   const match = await createMatchByApi(request, organizer, 'Cancha con una baja')
   const token = (await openMatchAndCreateLink(page, organizer, match)).split('/').pop()
-  const join = (name) => request.post(`/api/invitations/${token}/guests`, { data: { name } })
+  const join = (name) => joinByApi(request, token, name)
   for (let i = 1; i <= 10; i++) expect((await join(`Invitado ${i}`)).status()).toBe(201)
   const participants = await (await request.get(`/api/matches/${match.id}/participants`, { headers: organizer.headers })).json()
   for (const { id } of participants) {
@@ -122,7 +124,7 @@ test('the organizer swaps two players and the balance is recalculated', async ({
   const token = (await openMatchAndCreateLink(page, organizer, match)).split('/').pop()
   const api = (path) => `/api/matches/${match.id}${path}`
   for (let level = 1; level <= 10; level++) {
-    const joined = await request.post(`/api/invitations/${token}/guests`, { data: { name: `Nivel ${level}` } })
+    const joined = await joinByApi(request, token, `Nivel ${level}`)
     const { id } = await joined.json()
     expect((await request.put(api(`/participants/${id}/level`), { headers: organizer.headers, data: { level } })).ok()).toBe(true)
   }
@@ -165,7 +167,7 @@ test('the teams are shared as a picture, or downloaded where there is no share m
   const match = await createMatchByApi(request, organizer, 'Cancha para compartir')
   const token = (await openMatchAndCreateLink(page, organizer, match)).split('/').pop()
   for (let i = 1; i <= 10; i++) {
-    const { id } = await (await request.post(`/api/invitations/${token}/guests`, { data: { name: `Invitado ${i}` } })).json()
+    const { id } = await (await joinByApi(request, token, `Invitado ${i}`)).json()
     expect((await request.put(`/api/matches/${match.id}/participants/${id}/level`, { headers: organizer.headers, data: { level: i } })).ok()).toBe(true)
   }
   expect((await request.post(`/api/matches/${match.id}/balance-teams`, { headers: organizer.headers })).ok()).toBe(true)

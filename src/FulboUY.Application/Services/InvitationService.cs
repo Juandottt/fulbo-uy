@@ -1,6 +1,7 @@
 using FulboUY.Application.DTOs.Match;
 using FulboUY.Application.Interfaces;
 using FulboUY.Application.Permissions;
+using FulboUY.Application.Privacy;
 using FulboUY.Domain.Entities;
 using FulboUY.Domain.Enums;
 
@@ -68,13 +69,14 @@ public class InvitationService : IInvitationService
         };
     }
 
-    public async Task<MatchParticipantDto> JoinAsGuestAsync(Guid token, string? name)
+    public async Task<MatchParticipantDto> JoinAsGuestAsync(Guid token, string? name, string? privacyVersion)
     {
         var guestName = name?.Trim();
         if (string.IsNullOrEmpty(guestName))
             throw new ArgumentException("Escribí tu nombre.");
         if (guestName.Length > MaxNameLength)
             throw new ArgumentException($"El nombre no puede superar los {MaxNameLength} caracteres.");
+        PrivacyNotice.EnsureAccepted(privacyVersion);
 
         var matchId = await GetInvitedMatchIdAsync(token);
         var participant = await _matchRepository.ExecuteLockedAsync(matchId, async () =>
@@ -87,7 +89,13 @@ public class InvitationService : IInvitationService
 
             return await MatchSignUp.AddAsync(
                 match,
-                new MatchParticipant { MatchId = matchId, GuestName = guestName },
+                new MatchParticipant
+                {
+                    MatchId = matchId,
+                    GuestName = guestName,
+                    PrivacyVersion = privacyVersion,
+                    PrivacyAcceptedAt = DateTime.UtcNow
+                },
                 _participantRepository,
                 _matchRepository);
         });

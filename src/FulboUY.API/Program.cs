@@ -87,7 +87,11 @@ builder.Services.AddScoped<ITeamBalancingService, TeamBalancingService>();
 builder.Services.AddScoped<ICostSplitService, CostSplitService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 
+builder.AddAttemptLimits();
+
 var app = builder.Build();
+
+app.UseVisitorAddress();
 
 if (app.Environment.IsDevelopment())
 {
@@ -110,6 +114,7 @@ var clientFiles = new StaticFileOptions
 app.UseDefaultFiles();
 app.UseStaticFiles(clientFiles);
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from '@playwright/test'
-import { PASSWORD, createMatchByApi, login, registerPlayerByApi } from './helpers.js'
+import { PASSWORD, acceptPrivacy, createMatchByApi, joinByApi, login, registerPlayerByApi } from './helpers.js'
 
 test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })
 
@@ -28,6 +28,9 @@ async function expectUsableOnAPhone(page, screen) {
 test('the whole match journey works on a phone', async ({ page, browser, request }) => {
   await page.goto('/register')
   await expectUsableOnAPhone(page, 'register')
+  await page.goto('/privacidad')
+  await expect(page.getByRole('heading', { name: 'Aviso de privacidad de FulboUY' })).toBeVisible()
+  await expectUsableOnAPhone(page, 'privacy')
   const organizer = await registerPlayerByApi(request, 'Organizador')
   await page.goto('/login')
   await expectUsableOnAPhone(page, 'login')
@@ -57,12 +60,13 @@ test('the whole match journey works on a phone', async ({ page, browser, request
   await guest.goto(await link.inputValue())
   await guest.getByLabel('Tu nombre').fill(LONG_NAME)
   await expectUsableOnAPhone(guest, 'join')
+  await acceptPrivacy(guest)
   await guest.getByRole('button', { name: 'Anotarme' }).tap()
   await expect(guest.getByText(/^¡Listo, Maximiliano/)).toBeVisible()
   await expectUsableOnAPhone(guest, 'joined')
   const token = new URL(await link.inputValue()).pathname.split('/').pop()
   for (const name of guests.slice(1)) {
-    expect((await request.post(`/api/invitations/${token}/guests`, { data: { name } })).ok()).toBe(true)
+    expect((await joinByApi(request, token, name)).ok()).toBe(true)
   }
   await guestContext.close()
 
@@ -93,7 +97,7 @@ test('a match with 22 players fits the narrowest phone, for the organizer and fo
   const { token } = await (await request.post(`${path}/invite-link`, { headers: organizer.headers })).json()
   expect((await request.post(`/api/invitations/${token}/players`, { headers: player.headers })).ok()).toBe(true)
   for (let i = 2; i <= 22; i++) {
-    expect((await request.post(`/api/invitations/${token}/guests`, { data: { name: `Invitado ${i}` } })).ok()).toBe(true)
+    expect((await joinByApi(request, token, `Invitado ${i}`)).ok()).toBe(true)
   }
   const participants = await (await request.get(`${path}/participants`, { headers: organizer.headers })).json()
   for (const [i, { id }] of participants.entries()) {

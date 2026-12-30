@@ -1,4 +1,5 @@
 import apiClient from './client'
+import { PRIVACY_VERSION } from '../privacy'
 
 // For the organizer
 export const getInviteLink = (matchId) =>
@@ -14,8 +15,9 @@ export const deactivateInviteLink = (matchId) =>
 export const getInvitation = (token) =>
   apiClient.get(`/invitations/${token}`).then((r) => r.data)
 
+// Only call it once the person accepted the privacy notice
 export const joinAsGuest = (token, name) =>
-  apiClient.post(`/invitations/${token}/guests`, { name }).then((r) => r.data)
+  apiClient.post(`/invitations/${token}/guests`, { name, privacyVersion: PRIVACY_VERSION }).then((r) => r.data)
 
 export const joinAsPlayer = (token) =>
   apiClient.post(`/invitations/${token}/players`).then((r) => r.data)

@@ -1,5 +1,6 @@
 using FluentAssertions;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Privacy;
 using FulboUY.Application.Services;
 using FulboUY.Application.Settings;
 using FulboUY.Domain.Entities;
@@ -24,7 +25,7 @@ public class AuthServiceTests
         var service = CreateService();
 
         // Act
-        var act = () => service.RegisterAsync(TestData.ValidEmail, TestData.ValidPassword);
+        var act = () => service.RegisterAsync(TestData.ValidEmail, TestData.ValidPassword, PrivacyNotice.CurrentVersion);
 
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>();
@@ -47,7 +48,7 @@ public class AuthServiceTests
         var service = CreateService();
 
         // Act
-        var result = await service.RegisterAsync(TestData.ValidEmail, TestData.ValidPassword);
+        var result = await service.RegisterAsync(TestData.ValidEmail, TestData.ValidPassword, PrivacyNotice.CurrentVersion);
 
         // Assert
         createdUser.Should().NotBeNull();

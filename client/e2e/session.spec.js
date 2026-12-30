@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { PASSWORD, login, registerByApi, uniqueEmail } from './helpers.js'
+import { PASSWORD, acceptPrivacy, login, registerByApi, uniqueEmail } from './helpers.js'
 
 const matchesHeading = (page) => page.getByRole('heading', { name: 'Partidos', exact: true })
 
@@ -8,6 +8,7 @@ test('a new user registers, logs in and keeps the session after a reload', async
   await page.goto('/register')
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Contraseña').fill(PASSWORD)
+  await acceptPrivacy(page)
   await page.getByRole('button', { name: 'Registrarse' }).click()
   await expect(page).toHaveURL('/login')
 
