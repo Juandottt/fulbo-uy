@@ -14,7 +14,7 @@ test('the pages work under the content security policy', async ({ page, request 
   expect(answer.headers()['content-security-policy']).toContain("default-src 'self'")
   await page.goto('/register')
   await login(page, organizer.email)
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/matches')
   await page.goto(`/matches/${match.id}`)
 
   // What people type is shown as text, never run

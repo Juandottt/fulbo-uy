@@ -25,7 +25,7 @@ npm --prefix client ci --no-fund
 npm --prefix client run build
 dotnet restore src/FulboUY.API --locked-mode
 # Leaves out the folder of this machine, which would change the hashes
-dotnet publish src/FulboUY.API --no-restore -c Release -o $folder -p:ContinuousIntegrationBuild=true -p:DebugType=none
+dotnet publish src/FulboUY.API --no-restore -c Release -o $folder -p:ContinuousIntegrationBuild=true -p:DebugType=none -p:UseAppHost=false
 Copy-Item client/dist (Join-Path $folder wwwroot) -Recurse
 
 $private = Get-ChildItem $folder -Recurse -File |
