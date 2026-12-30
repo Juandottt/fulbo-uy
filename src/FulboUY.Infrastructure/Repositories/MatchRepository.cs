@@ -23,10 +23,12 @@ public class MatchRepository : IMatchRepository
                 .ThenInclude(p => p.PlayerProfile)
             .FirstOrDefaultAsync(m => m.Id == id);
 
-    public async Task<IEnumerable<Match>> GetAllAsync() =>
+    public async Task<IEnumerable<Match>> GetAllAsync(Guid? visibleTo = null) =>
         await _context.Matches
             .Include(m => m.Participants)
                 .ThenInclude(p => p.PlayerProfile)
+            .Where(m => visibleTo == null || m.OrganizerId == visibleTo ||
+                m.Participants.Any(p => p.PlayerProfile!.UserId == visibleTo))
             .OrderByDescending(m => m.Date)
             .ToListAsync();
 

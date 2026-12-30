@@ -18,6 +18,11 @@ public class AuthService : IAuthService
     private readonly JwtSettings _jwtSettings;
     private static readonly JwtSecurityTokenHandler TokenHandler = new();
 
+    // BCrypt ignores what comes after this
+    private const int MaxPasswordBytes = 72;
+    // Nobody's password. Checking it takes as long as a real one, so the time does not tell which emails exist
+    private static readonly string UnusedHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString());
+
     public AuthService(IUserRepository userRepository, IOptions<JwtSettings> jwtSettings)
     {
         _userRepository = userRepository;
@@ -27,6 +32,8 @@ public class AuthService : IAuthService
     public async Task<AuthResultDto> RegisterAsync(string email, string password, string? privacyVersion)
     {
         PrivacyNotice.EnsureAccepted(privacyVersion);
+        if (Encoding.UTF8.GetByteCount(password) > MaxPasswordBytes)
+            throw new ArgumentException("La contraseña es demasiado larga: usá hasta 72 letras o números.");
 
         // Verificar si el email ya existe
         if (await _userRepository.ExistsAsync(email))
@@ -47,10 +54,9 @@ public class AuthService : IAuthService
 
     public async Task<AuthResultDto> LoginAsync(string email, string password)
     {
-        var user = await _userRepository.GetByEmailAsync(email)
-            ?? throw new UnauthorizedAccessException("Credenciales inválidas.");
+        var user = await _userRepository.GetByEmailAsync(email);
 
-        if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
+        if (!BCrypt.Net.BCrypt.Verify(password, user?.PasswordHash ?? UnusedHash) || user == null)
             throw new UnauthorizedAccessException("Credenciales inválidas.");
 
         return GenerateToken(user);

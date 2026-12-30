@@ -26,6 +26,7 @@ public static class TestApi
 {
     internal const string ConnectionStringVariable = "API_TEST_CONNECTION_STRING";
     internal const string ClientPage = "<!doctype html><title>FulboUY test client</title>";
+    internal static readonly string ClientScript = string.Concat(Enumerable.Repeat("console.log('test');\n", 200));
     internal const string PrivacyVersion = PrivacyNotice.CurrentVersion;
     private const string Password = "api-tests-only-password";
 
@@ -53,6 +54,8 @@ public static class TestApi
         // Stands in for the built client.
         _webRoot = Directory.CreateTempSubdirectory("fulbouy-client-");
         await File.WriteAllTextAsync(Path.Combine(_webRoot.FullName, "index.html"), ClientPage);
+        _webRoot.CreateSubdirectory("assets");
+        await File.WriteAllTextAsync(Path.Combine(_webRoot.FullName, "assets", "app-1a2b3c.js"), ClientScript);
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {

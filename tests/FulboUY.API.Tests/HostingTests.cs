@@ -31,6 +31,21 @@ public class HostingTests
     }
 
     [TestMethod]
+    public async Task ClientScripts_AreCompressedAndKeptByTheBrowser()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/assets/app-1a2b3c.js");
+        request.Headers.Add("Accept-Encoding", "gzip, br");
+
+        var response = await TestApi.CreateAnonymousClient().SendAsync(request);
+
+        // The free plan stops the app after 165 MB in a day.
+        response.Content.Headers.ContentEncoding.Should().ContainSingle();
+        (await response.Content.ReadAsByteArrayAsync()).Length.Should().BeLessThan(TestApi.ClientScript.Length / 4);
+        // The name changes with the content, so it never has to be asked for again.
+        response.Headers.CacheControl!.MaxAge.Should().BeGreaterThan(TimeSpan.FromDays(300));
+    }
+
+    [TestMethod]
     [DataRow("/api/unknown")]
     [DataRow("/assets/missing.js")]
     public async Task UnknownApiPathsAndFiles_AreNotFound(string path)

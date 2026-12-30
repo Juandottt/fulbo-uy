@@ -85,8 +85,10 @@ public class AttemptLimitTests
         await using var api = TestApi.WithRealLimits();
         var client = api.CreateClient();
         var (_, token) = await TestApi.CreateInvitationAsync();
+        // Empty requests count too, and they are quicker than checking a password.
         for (var i = 0; i < Limits.PasswordsPer5Minutes; i++)
-            (await LoginAsync(client, $"198.51.{i / 250}.{i % 250}:1000")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            (await SendAsync(client, "/api/auth/login", new { }, $"198.51.{i / 250}.{i % 250}:1000"))
+                .StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
         (await LoginAsync(client, Phone)).StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
         (await JoinAsync(client, token, "Ana", Phone)).StatusCode.Should().Be(HttpStatusCode.Created);
@@ -128,7 +130,6 @@ public class AttemptLimitTests
         (await JoinAsync(client, Guid.NewGuid(), "Ana", OtherPhone)).StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
-    // Nobody has this email, so no password is checked and the test is quick.
     private static Task<HttpResponseMessage> LoginAsync(HttpClient client, string address) =>
         SendAsync(client, "/api/auth/login", new { email = "nobody@example.com", password = "wrong" }, address);
 

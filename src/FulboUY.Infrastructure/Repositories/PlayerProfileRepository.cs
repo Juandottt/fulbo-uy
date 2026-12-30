@@ -23,7 +23,7 @@ public class PlayerProfileRepository : IPlayerProfileRepository
     public async Task<PlayerProfile> CreateAsync(PlayerProfile profile)
     {
         _context.PlayerProfiles.Add(profile);
-        await _context.SaveChangesAsync();
+        await _context.SaveUniqueAsync("El usuario ya tiene un perfil de jugador.");
         return profile;
     }
 

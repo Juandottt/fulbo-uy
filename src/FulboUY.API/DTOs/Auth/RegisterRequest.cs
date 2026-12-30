@@ -6,6 +6,7 @@ public class RegisterRequest
 {
     [Required]
     [EmailAddress]
+    [MaxLength(256)]
     public required string Email { get; set; }
 
     [Required]

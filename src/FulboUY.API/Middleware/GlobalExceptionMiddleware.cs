@@ -31,6 +31,7 @@ public class GlobalExceptionMiddleware
     {
         var (statusCode, message) = exception switch
         {
+            BadHttpRequestException bad => ((HttpStatusCode)bad.StatusCode, "El pedido no es válido."),
             KeyNotFoundException => (HttpStatusCode.NotFound, exception.Message),
             UnauthorizedAccessException => (HttpStatusCode.Unauthorized, exception.Message),
             ArgumentException => (HttpStatusCode.BadRequest, exception.Message),

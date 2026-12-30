@@ -15,7 +15,7 @@ internal sealed class LimitAttemptsAttribute(Attempt attempt) : Attribute
 }
 
 /// <summary>
-/// How many attempts are allowed. The first four count per address, and leave room for a whole
+/// How many attempts are allowed. The first five count per address, and leave room for a whole
 /// group on the same Wi-Fi or mobile network. The last two count everybody together, because each
 /// password check uses processor time and the free plan stops the app when it runs out.
 /// The counters are in memory: they start again when the app does.
@@ -28,6 +28,9 @@ internal sealed class AttemptLimits
     public int LoginsPerDay { get; init; } = 200;
     public int RegistrationsPerHour { get; init; } = 40;
     public int JoinsPer5Minutes { get; init; } = 100;
+
+    /// <summary>Every call to the API, of any kind. Opening a match makes about six.</summary>
+    public int RequestsPerMinute { get; init; } = 600;
 
     public int PasswordsPer5Minutes { get; init; } = 300;
     public int PasswordsPerDay { get; init; } = 5000;
@@ -46,6 +49,10 @@ internal static class AttemptLimiting
         {
             // In this order, someone already blocked by address does not use up the total of the others.
             options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+                PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                    context.Request.Path.StartsWithSegments("/api")
+                        ? Window(GetAddress(context), limits.RequestsPerMinute, TimeSpan.FromMinutes(1))
+                        : RateLimitPartition.GetNoLimiter("")),
                 Limiter(GetAddress, attempt => attempt switch
                 {
                     Attempt.Login => (limits.LoginsPer5Minutes, FiveMinutes),
@@ -98,9 +105,12 @@ internal static class AttemptLimiting
                 return RateLimitPartition.GetNoLimiter("");
 
             var key = shared ? getKey(context) : $"{attempt} {getKey(context)}";
-            return RateLimitPartition.GetFixedWindowLimiter(
-                key, _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = window });
+            return Window(key, permits, window);
         });
+
+    private static RateLimitPartition<string> Window(string key, int permits, TimeSpan window) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            key, _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = window });
 
     private static string GetAddress(HttpContext context)
     {

@@ -34,10 +34,11 @@ public class PlayerProfileService : IPlayerProfileService
         return MapToDto(created);
     }
 
-    public async Task<PlayerProfileDto?> GetByIdAsync(Guid id)
+    public async Task<PlayerProfileDto?> GetByIdAsync(Guid id, Guid userId)
     {
         var profile = await _profileRepository.GetByIdAsync(id);
-        return profile == null ? null : MapToDto(profile);
+        // Las calificaciones son del jugador: para los demás, el perfil no existe
+        return profile == null || profile.UserId != userId ? null : MapToDto(profile);
     }
 
     public async Task<PlayerProfileDto?> GetByUserIdAsync(Guid userId)
