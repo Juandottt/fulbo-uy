@@ -21,7 +21,7 @@ The backend has Application service unit tests for:
 
 `tests/FulboUY.API.Tests` covers the startup configuration checks (missing, short and revoked JWT secret) and, over HTTP, who can view and manage a match: organizer, Admin, participant, another user and anonymous. It also covers invitations, including several guests who take the last spots at the same time, and confirming and undoing the payment of a guest. `RemoveParticipantTests` covers removing a participant: who may do it, the freed spot, the cleared teams, a confirmed payment, a match that already started, and removing someone while the teams are being balanced. `ManualTeamsTests` covers swapping two players: who may do it, team sizes with an odd count, the new totals, and whether the proposed teams were kept. `HostingTests` checks that the API serves the built client and that joining a match survives a failed first connection to the database.
 
-Current result: 177 passed (83 Application, 94 API), 0 failed, 0 skipped (2026-12-30).
+Current result: 193 passed (83 Application, 110 API), 0 failed, 0 skipped (2026-12-30).
 
 ### Database for the API permission tests
 
@@ -38,13 +38,15 @@ Product coverage consists of 13 test methods and 17 executed cases covering crea
 
 ## End-to-end tests
 
-Twelve Playwright tests drive the real client, API and SQL Server:
+Fifteen Playwright tests drive the real client, API and SQL Server:
 
 - Register, log in, and keep the session after a reload.
 - A wrong password shows an error.
 - A rejected token sends the user back to login.
 - Create and update a player profile.
 - Full match journey: a registered user creates a match and becomes its organizer, sets the levels, balances the teams, splits the cost, confirms a payment, undoes it and confirms it again. A participant can see the match and the difference between teams but not manage it, another user cannot see it, and an Admin can step in. Nine of the ten participants are inserted in the database to keep the test short.
+- Nobody registers or joins without accepting the privacy notice, and the notice opens without losing the form.
+- Someone who reached a limit is told when to try again. The answer of the API is simulated; the real limits are tested in `AttemptLimitTests`.
 - Join by link as a guest from a browser without a session, reject a repeated name, set the guest's level, and deactivate the link.
 - Join by link with an account: log in from the link, return to it and join. The player sees neither the link nor the levels.
 - The organizer replaces a player who cannot come: the spot is freed, the old teams disappear, and the same link takes the replacement.
@@ -62,6 +64,8 @@ npm run test:e2e
 ```
 
 Set `E2E_PUBLISHED_DIR` to run the same tests against the build that would be deployed (see `docs/15-deployment.md`). Set `E2E_BASE_URL` to test a copy that is already running; the test tagged `@database` is left out and the data stays there. Set `SHOTS` to a folder to save screenshots of the phone journey.
+
+The tests run with the real limits on attempts, all from one address. Against a deployed copy, run them once per hour at most: a second run can reach the limit of registrations.
 
 Each run creates its own `FulboUY_E2E_<id>` database and drops it at the end. A database named in the variable is ignored. If a run is interrupted, its database stays and has to be dropped by hand. The API has no way to create an Admin, so `client/e2e/promote-admin.ps1` changes the role directly in that database.
 

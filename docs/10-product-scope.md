@@ -97,6 +97,7 @@ Candidate beta signals (thresholds are open decision O5):
 | D16 | 2026-12-22 | The screens follow design D (`docs/17-frontend-redesign.md`): money first, then the teams on a pitch without positions, then players and payments. Two or three organizers try the app in a pilot before the formal beta. |
 | D17 | 2026-12-22 | The scope of the MVP is frozen until the pilot ends. Only fixes go in; ideas from the pilot are written down, not built. |
 | D18 | 2026-12-22 | The pilot runs on App Service F1 and the Azure SQL free offer in South Africa North, because the nearer regions refuse new SQL servers for this subscription. Accepted: more latency, and that the region of the free database may be permanent. No upgrade to pay-as-you-go. |
+| D19 | 2026-12-30 | Two exceptions to D17: a privacy notice accepted before storing data, and limits on login, register and guest attempts. The second replaces the part of D8 about not having a limit per IP. |
 
 ### Consequences of D5 and D6
 

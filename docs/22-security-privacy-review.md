@@ -1,39 +1,63 @@
 # FulboUY - Security and privacy review before the pilot
 
-Status: reviewed on 2026-12-30, on the deployed version (`8088118`). **External people should not be invited until the two items marked "Before inviting" are decided.** Neither is built: the scope is frozen (D17), so they need Juan's approval.
+Status: reviewed on 2026-12-30. The notice and the limits below were approved by Juan as an exception to the frozen scope (D19). They are **built and tested, not deployed**: the public app still runs `8088118`, without them. **Do not invite external people until they are deployed and the open legal questions are answered.**
 
 Labels: **Executed** = run on that day. **Read in code** = not run. **Docs say** = read in the linked official page.
 
-## Before inviting
+## 1. Personal data in Uruguay
 
-### 1. Nobody is told what is stored, or where
+Read on 2026-12-30 in official sources: the text of the laws at IMPO, and the regulator (URCDP). This is a developer's reading, not legal advice.
 
-**Read in code:** the screens to register and to join by link ask for an email or a name without saying who keeps them, what for, or where. The organizer also records a level and a payment for each person, who does not know it.
+### Confirmed in the sources
 
-**Docs say** ([Law 18.331](https://www.impo.com.uy/bases/leyes/18331-2008)), read on 2026-12-30. This is not legal advice:
+| Requirement | Source | In FulboUY |
+| --- | --- | --- |
+| The law leaves out only databases for exclusively personal or domestic activities | [Law 18.331, art. 3](https://www.impo.com.uy/bases/leyes/18331-2008/3) | A public app for other groups does not look like one. Treated as covered |
+| Before collecting data, say: purpose and who sees it; who is responsible, **with their address**; whether answers are mandatory and what happens without them; rights; international transfers; automatic evaluations | [art. 13](https://www.impo.com.uy/bases/leyes/18331-2008/13) | In the notice, **except Juan's address**: TODO(Juan) |
+| Consent is free, prior, express, informed and documented. The controller keeps the proof, and a box cannot be marked beforehand | [art. 9](https://www.impo.com.uy/bases/leyes/18331-2008/9), [Decree 414/009, art. 6](https://www.impo.com.uy/bases/decretos/414-2009) | Empty box; the version and the date are stored with the account or the guest |
+| Answer requests to see, correct or delete data within 5 working days, free | [art. 14](https://www.impo.com.uy/bases/leyes/18331-2008/14), [15](https://www.impo.com.uy/bases/leyes/18331-2008/15) | In the notice. Done by hand with the commands below |
+| Delete data that is no longer needed. No number of days is given | [art. 8](https://www.impo.com.uy/bases/leyes/18331-2008/8) | The notice promises 2027-04-25 at the latest, the end of the Azure subscription |
+| Every database, public or private, is registered. A new one, within 90 days of starting. It is [online and free](https://www.gub.uy/tramites/inscripcion-bases-datos-personales) | [arts. 6](https://www.impo.com.uy/bases/leyes/18331-2008/6), [28](https://www.impo.com.uy/bases/leyes/18331-2008/28) and [29](https://www.impo.com.uy/bases/leyes/18331-2008/29); Decree 414/009, arts. 15 and 17 | **Not done.** TODO(Juan) |
+| Storing data in a foreign cloud is an international transfer | [Ruling 8/014](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/dictamen-82014) | The database is in South Africa |
+| Tell people the destination, the role of who receives the data, for how long, the legal basis and what is done with it | [Resolution 70/023](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/resolucion-n-70023) | In the notice |
+| Transfers to a country without adequate protection are forbidden, with exceptions. One is unequivocal consent | [art. 23](https://www.impo.com.uy/bases/leyes/18331-2008/23) | South Africa is not named in the lists read ([23/021](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/resolucion-n-23021), [63/023](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/resolucion-n-63023)). The box asks for that consent expressly |
+| An impact assessment is needed before transferring data to a country without adequate protection | [Decree 64/020, art. 6](https://www.impo.com.uy/bases/decretos/64-2020) | **Not done.** TODO(Juan) |
+| Tell the regulator about a security breach within 72 hours of knowing it, and the people affected if it is significant | Decree 64/020, art. 4 | In the onboarding guide |
+| For a survey of pupils aged 12 and 13, the parents have to consent. For working adolescents, their own consent is not enough | [Ruling 1/020](https://www.gub.uy/unidad-reguladora-control-datos-personales/sites/unidad-reguladora-control-datos-personales/files/2020-03/Dictamen%201-020.pdf), [13/019](https://www.gub.uy/unidad-reguladora-control-datos-personales/comunicacion/publicaciones/resoluciones-dictamenes-informes-2019/dictamenes/dictamen-13019-24) | The pilot is for people aged 18 or older, who declare it in the box |
 
-- Only databases for exclusively personal or domestic activities are left out (article 3). A public app for other groups probably is not one.
-- Consent has to be free, prior, express, informed and documented, with exceptions (article 9).
-- Before collecting data, people must be told the purpose, who sees the data, who is responsible and their address, whether each answer is mandatory, their rights, and whether the data goes abroad (article 13).
-- Requests to see, correct or delete data are answered within 5 working days (articles 14 and 15).
-- Sending data to a country without adequate protection is forbidden, with exceptions such as unequivocal consent (article 23). **South Africa, where the database is, is not named** in the lists of the regulator ([23/021](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/resolucion-n-23021), [63/023](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/resolucion-n-63023)).
-- Databases are registered with the regulator, [online and free](https://www.gub.uy/tramites/inscripcion-bases-datos-personales). Whether this pilot has to be is not confirmed.
+### Not resolved: to ask the regulator
 
-Proposed fix: a short notice on both screens, with a link to a page with the details, and a box to accept it whose date is stored. Storing it needs a migration. The invitation message of `docs/16-beta-plan.md` reaches the organizer only, not the players.
+URCDP: 2901 0065 option 3, infourcdp@datospersonales.gub.uy.
 
-TODO(Juan): ask the regulator (URCDP, 2901 0065 option 3) whether the pilot has to be registered and whether consent is enough for South Africa.
+1. **Is consent enough to keep the data in South Africa?** Article 23 lists it as an exception. But ruling 8/014 told a company that both the service and its backups "deberán ubicarse en países adecuados", without mentioning consent. This is the question that could force a change of region.
+2. Can the pilot start before the registration is finished? The decree gives 90 days, but article 6 says that databases are lawful when they are registered, and Resolution 70/023 asks for it before any transfer.
+3. Does a pilot of this size need the complete impact assessment?
+4. When a player adds a friend, does it count that they declare the friend accepted? The box says so, but the proof is their word.
+5. Is an email enough as the address of the person responsible?
 
-### 2. No limit on attempts
+If the answer to 1 is no, the options are an authorization from the regulator, or a region in a country with adequate protection. The European Union is on the list, but **whether this subscription can create the free database there was not checked**, and moving means a new app and database.
 
-**Executed** on a local copy: 40 wrong passwords in a row for the same account, all answered 401 and none blocked. Each attempt used 141 ms of processor time, because checking a password is slow on purpose.
+## 2. Limits on attempts
 
-- Passwords can be guessed without a limit.
-- The F1 plan stops the app after 3 minutes of processor time in 5 minutes, or 60 minutes in a day. **Estimate:** at that cost, 1,300 attempts in 5 minutes would stop the app for everybody. Azure's processor is slower than Juan's, so probably fewer.
-- Every visit that reaches the database also uses its monthly allowance. When it ends, the app does not work until the next month.
+**Executed** before the change, on a local copy: 40 wrong passwords in a row, none blocked, 141 ms of processor time each. The F1 plan stops the app after 3 minutes of processor time in 5 minutes or 60 in a day. The address is linked from Juan's public portfolio.
 
-D8 accepted having no limit on the link. What changed: the address is linked from Juan's public portfolio, so it is not known only by the pilot groups.
+| What | Limit | Why |
+| --- | --- | --- |
+| Login, per address | 40 in 5 minutes and 200 in a day | A group of 22 can log in from the same Wi-Fi. Someone guessing gets 200 tries a day |
+| Register, per address | 40 in an hour | The same group, with mistakes |
+| Join as a guest, per address | 100 in 5 minutes | A match of 22 with several attempts each |
+| Login and register, everybody together | 300 in 5 minutes and 5,000 in a day | At 141 ms each: 42 seconds of the 3 minutes, and 12 of the 60 |
 
-Proposed fix: the rate limiter included in ASP.NET Core, on login, register and join, without new packages. It has to read the real address of the visitor behind the Azure proxy, and allow a whole group joining from the same Wi-Fi.
+Whoever goes over sees how long to wait. Joining and using a session that is already open keep working when the password limits are reached.
+
+Uses the rate limiter included in ASP.NET Core, without new packages or cost. The values can be changed with settings such as `AttemptLimits__LoginsPer5Minutes`, without a deploy.
+
+What it does not do:
+
+- The counters are in memory. They start again when the app sleeps or restarts.
+- Many addresses at once can reach the total and stop the others from logging in for some minutes. It is better than the app stopping for everybody.
+- Many people behind one mobile network share an address. The limits leave room for a pilot, not for hundreds of users.
+- Opening an invitation page is not limited, and it wakes the database.
 
 ## Accepted for the pilot
 
@@ -42,18 +66,28 @@ Proposed fix: the rate limiter included in ASP.NET Core, on login, register and 
 | Anyone can register and create matches | They see only their own matches. It uses the same free limits. Removing the link from the portfolio during the pilot would reduce it |
 | Email addresses are not verified, and registering says whether an email exists | No email is sent and nothing is recovered by email |
 | The session is kept in the browser's `localStorage` for 24 hours and cannot be cancelled from the server | React escapes what people type, and the app loads no script from other sites |
-| No `Strict-Transport-Security`, `Content-Security-Policy` or frame protection headers (**Executed**: absent) | HTTP is redirected to HTTPS and TLS below 1.2 is refused. Cheap to add together with the rate limit |
+| No `Strict-Transport-Security`, `Content-Security-Policy` or frame protection headers (**Executed**: absent) | HTTP is redirected to HTTPS and TLS below 1.2 is refused. Outside the two approved changes |
 | The database firewall lets in any Azure customer | Long random password, and a user that only reads and writes data |
 | Any registered user can read a player profile if they know its identifier | It is a random GUID, and the profile holds a name and the player's own ratings |
 | No alert when the app fails, and no backup outside Azure | Few users, and organizers keep their usual list |
 
 ## Checked and correct
 
-- **Executed:** 177 .NET tests and 12 end-to-end tests. They cover who can see and manage a match, that players do not receive levels, and the last spots being taken at the same time.
+- **Executed:** 193 .NET tests and 15 end-to-end tests. They cover the notice, the limits, who can see and manage a match, that players do not receive levels, and the last spots being taken at the same time.
 - **Executed:** no known vulnerable packages in NuGet or npm. No secret found in the files of the repository.
 - **Executed** on the public address: 401 without a session; 404 for configuration files and for the Swagger definition. `/swagger` answers 200 because the client answers any page address; it is not Swagger.
 - **Read in code:** passwords are stored with BCrypt, unexpected errors do not show details, and the invitation shows only the place, date and number of players.
 - **Read in Azure:** HTTPS only, TLS 1.2, FTP and basic authentication disabled, only the two expected settings, one firewall rule.
+
+## Accounts without a stored acceptance
+
+An account made before the notice has none. To find them, before inviting anyone:
+
+```sql
+SELECT Email, CreatedAt FROM Users WHERE PrivacyVersion IS NULL;
+```
+
+Everyone except Juan has to be asked, or deleted if they do not answer. If the text of the notice changes, change its version in `client/src/privacy.js` and `PrivacyNotice.cs`: new people accept the new one, but **the app does not ask again those who already accepted**.
 
 ## Deleting the data of a person
 

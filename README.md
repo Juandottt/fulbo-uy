@@ -28,8 +28,9 @@ Permite registrar jugadores, crear partidos, dividir costos y generar equipos eq
 | Admin Management | ❌ No iniciado |
 | Deploy del piloto en Azure, en planes gratuitos | ✅ Desplegado (ver [docs/21-azure-deployment.md](docs/21-azure-deployment.md)) |
 | Tests unitarios backend | ✅ 83 tests pasando |
-| Tests end-to-end (Playwright) | ✅ 12 tests pasando, dos en tamaño de celular con control automático de accesibilidad |
-| Tests de la API (permisos, invitaciones, pagos y arranque) | ✅ 94 tests pasando |
+| Aviso de privacidad con aceptación, y límite de intentos de ingreso | ✅ Implementado; todavía sin desplegar |
+| Tests end-to-end (Playwright) | ✅ 15 tests pasando, dos en tamaño de celular con control automático de accesibilidad |
+| Tests de la API (permisos, invitaciones, pagos, privacidad, límites y arranque) | ✅ 110 tests pasando |
 
 ---
 
@@ -155,7 +156,7 @@ fulbouy/
 - [ ] Implementar Admin Management
 - [x] Deploy del piloto en Azure, en planes gratuitos ([resultado](docs/21-azure-deployment.md))
 - [ ] Probar en teléfonos reales
-- [ ] Avisar qué datos se guardan y limitar los intentos de ingreso, antes de invitar a otros grupos ([revisión](docs/22-security-privacy-review.md))
+- [ ] Desplegar el aviso de privacidad y los límites, y resolver las consultas legales, antes de invitar a otros grupos ([revisión](docs/22-security-privacy-review.md))
 
 ## Documentación
 

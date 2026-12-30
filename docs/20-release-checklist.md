@@ -73,7 +73,7 @@ These commands were run on 2026-12-22; the two ways to reach them from a phone w
 Go only if everything is true:
 
 - [ ] Sections 1 to 3 are complete.
-- [ ] The two items "Before inviting" of `docs/22-security-privacy-review.md` are deployed, or Juan accepted the risk in writing.
+- [ ] The release of section 7 is deployed, and the open questions of `docs/22-security-privacy-review.md` are answered.
 - [ ] No open problem loses data, shows levels to a player, or shows a wrong amount.
 - [ ] The rehearsal and one real match of the author's group went well (`docs/16-beta-plan.md`).
 - [ ] The checklist of `docs/19-beta-onboarding.md` is complete.
@@ -107,8 +107,37 @@ For the organizers, before they start:
 
 For the author:
 
-- There is no limit on login or join attempts, and no alert when the app fails.
+- There is no alert when the app fails. Until section 7 is deployed, there is no limit on login or join attempts either.
 - The free plan has no support or guaranteed availability, and stops at its daily or monthly limits.
 - The firewall of the database lets in any Azure service; the password protects it.
 - No one has used the app with a screen reader.
 - With 10 players, two with very long names, the match screen is about 1,900 pixels tall.
+
+## 7. Next release: privacy notice and limits. Prepared, not deployed
+
+Needs Juan's approval. Cost: 0 USD, no new resource. The app keeps working during the migration.
+
+**Checked locally on 2026-12-30:**
+
+- [x] 193 .NET tests and 15 end-to-end tests, the second ones also on the published folder.
+- [x] The migration `AddPrivacyAcceptance` on a database with data: it only adds four optional columns, and the old account and guest kept working.
+- [x] Rollback without touching the database: version `8088118` works on the new schema.
+- [x] A visitor who writes false addresses in the header does not avoid the limit.
+
+**Before:**
+
+- [ ] Juan read the notice (`/privacidad`): name, contact email, the date of 2027-04-25, only for people aged 18 or older.
+- [ ] Juan decided which address goes in the notice (article 13).
+- [ ] If the text changes: a new version in both files, and the package is built again.
+
+**Deploy:**
+
+1. Temporary firewall rule for Juan's machine and `dotnet ef database update`, as in `docs/18-azure-procedure.md`, section 3. Then remove the rule.
+2. Upload the zip, as in section 5 of the same document. The zip of `8088118` stays as the way back.
+3. Run the end-to-end tests once against the address, and delete only the accounts ending in `@example.com` and their matches.
+4. Look for accounts without a stored acceptance (`docs/22-security-privacy-review.md`).
+
+**Only Azure can show this:**
+
+- [ ] 41 wrong logins in a row: the last one answers 429, also with a false `X-Forwarded-For`.
+- [ ] At that moment, a phone **on mobile data** can still log in. If it cannot, the app is counting everybody as one address: go back to the previous zip.

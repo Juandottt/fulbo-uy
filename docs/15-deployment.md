@@ -160,6 +160,6 @@ Undo: keep the previous zip and upload it again. A migration that already ran is
 
 - After a pause the first visit can take about a minute.
 - There is no password recovery and no email. The author would have to help by hand.
-- There is no limit on login or join attempts (D8 accepts this for the link).
+- There is no limit on login or join attempts in the version deployed first. Replaced by D19: `docs/22-security-privacy-review.md`.
 - Sessions last 24 hours, so an organizer signs in again almost every time.
 - There is no alert when the app fails; only the App Service logs.
