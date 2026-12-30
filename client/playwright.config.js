@@ -19,6 +19,8 @@ export default defineConfig({
   grepInvert: DEPLOYED_URL ? /@database/ : undefined,
   forbidOnly: !!process.env.CI,
   retries: 0,
+  // Total time of one test. Every step crosses the network on a deployed copy; the limit of each check is the same.
+  timeout: DEPLOYED_URL ? 90_000 : 30_000,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: CLIENT_URL,

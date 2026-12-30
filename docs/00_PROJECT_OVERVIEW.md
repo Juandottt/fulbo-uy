@@ -21,20 +21,21 @@ Implemented backend features:
 
 - JWT authentication and Admin/Player roles
 - Player profiles
-- Matches and participants
-- Team balancing
-- Cost split and payment confirmation
+- Matches with an organizer, who can also remove participants
+- Invite links: guests join with only a name
+- Team balancing by level, and swaps between teams
+- Cost split; confirming and undoing payments
 - Product CRUD / US15
 
-Product CRUD is backend-only. Admin Management has not started. Invite Links currently have a Domain entity, repository, `DbSet`, migration, and DI registration, but no Application service or API endpoints.
+Product CRUD is backend-only. Admin Management has not started and is outside the MVP. The React client covers the whole match journey. The app is deployed on Azure for a pilot that has not started: see [the deployment](21-azure-deployment.md) and [the roadmap](11-roadmap.md).
 
 ## Verification Baseline
 
 - SDK pinned to .NET `10.0.301` or later 10.0 by `global.json`.
 - Backend build passes.
-- Backend tests: 43 passed, 0 failed, 0 skipped.
-- End-to-end tests: 5 passed on a local SQL Server (2026-12-22). See `docs/09_TEST_STRATEGY.md`.
-- Frontend build was verified during project stabilization; US15 made no frontend changes.
-- Docker configuration has known blockers and was not changed by US15.
+- Backend tests: 193 passed, 0 failed, 0 skipped (2026-12-30).
+- End-to-end tests: 15 passed on a local SQL Server (2026-12-30). See `docs/09_TEST_STRATEGY.md`.
+- CI builds and tests the backend and the client on every pull request.
+- Docker Compose was verified on 2026-12-22 with .NET 10, for local use only.
 
-See [API Spec](08_API_SPEC.md), [Test Strategy](09_TEST_STRATEGY.md), and the root [HANDOFF](../HANDOFF.md) for operational details.
+See [API Spec](08_API_SPEC.md), [Test Strategy](09_TEST_STRATEGY.md), and the [deployment record](21-azure-deployment.md). The root [HANDOFF](../HANDOFF.md) is from July 2026 and is kept as history.

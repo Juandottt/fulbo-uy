@@ -9,6 +9,10 @@ All protected endpoints require a Bearer JWT. Admin endpoints require the `Admin
 | POST | `/api/auth/register` | Public | Register and return JWT |
 | POST | `/api/auth/login` | Public | Authenticate and return JWT |
 
+Registering needs `privacyVersion`, the version of the privacy notice that the person accepted. Without the current one the answer is `400` and nothing is stored. It is the same for guests.
+
+Login, register and joining as a guest answer `429` after too many attempts, with a `message` and the seconds to wait in `Retry-After`. The limits are in `docs/22-security-privacy-review.md`.
+
 ## Player Profiles
 
 | Method | Route | Authorization | Purpose |
@@ -57,14 +61,14 @@ Teams come with `averageSkill` per team and `skillDifference`, the difference be
 | Method | Route | Authorization | Purpose |
 |---|---|---|---|
 | GET | `/api/invitations/{token}` | Valid token | Place, date and number of players of the match |
-| POST | `/api/invitations/{token}/guests` | Valid token | Join as a guest: `{ "name": "..." }` |
+| POST | `/api/invitations/{token}/guests` | Valid token | Join as a guest: `{ "name": "...", "privacyVersion": "..." }` |
 | POST | `/api/invitations/{token}/players` | Valid token and Authenticated | Join with the caller's own profile |
 
 - One link serves the whole group. It stops working when the match is full or its date arrives, or when the organizer deactivates it.
 - `404`: the token does not exist, was deactivated or expired (the same answer for all three).
 - `409`: the match is full, the caller already joined, the caller has no player profile, or someone in the match already uses that guest name (upper and lower case count as the same).
-- `400`: the guest name is blank or longer than 100 characters.
-- There is no rate limit per IP address (decision D8).
+- `400`: the guest name is blank or longer than 100 characters, or the current privacy notice was not accepted.
+- `429`: too many guests from the same address (D19, which replaces that part of D8).
 
 ## Products / US15
 

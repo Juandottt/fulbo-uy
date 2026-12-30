@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect } from '@playwright/test'
+import { PRIVACY_VERSION } from '../src/privacy.js'
 import { runScript } from './database.js'
 
 export const PASSWORD = 'e2e-only-password'
@@ -8,11 +9,16 @@ export const uniqueEmail = (name) => `${name}-${randomUUID()}@example.com`
 
 export async function registerByApi(request, name) {
   const email = uniqueEmail(name)
-  const response = await request.post('/api/auth/register', { data: { email, password: PASSWORD } })
+  const response = await request.post('/api/auth/register', { data: { email, password: PASSWORD, privacyVersion: PRIVACY_VERSION } })
   expect(response.status()).toBe(201)
   const { token } = await response.json()
   return { email, headers: { Authorization: `Bearer ${token}` } }
 }
+
+export const joinByApi = (request, token, name) =>
+  request.post(`/api/invitations/${token}/guests`, { data: { name, privacyVersion: PRIVACY_VERSION } })
+
+export const acceptPrivacy = (page) => page.getByRole('checkbox', { name: /acept/ }).check()
 
 export async function registerPlayerByApi(request, name, skill = 5) {
   const player = await registerByApi(request, 'player')

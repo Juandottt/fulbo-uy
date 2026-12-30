@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { getInvitation, joinAsGuest, joinAsPlayer } from '../api/invitations'
 import { Field, FormError, SubmitButton } from '../components/Form'
 import PitchLayout from '../components/PitchLayout'
+import PrivacyConsent from '../components/PrivacyConsent'
 import { PageSpinner } from '../components/Spinner'
 import { useAuth } from '../context/useAuth'
 import { formatDate } from '../utils/format'
@@ -15,6 +16,7 @@ export default function JoinPage() {
 
   const [invitation, setInvitation] = useState(null)
   const [name, setName] = useState('')
+  const [accepted, setAccepted] = useState(false)
   const [joinedName, setJoinedName] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -86,6 +88,14 @@ export default function JoinPage() {
                   required
                   maxLength={100}
                   autoComplete="name"
+                />
+                <PrivacyConsent
+                  stored="Guardamos tu nombre, tu equipo, si pagaste y el nivel que te ponga el organizador."
+                  label={user
+                    ? 'Esta persona tiene 18 años o más, leyó el aviso y acepta, también que sus datos se guarden en Sudáfrica.'
+                    : 'Tengo 18 años o más y acepto el aviso, también que mis datos se guarden en Sudáfrica.'}
+                  checked={accepted}
+                  onChange={setAccepted}
                 />
                 <SubmitButton busy={joining} busyLabel="Anotando..." className={user ? '' : 'btn-primary'}>
                   {user ? 'Anotar a un invitado' : 'Anotarme'}

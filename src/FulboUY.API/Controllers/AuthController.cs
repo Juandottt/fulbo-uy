@@ -1,3 +1,4 @@
+using FulboUY.API.Configuration;
 using FulboUY.API.DTOs.Auth;
 using FulboUY.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -17,13 +18,16 @@ public class AuthController : ControllerBase
 
     /// <summary>Registrar nuevo usuario</summary>
     [HttpPost("register")]
+    [LimitAttempts(Attempt.Register)]
     [ProducesResponseType(typeof(AuthResponse), 201)]
+    [ProducesResponseType(400)]
     [ProducesResponseType(409)]
+    [ProducesResponseType(429)]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
         try
         {
-            var result = await _authService.RegisterAsync(request.Email, request.Password);
+            var result = await _authService.RegisterAsync(request.Email, request.Password, request.PrivacyVersion);
             var response = new AuthResponse
             {
                 UserId = result.UserId,
@@ -42,8 +46,10 @@ public class AuthController : ControllerBase
 
     /// <summary>Iniciar sesión</summary>
     [HttpPost("login")]
+    [LimitAttempts(Attempt.Login)]
     [ProducesResponseType(typeof(AuthResponse), 200)]
     [ProducesResponseType(401)]
+    [ProducesResponseType(429)]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
         try

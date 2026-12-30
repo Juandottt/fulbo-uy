@@ -1,6 +1,6 @@
 # FulboUY - Beta plan (M6)
 
-Status: prepared on 2026-12-22. **The beta has not started** and nobody outside the project has used the app. It needs a deploy first (`docs/15-deployment.md`).
+Status: prepared on 2026-12-22. **The beta has not started** and nobody outside the project has used the app. The app is deployed (`docs/21-azure-deployment.md`); what is missing is in the current roadmap (`docs/11-roadmap.md`).
 
 The beta answers one question: do organizers choose to use this again for their own matches?
 
@@ -27,6 +27,8 @@ Move to the next stage only when the current one meets its criteria.
 
 ## Rehearsal checklist
 
+Do the table for real phones in `docs/20-release-checklist.md` first.
+
 Use at least one Android phone, one iPhone, and the browser that opens inside the messaging app.
 
 Organizer:
@@ -42,16 +44,16 @@ Organizer:
 
 Guest:
 
-- [ ] Opens the link without an account and joins with only a name.
+- [ ] Opens the link without an account, understands the privacy notice, and joins with only a name.
 - [ ] Sees a clear message with a repeated name, a full match and a deactivated link.
 - [ ] Does not see levels or the organizer's buttons.
 - [ ] Opens the link when nobody used the app for 20 minutes, and waits less than they are willing to.
 
 Data:
 
-- [ ] The author knows how to delete the data of a person who asks, and has tried it on test data.
+- [ ] The author knows how to delete the data of a person who asks, and has tried it on test data: the commands are in `docs/22-security-privacy-review.md`, tried on a local copy on 2026-12-30.
 - [ ] Testers were told what is stored: email of whoever registers, names, levels and payments. Levels are seen only by the organizer and an Admin.
-- [ ] TODO(Juan): check what Uruguayan personal data rules ask for before inviting people outside the group. Not researched here.
+- [ ] TODO(Juan): ask the regulator the open questions before inviting people outside the group: `docs/22-security-privacy-review.md`.
 
 ## A real match is successful when
 
@@ -87,7 +89,7 @@ In Spanish, ready to paste. Replace the parts in brackets:
 >
 > ¿La usarías para tus próximos dos partidos? Después de cada uno te mando cuatro preguntas cortas.
 >
-> Es una prueba: puede fallar, así que mantené también la lista de siempre. Guarda tu email, los nombres de los que se anotan, el nivel que les pongas y quién pagó. Los niveles los ven solo vos y yo, que administro la app. Si alguien quiere que borre sus datos, me avisa y los borro.
+> Es una prueba: puede fallar, así que mantené también la lista de siempre. Guarda tu email, los nombres de los que se anotan, el nivel que les pongas y quién pagó. Los niveles los ven solo vos y yo, que administro la app. Los datos se guardan fuera de Uruguay, en Sudáfrica; el detalle está en el aviso de privacidad de la app. Si alguien quiere que borre sus datos, me avisa y los borro. Por ahora es solo para mayores de 18.
 >
 > Link: [dirección de la app]
 

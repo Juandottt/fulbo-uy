@@ -1,8 +1,8 @@
 # FulboUY - Azure deployment procedure
 
-Status: written on 2026-12-22 and **not executed**. No Azure resource exists and the Azure CLI is not installed on Juan's machine. The options come from the official pages linked below. The reasons, prices and limits are in `docs/15-deployment.md`.
+Status: **executed on 2026-12-22**, with the same resources and values. The result is in `docs/21-azure-deployment.md`. It was run from a script that reads the secrets from an encrypted file, so the settings of the app were sent from a temporary file, deleted afterwards, instead of typed in the portal. The options come from the official pages linked below. The reasons, prices and limits are in `docs/15-deployment.md`.
 
-Every command that creates something is marked **CREATES**. With the values below the expected cost is 0. Do not run them before Juan approves.
+Every command that creates something is marked **CREATES**. With the values below the expected cost is 0. Creating anything else needs Juan's approval.
 
 ## Stop and ask if
 
@@ -19,7 +19,14 @@ az policy assignment list --query "[].{name:displayName, parameters:parameters}"
 az webapp list-runtimes --os linux             # look for .NET 10 and copy the exact name
 ```
 
-Choose one region that is allowed by the policy. All the resources go there.
+Choose one region that is allowed by the policy **and** where Azure SQL accepts new servers: the policy is not enough. This shows `Available` or the reason of the restriction:
+
+```powershell
+$subscription = az account show --query id --output tsv
+az rest --method get --url "https://management.azure.com/subscriptions/$subscription/providers/Microsoft.Sql/locations/$region/capabilities?api-version=2021-11-01" --query "{status:status, reason:reason}"
+```
+
+All the resources go there.
 
 ## 1. Names
 
@@ -42,10 +49,10 @@ $adminPassword = Read-Host "Administrator password" -MaskInput
 az sql server create --name $server --resource-group $group --location $region --admin-user $admin --admin-password $adminPassword   # CREATES
 az sql db create --name FulboUY --server $server --resource-group $group --edition GeneralPurpose --family Gen5 --capacity 2 --compute-model Serverless --use-free-limit true --free-limit-exhaustion-behavior AutoPause   # CREATES
 az appservice plan create --name fulbouy-plan --resource-group $group --location $region --is-linux --sku F1   # CREATES
-az webapp create --name $app --resource-group $group --plan fulbouy-plan --runtime $runtime --https-only true   # CREATES
+az webapp create --name $app --resource-group $group --plan fulbouy-plan --runtime $runtime --https-only true --basic-auth Disabled --min-tls-version 1.2   # CREATES
 ```
 
-Check before going on: in the portal, the database says that the free offer is applied and that it pauses at the limit, and the plan says F1.
+Check before going on: in the portal, the database says that the free offer is applied and that it pauses at the limit, and the plan says F1. The answer of `az appservice plan create` can say `U13` and `LinuxFree`; `az appservice plan show` then says `F1` and `Free`.
 
 ## 3. Database
 

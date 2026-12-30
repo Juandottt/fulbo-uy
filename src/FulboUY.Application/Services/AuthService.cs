@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using FulboUY.Application.DTOs.Auth;
 using FulboUY.Application.Interfaces;
+using FulboUY.Application.Privacy;
 using FulboUY.Application.Settings;
 using FulboUY.Domain.Entities;
 using FulboUY.Domain.Enums;
@@ -23,8 +24,10 @@ public class AuthService : IAuthService
         _jwtSettings = jwtSettings.Value;
     }
 
-    public async Task<AuthResultDto> RegisterAsync(string email, string password)
+    public async Task<AuthResultDto> RegisterAsync(string email, string password, string? privacyVersion)
     {
+        PrivacyNotice.EnsureAccepted(privacyVersion);
+
         // Verificar si el email ya existe
         if (await _userRepository.ExistsAsync(email))
             throw new InvalidOperationException("El email ya está registrado.");
@@ -33,7 +36,9 @@ public class AuthService : IAuthService
         {
             Email = email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
-            Role = UserRole.Player
+            Role = UserRole.Player,
+            PrivacyVersion = privacyVersion,
+            PrivacyAcceptedAt = DateTime.UtcNow
         };
 
         await _userRepository.CreateAsync(user);
