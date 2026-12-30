@@ -74,7 +74,7 @@ Go only if everything is true:
 
 - [ ] Sections 1 to 3 are complete.
 - [ ] The release of section 7 is deployed, and the open questions of `docs/22-security-privacy-review.md` are answered.
-- [ ] Everything in `docs/27-owner-checklist.md`, sections 1 and 2, is done.
+- [ ] Everything in `docs/27-owner-checklist.md`, sections 1 to 3, is done.
 - [ ] No open problem loses data, shows levels to a player, or shows a wrong amount.
 - [ ] The rehearsal and one real match of the author's group went well (`docs/16-beta-plan.md`).
 - [ ] The checklist of `docs/19-beta-onboarding.md` is complete.

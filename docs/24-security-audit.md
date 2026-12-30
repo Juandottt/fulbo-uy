@@ -20,6 +20,7 @@ Each fixed problem was first shown with a failing test (`HardeningTests`, `Hosti
 | Low | An email over 256 characters or a cost over 99,999,999 gave a server error | Fixed: `400` |
 | Low | Login answered faster when the email did not exist, which tells who has an account | Fixed, read in code. No automatic test: times vary too much |
 | Low | API answers could stay in the browser's cache | Fixed: `no-store` |
+| Low | `main` accepted a direct push, and GitHub did not warn about vulnerable packages | Fixed on 2026-12-30: `main` needs a pull request and the checks `backend`, `client` and `e2e`, also for the owner. Dependabot alerts are on |
 | Low | GitHub Actions were referenced by a tag that its owner can move, and NuGet versions were open | Fixed: exact commits and lock files |
 
 Also fixed, not security: connection, validation and Azure errors were shown in English; the wait for the database had no explanation; files were not compressed (the free plan stops at 165 MB a day).
@@ -34,7 +35,6 @@ Also fixed, not security: connection, validation and Azure errors were shown in 
 | Low | The database firewall lets in any Azure customer | A private network is not free. Long random password, and a user that only reads and writes data |
 | Low | Common passwords such as `12345678` are accepted | Attempts are limited. A list of forbidden ones is a change for after the pilot |
 | Low | Counters are in memory and start again when the app sleeps | One instance, and a shared store is not free |
-| Low | `main` accepts a direct push, and GitHub does not warn about vulnerable packages by itself | They are repository settings: `docs/27-owner-checklist.md` |
 
 ## Checked, without problems
 

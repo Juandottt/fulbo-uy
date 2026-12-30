@@ -7,7 +7,7 @@ Labels: **Verified in code** = read in the source on 2026-10-16, not run. **Prop
 
 ## Current roadmap (2026-12-30)
 
-The scope is frozen until the pilot ends (D17). What comes next is evidence from real matches, not features.
+**State: waiting for the pilot. Development is stopped** until the steps of `docs/27-owner-checklist.md` are done. The scope is frozen until the pilot ends (D17). What comes next is evidence from real matches, not features.
 
 ### Completed
 
