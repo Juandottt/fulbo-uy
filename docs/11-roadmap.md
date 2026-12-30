@@ -1,9 +1,50 @@
 # FulboUY - Roadmap and First Feature Plan
 
-Status: reviewed draft. Date: 2026-10-16. M0 to M4 are done (see their results). The screens were redesigned (`docs/17-frontend-redesign.md`). M5 is prepared but nothing is deployed; M6 is prepared but has not started.
+Status: updated on 2026-12-30. The next section is the current roadmap; the rest is the plan and the results of each milestone, kept as history.
 Scope comes from `docs/10-product-scope.md` (decisions D1-D12). Tooling comes from `docs/12-claude-code-tooling.md`.
 
 Labels: **Verified in code** = read in the source on 2026-10-16, not run. **Proposal** = suggested, not decided. **TODO(Juan)** = needs a decision or a check.
+
+## Current roadmap (2026-12-30)
+
+The scope is frozen until the pilot ends (D17). What comes next is evidence from real matches, not features.
+
+### Completed
+
+| What | Where |
+| --- | --- |
+| M0 to M4: the whole match journey, with an organizer, an invite link, balancing and payments | Results below |
+| Undo a payment, remove a participant, swap players, new screens | Results below, `docs/17-frontend-redesign.md` |
+| M5: deployed on Azure at 0 USD, with a rollback that was practised | `docs/21-azure-deployment.md` |
+| Audit a week later: app available, 0 USD, 177 .NET and 12 end-to-end tests passing | `docs/21-azure-deployment.md`, `docs/22-security-privacy-review.md` |
+
+### Pilot requirements, in order
+
+| # | What | Who | Done when |
+| --- | --- | --- | --- |
+| 1 | Decide on the two items to fix before inviting: the notice about personal data, and the limit on attempts (`docs/22-security-privacy-review.md`) | Juan decides; then code, tests and a deploy | Both are deployed, or Juan accepts the risk in writing |
+| 2 | Ask the regulator about registration and about keeping the data in South Africa | Juan | There is an answer |
+| 3 | Juan's account is registered and set as Admin | Juan registers; then one change in the database | He sees the matches of others |
+| 4 | Real Android and iPhone (`docs/20-release-checklist.md`, section 2) | Juan | The table is complete, and what failed is fixed |
+| 5 | Rehearsal, and then one real match of Juan's group (`docs/16-beta-plan.md`) | Juan | The match meets the list of a successful one |
+| 6 | Pilot with 2 or 3 organizers (`docs/19-beta-onboarding.md`) | Juan | Each one organized 2 matches, or said why not |
+
+Steps 3 and 4 do not depend on 1 and 2: they use Juan's own data. Steps 5 and 6 bring data of other people.
+
+After the pilot: the formal beta, 4 weeks with at least 3 organizers other than Juan. The Azure subscription ends on 2027-04-25, so the beta has to end, or the subscription be renewed, before that date.
+
+### Future features: not approved
+
+None of these is planned. The pilot counts how often each situation happens, and that decides.
+
+- Edit or cancel a match, or change the number of players.
+- Recover a password, and sessions longer than 24 hours.
+- Balance the teams before the match is full.
+- A participant who leaves by themselves or corrects their name.
+- Reminders and a waiting list (D9).
+- A user deletes their own account. Until then the author does it by hand (`docs/22-security-privacy-review.md`).
+- Compressed files, for a faster first visit.
+- Admin screens, a product screen, statistics, online payments (`docs/10-product-scope.md`, section 6).
 
 ## Milestones
 
@@ -153,7 +194,7 @@ Deployed on Azure on the free plans, in South Africa North, and verified on the 
 
 ## Frontend redesign (2026-12-22)
 
-A separate phase, prepared and not started: see `docs/17-frontend-redesign.md`. Waiting for Juan to pick a visual direction.
+Done with direction D (D16): see `docs/17-frontend-redesign.md`.
 
 ## M6 status (2026-12-22)
 

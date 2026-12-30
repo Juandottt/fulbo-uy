@@ -6,14 +6,14 @@
 |---|---|---|
 | Authentication | Done | Register/login with JWT |
 | Player Profiles | Done | Create, read, and update |
-| Matches | Partial | Create, list, get, and join; no update/delete lifecycle |
-| Participants | Partial | Join and list; no leave/remove flow |
-| Team Balancing | Done | Admin-triggered backend flow |
+| Matches | Done for the MVP | Create, list, get, and join; the creator is the organizer. No update/delete lifecycle |
+| Participants | Done for the MVP | Join, list, and removal by the organizer before the match; nobody leaves by themselves |
+| Team Balancing | Done | By the organizer or an Admin, with the levels the organizer sets; players can be swapped |
 | Cost Split | Done | Per-player calculation and payment totals |
-| Payment Confirmation | Done | Admin backend endpoint; UI exists |
+| Payment Confirmation | Done | By the organizer or an Admin, and it can be undone |
 | Product CRUD / US15 | Done, backend only | Complete backend vertical slice |
-| Invite Links | Partial | Domain/Infrastructure only |
-| Admin Management | Not started | Planned next backend feature |
+| Invite Links | Done | One link per match; guests join with only a name |
+| Admin Management | Not started | Outside the MVP (`10-product-scope.md`, section 6) |
 
 ## US15 — Product CRUD
 

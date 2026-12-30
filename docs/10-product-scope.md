@@ -13,7 +13,7 @@ Every claim carries one label:
 - **Verified in code**: read in the source on 2026-10-15. Reading is not running.
 - **Docs say**: stated in repository documents, not re-checked.
 
-Nothing here claims users, demand or a working deployment.
+Nothing here claims users or demand. The app was deployed for the pilot on 2026-12-22 (`docs/21-azure-deployment.md`).
 
 ## 1. Problem
 
